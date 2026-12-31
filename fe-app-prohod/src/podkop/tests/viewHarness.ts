@@ -4,6 +4,7 @@ import * as constants from '../../constants';
 import * as validators from '../../validators';
 import * as devices from '../devices';
 import * as sources from '../sources';
+import * as tunnelConf from '../tunnelConf';
 import * as communityLists from '../communityLists';
 import * as removeGuard from '../removeGuard';
 import { cleanDomain, cleanDomainText } from '../../helpers/cleanDomain';
@@ -487,6 +488,7 @@ export function loadView(
       ...validators,
       ...devices,
       ...sources,
+      ...tunnelConf,
       ...communityLists,
       ...removeGuard,
       cleanDomain,

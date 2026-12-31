@@ -625,13 +625,17 @@ type builder struct {
 	// devicesOf are the devices of each rule and those it routes whole, by its name (devices.go)
 	devicesOf map[string]model.RuleDevices
 
-	inbounds     []any
-	outbounds    []any
-	dnsServers   []any
-	dnsRules     []*rule
-	routeRules   []*rule
-	ruleSets     []any
-	experimental *object
+	inbounds       []any
+	endpoints      []any
+	tunnelObjects  map[string]*object
+	tunnelBaseTag  map[string]string
+	tunnelBaseList []string
+	outbounds      []any
+	dnsServers     []any
+	dnsRules       []*rule
+	routeRules     []*rule
+	ruleSets       []any
+	experimental   *object
 	// dnsRows are the rows of a DNS server list of several rows with their tags, for the
 	// servers that resolve the names of DNS servers (bootstrapServers)
 	dnsRows []dnsListRow
@@ -736,6 +740,7 @@ func build(config *model.Config, facts Facts, options Options) (*Result, *builde
 		return nil, nil, err
 	}
 	b := &builder{config: config, facts: facts, options: options, experimental: new(object), files: make(map[string]*object),
+		tunnelObjects: make(map[string]*object), tunnelBaseTag: make(map[string]string),
 		subscriptionTags: make(map[string][]string), decoded: make(map[string]*object), sourceCache: make(map[string][]sourceServer), servers: make(map[string]bool), groups: make(map[string]bool),
 		swappable: make(map[string]bool), refused: make(map[string]bool), exits: make(map[string]RuleExit), takesNothing: make(map[string]string), otherTypesOf: make(map[string]*rule),
 		warned: make(map[string]bool), leftServers: make(map[string]bool), leftOfSource: make(map[string]int), unverified: make(map[string]unverified), awaited: make(map[string]bool), leftRules: make(map[string]notice.Code),
@@ -826,7 +831,7 @@ func build(config *model.Config, facts Facts, options Options) (*Result, *builde
 	document.set("http_clients", b.listsHTTPClients())
 	route.set("default_http_client", tagListsHTTPClient)
 	document.append(
-		"endpoints", []any{},
+		"endpoints", listOrEmpty(b.endpoints),
 		"inbounds", listOrEmpty(b.inbounds),
 		"outbounds", listOrEmpty(b.outbounds),
 		"route", route,
@@ -987,11 +992,13 @@ func (b *builder) claim(tag string, owner string) string {
 }
 
 func (b *builder) buildOutbounds() error {
+	b.buildTunnelSources()
 	if err := b.buildExits(); err != nil {
 		return err
 	}
 	b.tellStandIns()
 	b.renameOldTags()
+	b.assembleTunnelEndpoints()
 	return nil
 }
 

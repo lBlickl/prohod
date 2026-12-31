@@ -613,7 +613,7 @@ func detoursResolve(t *testing.T, config []byte) {
 			tags[tag] = true
 		}
 	}
-	for kind, items := range map[string][]map[string]any{"outbound": document.Outbounds, "DNS server": document.DNS.Servers} {
+	for kind, items := range map[string][]map[string]any{"outbound": document.Outbounds, "endpoint": document.Endpoints, "DNS server": document.DNS.Servers} {
 		for _, item := range items {
 			if detour, isText := item["detour"].(string); isText && detour != "" && !tags[detour] {
 				t.Errorf("the %s %v goes through %q, which is no outbound of the configuration", kind, item["tag"], detour)

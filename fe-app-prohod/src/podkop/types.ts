@@ -440,6 +440,8 @@ export namespace Prohod {
     link?: string | string[];
     udp_over_tcp?: string;
     outbound_json?: string;
+    tunnel_conf?: string;
+    tunnel_detour?: string;
     interface?: string;
     routing_mark?: string;
     domain_resolver_enabled?: string;

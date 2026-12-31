@@ -2,8 +2,10 @@ package plan
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/url"
 	"slices"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -30,6 +32,9 @@ type sourceServer struct {
 	name     string
 	tag      string
 	outbound *object
+	// endpoint marks a sing-box endpoint (a tunnel source): it is emitted in "endpoints" of the
+	// configuration, not in "outbounds", and groups and detours refer to its tag as to an outbound
+	endpoint bool
 	// link is the proxy link it came from; "" for an outbound JSON or an interface
 	link string
 	// source is the section of its source and index its place there; shown is its name in
@@ -478,8 +483,8 @@ func (b *builder) rowServers(section *model.Section, field string, row model.Mem
 		b.awaited[section.Name+"\x00"+field] = true
 	}
 	filtered := source.Type == "subscription" || len(servers) > 1
-	// an interface has no server and no protocol: the row of one takes it whatever its protocols
-	ofProtocols := source.Type != "interface" && len(row.Protocols) > 0
+	// an interface or a tunnel has no proxy protocol of the links: its row takes it whatever its protocols
+	ofProtocols := source.Type != "interface" && source.Type != "tunnel" && len(row.Protocols) > 0
 	if ofProtocols {
 		b.checkProtocols(section, field, source, row, servers)
 	}
@@ -559,6 +564,9 @@ func (b *builder) checkProtocols(section *model.Section, field string, source *m
 // or "<tag of the server> via <name of the source>" connecting through the outbound via of the
 // source through.
 func (b *builder) addServer(section *model.Section, server sourceServer, via string, through string) (string, error) {
+	if server.endpoint {
+		return b.addTunnelServer(section, server, via, through)
+	}
 	owner := "server\x00" + server.source + "\x00" + strconv.Itoa(server.index)
 	tag := server.tag
 	if via != "" {
@@ -1276,6 +1284,9 @@ func (b *builder) sourceServers(source *model.Source) ([]sourceServer, error) {
 		servers = b.jsonServers(source)
 	case "interface":
 		servers = b.interfaceServers(source)
+	case "tunnel":
+		// filled tunnel sources are built up front by buildTunnelSources
+		servers = nil
 	default:
 		return nil, E.New("the source ", b.names.SourceText(source.Name), " is of an unknown type \"", source.Type, "\"")
 	}
@@ -1617,6 +1628,190 @@ func (b *builder) interfaceServers(source *model.Source) []sourceServer {
 	return []sourceServer{{name: source.Name, tag: name, outbound: outbound, source: source.Name}}
 }
 
+// buildTunnelSources builds the base endpoint of every valid, filled tunnel source in UCI order
+// and resolves its tunnel_detour (memoized, over an already-validated acyclic graph). Every base
+// endpoint goes into "endpoints" whether or not a rule names it now: its tag is claimed for the
+// source so members, selectors, URL tests and cascades find it. Its UDP sockets carry
+// OutboundMark (bypass of the router's transparent proxy) and resolve endpoint domain names with
+// the route's default DNS server.
+func (b *builder) buildTunnelSources() {
+	unusable := func(source *model.Source, field string, why string) {
+		// the existing "The source is left out: {1}." notice, already in the catalogues
+		b.leaveSource(source, notice.Notice{Code: notice.InterfaceUnusable, Section: source.Name, Field: field, Args: []string{notice.Reason(why)}}, why)
+		b.sourceCache[source.Name] = nil
+	}
+	detourErrors := model.ValidateTunnelDetours(b.config.Sources)
+	for index := range b.config.Sources {
+		source := &b.config.Sources[index]
+		if source.Type != "tunnel" || !source.Filled() {
+			continue
+		}
+		b.sourceCache[source.Name] = nil
+		if detourErr := detourErrors[source.Name]; detourErr != nil {
+			unusable(source, "tunnel_detour", detourErr.Error())
+			continue
+		}
+		profile, err := model.ParseWireGuardConf(source.TunnelConf)
+		if err != nil {
+			unusable(source, "tunnel_conf", err.Error())
+			continue
+		}
+		detourName := strings.TrimSpace(source.TunnelDetour)
+		if profile.ListenPort != 0 && detourName != "" && detourName != model.SourceDirect {
+			unusable(source, "tunnel_detour", "ListenPort cannot be used together with a detour on a tunnel endpoint")
+			continue
+		}
+		tag := b.claim(b.names.Source(source.Name), "server\x00"+source.Name+"\x000")
+		endpoint, err := objectFromFields(profile.Endpoint(tag, uint32(dataplane.OutboundMark)))
+		if err != nil {
+			unusable(source, "tunnel_conf", err.Error())
+			continue
+		}
+		endpoint.set("domain_resolver", tagDNSServer)
+		b.tunnelObjects[tag] = endpoint
+		b.tunnelBaseTag[source.Name] = tag
+		b.tunnelBaseList = append(b.tunnelBaseList, source.Name)
+		b.tags.Outbounds[tag] = TagOf{Source: source.Name}
+		b.sourceCache[source.Name] = []sourceServer{{name: source.Name, tag: tag, outbound: endpoint, source: source.Name, endpoint: true}}
+	}
+
+	resolved := make(map[string]bool)
+	failed := make(map[string]error)
+	visiting := make(map[string]bool)
+	var resolve func(name string) error
+	resolve = func(name string) error {
+		if err, ok := failed[name]; ok {
+			return err
+		}
+		if resolved[name] {
+			return nil
+		}
+		if visiting[name] {
+			return E.New("circular tunnel detour through ", name)
+		}
+		visiting[name] = true
+		defer delete(visiting, name)
+		source := b.config.Source(name)
+		detour := strings.TrimSpace(source.TunnelDetour)
+		var detourTag string
+		if detour != "" && detour != model.SourceDirect {
+			target := b.config.Source(detour)
+			if target != nil && target.Type == "tunnel" {
+				if err := resolve(target.Name); err != nil {
+					failed[name] = err
+					return err
+				}
+				detourTag = b.tunnelBaseTag[target.Name]
+				if detourTag == "" || b.tunnelObjects[detourTag] == nil {
+					err := E.New("tunnel detour target ", detour, " cannot be used")
+					failed[name] = err
+					return err
+				}
+			} else {
+				viaTag, blocked, err := b.viaTag(name, detour, name)
+				if err != nil {
+					failed[name] = err
+					return err
+				}
+				if blocked != nil {
+					err := E.New(fmt.Sprint(blocked.message...))
+					failed[name] = err
+					return err
+				}
+				detourTag = viaTag
+			}
+			b.tunnelObjects[b.tunnelBaseTag[name]].set("detour", detourTag)
+		}
+		resolved[name] = true
+		return nil
+	}
+	for _, name := range append([]string{}, b.tunnelBaseList...) {
+		source := b.config.Source(name)
+		if b.tunnelObjects[b.tunnelBaseTag[name]] == nil {
+			continue
+		}
+		if err := resolve(name); err != nil {
+			delete(b.tunnelObjects, b.tunnelBaseTag[name])
+			delete(b.tunnelBaseTag, name)
+			unusable(source, "tunnel_detour", err.Error())
+		}
+	}
+}
+
+func objectFromFields(fields map[string]any) (*object, error) {
+	content, err := json.Marshal(fields)
+	if err != nil {
+		return nil, err
+	}
+	parsed, err := parseValue(content)
+	if err != nil {
+		return nil, err
+	}
+	object, ok := parsed.(*object)
+	if !ok {
+		return nil, E.New("endpoint is not a JSON object")
+	}
+	return object, nil
+}
+
+// assembleTunnelEndpoints orders "endpoints": base tunnel endpoints in UCI source order first,
+// then via/own-check copy endpoints sorted by tag, so the output is deterministic for hot-swap
+// comparison and review.
+func (b *builder) assembleTunnelEndpoints() {
+	base := make(map[string]bool, len(b.tunnelBaseList))
+	for _, name := range b.tunnelBaseList {
+		tag, ok := b.tunnelBaseTag[name]
+		if !ok {
+			continue
+		}
+		if endpoint := b.tunnelObjects[tag]; endpoint != nil {
+			b.endpoints = append(b.endpoints, endpoint)
+			base[tag] = true
+		}
+	}
+	var copies []string
+	for tag := range b.tunnelObjects {
+		if !base[tag] {
+			copies = append(copies, tag)
+		}
+	}
+	sort.Strings(copies)
+	for _, tag := range copies {
+		b.endpoints = append(b.endpoints, b.tunnelObjects[tag])
+	}
+}
+
+// addTunnelServer records the endpoint of a tunnel once per tag in b.tunnelObjects and returns
+// the tag selectors and URL tests name it by. Endpoint tags never enter "outbounds" and are
+// never swapped at runtime (a change of "endpoints" restarts the engine; cures do not act on
+// tunnels).
+func (b *builder) addTunnelServer(section *model.Section, server sourceServer, via string, through string) (string, error) {
+	owner := "server\x00" + server.source + "\x00" + strconv.Itoa(server.index)
+	tag := server.tag
+	if via != "" {
+		owner += "\x00" + through
+		tag += " via " + b.names.Source(through)
+	}
+	check := ""
+	if len(b.ownCheck(section)) > 0 {
+		check = section.Name
+		owner += "\x00check\x00" + section.Name
+		tag += " for " + b.names.Rule(section.Name)
+	}
+	tag = b.claim(tag, owner)
+	b.tags.Outbounds[tag] = TagOf{Source: server.source, Via: through, Check: check}
+	if b.tunnelObjects[tag] != nil {
+		return tag, nil
+	}
+	endpoint := cloneObject(server.outbound)
+	endpoint.set("tag", tag)
+	if via != "" {
+		endpoint.set("detour", via)
+	}
+	b.tunnelObjects[tag] = endpoint
+	return tag, nil
+}
+
 // detoursToCheckCopies sends a detour that names a server no rule takes without check URLs of its
 // own through the first of its outbounds for such a rule: the same outbound but the tag. The DNS
 // server of an interface's domain resolver goes through the interface by its tag, and the outbound
@@ -1628,7 +1823,7 @@ func (b *builder) detoursToCheckCopies() {
 		return
 	}
 	present := make(map[string]bool)
-	for _, item := range b.outbounds {
+	for _, item := range append(append([]any{}, b.outbounds...), b.endpoints...) {
 		if outbound, isObject := item.(*object); isObject {
 			tag, _ := outbound.get("tag")
 			if name, isText := tag.(string); isText {
