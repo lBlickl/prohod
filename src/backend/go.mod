@@ -48,6 +48,7 @@ require (
 	github.com/dgryski/go-camellia v0.0.0-20191119043421-69a8a13fb23d // indirect
 	github.com/dgryski/go-metro v0.0.0-20180109044635-280f6062b5bc // indirect
 	github.com/ebitengine/purego v0.11.3 // indirect
+	github.com/enfein/mieru/v3 v3.33.0 // indirect
 	github.com/florianl/go-nfqueue/v2 v2.1.0 // indirect
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/fxamacker/cbor/v2 v2.9.0 // indirect
@@ -189,7 +190,7 @@ require (
 
 // podkop-engine, the sing-box of podkop: the branch podkop-engine-1.14 of the fork
 // podkop-net/sing-box (podkop-engine r36, sing-box 1.14.12)
-replace github.com/sagernet/sing-box => github.com/podkop-net/sing-box v0.0.0-20261230021000-e01bbc4d12e0
+replace github.com/sagernet/sing-box => ../../../prohod-engine
 
 // the fork podkop-engine builds with (its go.mod has it; a replace counts only in the main
 // module): Vision's padding as that of Xray 26.12.22, two corrections of Vision, waits without a
