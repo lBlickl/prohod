@@ -57,6 +57,10 @@ type Intent struct {
 	// sing-box (FakeIP and listed subnets already bring domain rules there). Local and
 	// reserved destinations and ExcludeSources are never marked by them.
 	PortCaptures []PortCapture
+	// ServerPorts are the TCP and UDP destination ports of enabled VPN servers whose
+	// open_firewall option is on. They are accepted by an include file of fw4's input
+	// chain, never by editing /etc/config/firewall.
+	ServerPorts []ServerPortGroup
 }
 
 // PortCapture is one ports-only section's firewall capture: its merged destination port
@@ -72,6 +76,14 @@ type PortCapture struct {
 type PortRange struct {
 	From uint16
 	To   uint16
+}
+
+// ServerPortGroup is one group's ports and the incoming interfaces to allow them on
+// (none in Interfaces: every interface).
+type ServerPortGroup struct {
+	TCPPorts   []uint16
+	UDPPorts   []uint16
+	Interfaces []string
 }
 
 // BitTorrent is the mode of the BitTorrent detector of the firewall.

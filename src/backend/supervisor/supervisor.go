@@ -1765,6 +1765,11 @@ func (s *Supervisor) prepare(checked bool) (next *candidate, err error) {
 	for _, note := range notes {
 		s.log("warn", note)
 	}
+	// Fill missing VPN server keys and client passwords before reading and building the
+	// configuration. A second pass writes nothing and makes no uci.Edit commit.
+	if _, err := model.EnsureServerSecrets(s.options.SettingsPath, ""); err != nil {
+		return nil, E.Cause(err, "prepare VPN server credentials")
+	}
 	content, err := os.ReadFile(s.options.SettingsPath)
 	if err != nil {
 		return nil, E.Cause(err, "read the settings")
@@ -1785,7 +1790,7 @@ func (s *Supervisor) prepare(checked bool) (next *candidate, err error) {
 	s.clashKey(settings, !checked)
 	s.syncSubscriptions(settings, !checked)
 	s.settingsRead = settings
-	if !settings.Routes() {
+	if !settings.Routes() && !settings.HasEnabledServers() {
 		return nil, errNothingToRoute
 	}
 	servers := s.servers()

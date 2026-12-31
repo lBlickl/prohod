@@ -200,6 +200,35 @@ func TestListens(t *testing.T) {
 	require.False(t, listens(filepath.Join(t.TempDir(), "none"), net.IPv4(127, 0, 0, 1), port, ""))
 }
 
+func TestMaskServerSecrets(t *testing.T) {
+	t.Parallel()
+	const secrets = `config server 'v1'
+	option protocol 'vless'
+	option listen_port '443'
+	option reality_private_key 'PRIVKEY-CANARY-01'
+	option reality_public_key 'PUBKEY-CANARY-02'
+	option vless_decryption 'mlkem768x25519plus.native.600s.DECKEY-CANARY-03'
+	option vless_encryption_public_key 'ENC-PUB-CANARY-04'
+
+config server_client 'c1'
+	option server 'v1'
+	option uuid 'UUID-CANARY-05'
+	option password 'PASS-CANARY-06'
+`
+	masked := MaskSettings([]byte(secrets))
+	require.Contains(t, masked, "option listen_port '443'")
+	for _, canary := range []string{"PRIVKEY-CANARY-01", "PUBKEY-CANARY-02", "DECKEY-CANARY-03", "ENC-PUB-CANARY-04", "UUID-CANARY-05", "PASS-CANARY-06", "DECKEY-CANARY"} {
+		require.NotContains(t, masked, canary)
+	}
+
+	maskedJSON, err := MaskConfig([]byte(`{"inbounds":[{"type":"vless","listen_port":443,"decryption":"mlkem768x25519plus.native.600s.INBOUND-DEC-CANARY","tls":{"reality":{"private_key":"REALITY-PRIV-CANARY"}},"users":[{"name":"alice","uuid":"u-canary","password":"pw-canary"}]}]}`))
+	require.NoError(t, err)
+	text := string(maskedJSON)
+	for _, canary := range []string{"INBOUND-DEC-CANARY", "REALITY-PRIV-CANARY", "u-canary", "pw-canary"} {
+		require.NotContains(t, text, canary)
+	}
+}
+
 func TestSystemInfoAsksLatestOnlyWhenTold(t *testing.T) {
 	var asked atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
