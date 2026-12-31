@@ -413,6 +413,7 @@ export namespace Prohod {
     local_subnet_lists?: string[];
     remote_subnet_lists?: string[];
     fully_routed_ips?: string[];
+    ports?: string | string[];
     only_devices?: string[];
     mixed_proxy_enabled?: string;
     mixed_proxy_port?: string;
@@ -446,6 +447,14 @@ export namespace Prohod {
     domain_resolver_dns_server?: string;
     skip_downloads?: string;
     hello_cut?: string;
+    filter_mode?: string;
+    include_regex?: string | string[];
+    exclude_regex?: string | string[];
+    exclude_protocols?: string | string[];
+    override_prefix?: string;
+    override_suffix?: string;
+    override_rename?: string | string[];
+    override_patch?: string;
   }
 
   // a "config member" block: a row of the servers or of the fallbacks of a rule, in the

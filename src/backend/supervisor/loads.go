@@ -173,7 +173,7 @@ func (t *subscriptionRuntime) loadSubscription(ctx context.Context, address stri
 func (t *subscriptionRuntime) loadPreview(ctx context.Context, address string, custom subscription.Custom, report func([]subscription.Try)) SubscriptionPreview {
 	preview := SubscriptionPreview{Servers: []api.PreviewServer{}, Agent: custom.UserAgent, Preset: custom.Preset}
 	address = strings.TrimSpace(address)
-	list, _, tries, err := t.fetch(ctx, address, custom, downloadProxies, report)
+	list, _, tries, err := t.fetch(ctx, address, custom, nil, downloadProxies, report)
 	preview.Attempts = attempts(tries)
 	if err != nil {
 		preview.Error, preview.ErrorCode, preview.ErrorArgs = failureOf(err)
@@ -257,7 +257,7 @@ func (t *subscriptionRuntime) groupList(ctx context.Context, name string, addres
 	if kept != nil && kept.request == custom.Key() && time.Since(kept.list.Changed) < previewKept {
 		return kept.list, nil
 	}
-	list, _, _, err := t.fetch(ctx, address, custom, previewProxies, nil)
+	list, _, _, err := t.fetch(ctx, address, custom, nil, previewProxies, nil)
 	if err != nil {
 		return nil, err
 	}

@@ -204,6 +204,9 @@ function listsLines(grid, section_id) {
   if (count("fully_routed_ips")) {
     parts.push(_("fully routed IPs: %d").format(count("fully_routed_ips")));
   }
+  if (count("ports")) {
+    parts.push(_("ports: %s").format(L.toArray(rule.ports).join(", ")));
+  }
   // the devices are no list: a rule of devices alone still has "no lists"
   let first = parts.join(", ") || _("no lists");
   const own = main.ruleDevices(rule);
@@ -324,6 +327,7 @@ function nothingTaken(section, section_id, stored) {
   if (
     !filled("only_devices") ||
     filled("fully_routed_ips") ||
+    filled("ports") ||
     value("mixed_proxy_enabled") === "1" ||
     filled("community_lists") ||
     own("domain") ||
@@ -336,7 +340,7 @@ function nothingTaken(section, section_id, stored) {
     return null;
   }
   return _(
-    "This rule takes nothing: it has no list. Choose lists on the tab Main, or put the devices in Fully Routed IPs",
+    "This rule takes nothing: it has no list or port. Choose lists or destination ports on the tab Main, or put the devices in Fully Routed IPs",
   );
 }
 
@@ -1365,6 +1369,39 @@ function createRulesContent(
     "local_subnet_lists",
     "https://example.com/subnets.srs",
   );
+
+  // destination ports narrow the lists of the rule (logical AND in sing-box); without any
+  // lists they are the condition of the rule and the firewall marks these ports into TPROXY
+  o = section.taboption(
+    "main",
+    form.DynamicList,
+    "ports",
+    _("Destination ports"),
+    _(
+      "Ports or ranges, e.g. 443 or 8000-9000, separated by commas or entered one per line. Together with lists: traffic goes to the rule only when it matches BOTH the lists and a port. With no lists: traffic of Only for devices (or of all devices) to these ports goes to the rule. Overlapping and adjacent entries are merged",
+    ),
+  );
+  o.modalonly = true;
+  o.rmempty = true;
+  o.placeholder = _("443 or 8000-9000");
+  o.validate = function (section_id, value) {
+    if (value == null || value === "") {
+      return true;
+    }
+    if (main.validatePorts) {
+      const validation = main.validatePorts(value);
+      return validation.valid ? true : validation.message;
+    }
+    return true;
+  };
+  o.write = function (section_id, value) {
+    const clean = main.normalizePorts
+      ? main.normalizePorts(value)
+      : L.toArray(value);
+    return clean.length
+      ? uci.set("prohod", section_id, "ports", clean)
+      : uci.unset("prohod", section_id, "ports");
+  };
 
   // the tabs Servers and Fallback: rows of their own
   rowsTable(

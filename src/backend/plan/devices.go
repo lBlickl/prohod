@@ -42,7 +42,7 @@ func (b *builder) readDevices() {
 		}
 		// a rule with neither has a warning of its own (buildSectionLists) unless its mixed proxy
 		// or BitTorrent gives it a route rule, which the field does not limit
-		if devices.Limited && !section.HasEnabledLists() && len(section.FullyRoutedIPs) == 0 && (section.MixedProxyEnabled || b.bitTorrentSection == section) {
+		if devices.Limited && !section.HasEnabledLists() && len(section.Ports) == 0 && len(section.FullyRoutedIPs) == 0 && (section.MixedProxyEnabled || b.bitTorrentSection == section) {
 			b.tell(about(notice.OnlyDevicesUseless, "only_devices"), "rule ", name, `: "only for devices" limits the lists and the fully routed IPs of the rule, and it has neither: the field does nothing`)
 		}
 	}

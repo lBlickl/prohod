@@ -40,6 +40,10 @@ func outboundOptions(kind string) any {
 		return new(option.AnyTLSOutboundOptions)
 	case "naive":
 		return new(option.NaiveOutboundOptions)
+	case "trusttunnel":
+		return new(option.TrustTunnelOutboundOptions)
+	case "mieru":
+		return new(option.MieruOutboundOptions)
 	}
 	return nil
 }

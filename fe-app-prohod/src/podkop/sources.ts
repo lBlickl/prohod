@@ -115,6 +115,8 @@ export const PROTOCOLS: Record<string, string> = {
   naive: 'Naive',
   socks: 'SOCKS',
   http: 'HTTP',
+  trusttunnel: 'TrustTunnel',
+  mieru: 'Mieru',
 };
 
 // the schemes of links that are not the name of their protocol (model.protocolSchemes)
@@ -128,6 +130,8 @@ const PROTOCOL_SCHEMES = new Map([
   ['socks4a', 'socks'],
   ['socks5', 'socks'],
   ['socks5h', 'socks'],
+  ['tt', 'trusttunnel'],
+  ['mierus', 'mieru'],
 ]);
 
 // The protocols the field offers: those the engine of the package podkop-exp connects by (its
@@ -257,8 +261,11 @@ function parseOutbound(text: string): Record<string, unknown> | null {
 export function sourceAutoLabel(source: Prohod.ConfigSource): string {
   const name = source['.name'];
   switch (sourceKind(source)) {
-    case 'subscription':
-      return hostOf(String(source.url ?? '').trim()) || name;
+    case 'subscription': {
+      const address = String(source.url ?? '').trim();
+      if (address.startsWith('/')) return address;
+      return hostOf(address) || name;
+    }
     case 'links': {
       const links = sourceLinks(source);
       if (links.length === 1) {

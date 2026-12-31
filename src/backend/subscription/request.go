@@ -424,7 +424,7 @@ func ForAgent(err error, c Custom, address string) error {
 	case "json":
 		return fail("json-agent", true, "the provider sent JSON that is not a configuration of Xray or sing-box to "+to)
 	case "clash":
-		return fail("clash-agent", true, "the provider sent a configuration of Clash (YAML) to "+to+", which prohod does not read")
+		return fail("clash-agent", true, "the provider sent a configuration of Clash (YAML) to "+to+" that prohod could not read: it has no valid proxies list")
 	case "happ-crypt":
 		return fail("happ-crypt-agent", true, "the provider sent "+to+" only links encrypted for Happ (happ://crypt…), which only Happ reads")
 	case "page":

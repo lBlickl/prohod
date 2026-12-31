@@ -88,6 +88,12 @@ type subscriptionRuntime struct {
 	addresses map[string]string
 	// intervals are their update intervals
 	intervals map[string]time.Duration
+	// transforms are the compiled filters and overrides of each subscription, and
+	// transformKeys their serialized options (a change re-reads the list)
+	transforms    map[string]*subscription.Transform
+	transformKeys map[string]string
+	// localStamps are the size and modification times of local subscription files last seen
+	localStamps map[string]subscription.LocalStamp
 	// lists are the lists taken, by name: of the address the settings have
 	lists map[string]*subscription.Saved
 	// states are what the status tells, by name
@@ -147,6 +153,7 @@ func newSubscriptionRuntime(options *Options, host subscriptionHost) *subscripti
 		options: options, host: host,
 		downloads: make(chan downloaded), requests: make(chan subscriptionRequest),
 		addresses: make(map[string]string), intervals: make(map[string]time.Duration), lists: make(map[string]*subscription.Saved),
+		transforms: make(map[string]*subscription.Transform), transformKeys: make(map[string]string), localStamps: make(map[string]subscription.LocalStamp),
 		states: make(map[string]*SubscriptionState), verdicts: make(map[string]string), customs: make(map[string]subscription.Custom),
 		waiting: make(map[string][]chan []SubscriptionState), previews: make(map[string]*preview), histories: make(map[string]*history),
 		jobs: make(map[string]*loadJob), forced: make(map[string]bool), failures: make(map[string]int), curable: make(map[string]bool),
@@ -219,9 +226,29 @@ func (t *subscriptionRuntime) syncSubscriptions(settings *model.Config, tell boo
 		}
 		before := t.interval(item.Name)
 		t.intervals[item.Name] = parseInterval(item.UpdateInterval)
+		tr := sourceTransform(&item)
+		tkey := tr.Key()
 		if t.addresses[item.Name] == item.URL && t.states[item.Name] != nil {
 			t.reschedule(item.Name, before)
 			state := t.states[item.Name]
+			if _, seen := t.localStamps[item.Name]; subscription.IsLocalPath(item.URL) && !seen {
+				if stamp, err := subscription.StatLocal(item.URL); err == nil {
+					t.localStamps[item.Name] = stamp
+				}
+			}
+			if t.transformKeys[item.Name] != tkey {
+				t.transformKeys[item.Name] = tkey
+				t.transforms[item.Name] = tr
+				delete(t.curable, item.Name)
+				if !state.Busy {
+					next := now.Add(firstDownloadDelay)
+					if subscription.IsLocalPath(item.URL) {
+						next = now
+					}
+					state.Next = &next
+					t.log("info", "subscription ", item.Name, ": its filters or overrides changed: the list is read again on the next tick, the one in use stays until then")
+				}
+			}
 			if t.customs[item.Name].Key() != custom.Key() {
 				// the list in use stays: it is a list of the same account (a placeholder is never
 				// taken). A download under way asked the old way: its answer is not taken
@@ -246,6 +273,14 @@ func (t *subscriptionRuntime) syncSubscriptions(settings *model.Config, tell boo
 		}
 		t.addresses[item.Name] = item.URL
 		t.customs[item.Name] = custom
+		t.transforms[item.Name] = tr
+		t.transformKeys[item.Name] = tkey
+		delete(t.localStamps, item.Name)
+		if subscription.IsLocalPath(item.URL) {
+			if stamp, err := subscription.StatLocal(item.URL); err == nil {
+				t.localStamps[item.Name] = stamp
+			}
+		}
 		delete(t.lists, item.Name)
 		delete(t.failures, item.Name)
 		delete(t.curable, item.Name)
@@ -296,8 +331,20 @@ func (t *subscriptionRuntime) syncSubscriptions(settings *model.Config, tell boo
 			delete(t.failures, name)
 			delete(t.curable, name)
 			delete(t.customs, name)
+			delete(t.transforms, name)
+			delete(t.transformKeys, name)
+			delete(t.localStamps, name)
 		}
 	}
+}
+
+func sourceTransform(item *model.Source) *subscription.Transform {
+	tr, err := subscription.NewTransform(item.TransformOptions())
+	if err != nil {
+		// model.Load refuses invalid options; never apply half a transform
+		return nil
+	}
+	return tr
 }
 
 // accepted forgets the lists kept on flash that the settings read last have no use for: those of

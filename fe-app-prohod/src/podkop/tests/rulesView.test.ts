@@ -87,7 +87,7 @@ describe('the devices of a rule in its window', () => {
 
   // devices are no list: such a rule takes nothing, unless something else brings it traffic
   describe('without a list', () => {
-    const NOTHING = 'This rule takes nothing: it has no list.';
+    const NOTHING = 'This rule takes nothing: it has no list or port.';
     const ONLY = { only_devices: ['192.168.1.10'] };
 
     it('says that it takes nothing, until a field of any tab changes that', async () => {
@@ -100,6 +100,7 @@ describe('the devices of a rule in its window', () => {
         ['_domain_links', ['https://a.example/x.srs'], []],
         ['_subnet_links', ['/etc/nets.lst'], []],
         ['fully_routed_ips', ['192.168.1.10'], []],
+        ['ports', ['443'], []],
         ['mixed_proxy_enabled', '1', '0'],
       ];
       cures.forEach(([option, value, back]) => {
@@ -179,6 +180,7 @@ describe('the tabs of the window', () => {
         'user_subnets',
         'user_subnets_text',
         '_subnet_links',
+        'ports',
       ],
       servers: [
         '_servers',
@@ -915,5 +917,42 @@ describe('the choice among the fallbacks', () => {
     expect(told('fastest')).toContain(`Fallback, the fastest: ${rows}`);
     expect(told('loss')).toContain(`Fallback, avoiding loss: ${rows}`);
     expect(told('balance')).toContain(`Fallback, balance: ${rows}`);
+  });
+});
+
+describe('destination ports of a rule', () => {
+  it('validates single ports and ranges and refuses bad values', async () => {
+    const { section } = await ruleWindow({ '.type': 'section' });
+    const ports = section.lookup('ports');
+    expect(ports.deps).toBeUndefined();
+    for (const value of ['443', '8000-9000', '80, 443']) {
+      expect(ports.call('validate', 'rule1', value), value).toBe(true);
+    }
+    expect(ports.call('validate', 'rule1', '')).toBe(true);
+    for (const value of ['0', '65536', '9000-8000', 'abc']) {
+      expect(ports.call('validate', 'rule1', value), value).not.toBe(true);
+    }
+  });
+
+  it('normalizes, deduplicates and merges overlapping/adjacent ranges on write', async () => {
+    const view = await ruleWindow({ '.type': 'section' });
+    const ports = view.section.lookup('ports');
+    ports.call('write', 'rule1', ['443', '443', '8000-9000', '9000-9010']);
+    expect(view.uci.values.rule1?.ports).toEqual(['443', '8000-9010']);
+    ports.call('write', 'rule1', '443');
+    expect(view.uci.values.rule1?.ports).toEqual(['443']);
+    ports.call('write', 'rule1', '');
+    expect(view.uci.values.rule1?.ports).toBeUndefined();
+  });
+
+  it('shows ports in the rule summary and updates the hint for ports-only rules', async () => {
+    const view = await ruleWindow({ '.type': 'section', ports: ['443'] });
+    (view.section as unknown as { cfgsections: () => string[] }).cfgsections =
+      () => ['rule1'];
+    const summary = view.section
+      .lookup('_lists')
+      .call('textvalue', 'rule1') as FakeNode;
+    expect(summary.textContent).toContain('ports: 443');
+    expect(view.drawn.field.textContent).not.toContain('takes nothing');
   });
 });

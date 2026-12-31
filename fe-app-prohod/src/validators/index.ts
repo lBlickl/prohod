@@ -19,3 +19,6 @@ export * from './validateHttpProxyUrl';
 export * from './validateTlsProxyUrl';
 export * from './validateMixedProxyLogin';
 export * from './validateRequestHeader';
+export * from './validatePorts';
+export * from './validateSubscriptionPath';
+export * from './validateTtMieruUrl';

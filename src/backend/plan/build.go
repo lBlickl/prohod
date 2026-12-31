@@ -524,6 +524,7 @@ func (b *builder) dataplane() dataplane.Intent {
 			result.ClashAPIInterfaces = result.Interfaces
 		}
 	}
+	excluded, _ := model.ParseRouted(settings.RoutingExcludedIPs)
 	for index := range b.config.Sections {
 		section := &b.config.Sections[index]
 		if !b.routes(section) {
@@ -534,10 +535,32 @@ func (b *builder) dataplane() dataplane.Intent {
 			// A rule whose servers come later is marked then: every apply rebuilds the firewall.
 			continue
 		}
+		devices := b.devicesOf[section.Name]
 		// a rule only for some devices has only those within them (readDevices)
-		for _, device := range b.devicesOf[section.Name].Routed {
+		for _, device := range devices.Routed {
 			if device.Prefix.Addr().Is4() {
 				result.Sources = append(result.Sources, device.Prefix)
+			}
+		}
+		// a ports-only rule (no lists and nothing routed whole by address alone) needs the
+		// firewall to mark packets to its ports: domain rules of listed names reach sing-box
+		// through FakeIP and subnets and are left to sing-box's domain matching
+		if len(section.Ports) > 0 && !section.HasEnabledLists() && len(section.CommunityLists) == 0 && len(section.FullyRoutedIPs) == 0 &&
+			!(devices.Limited && len(devices.Devices) == 0) {
+			if ranges, err := section.PortRanges(); err == nil && len(ranges) > 0 {
+				capture := dataplane.PortCapture{}
+				for _, r := range ranges {
+					capture.Ports = append(capture.Ports, dataplane.PortRange{From: uint16(r.From), To: uint16(r.To)})
+				}
+				if devices.Limited {
+					for _, d := range devices.Devices {
+						capture.Sources = append(capture.Sources, d.Prefix)
+					}
+				}
+				for _, d := range excluded {
+					capture.ExcludeSources = append(capture.ExcludeSources, d.Prefix)
+				}
+				result.PortCaptures = append(result.PortCaptures, capture)
 			}
 		}
 	}

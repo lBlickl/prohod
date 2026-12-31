@@ -102,10 +102,14 @@ func TestFormatRefusalTexts(t *testing.T) {
 	t.Parallel()
 	_, err := ParseList(context.Background(), []byte(`{"secret-key":"VALUE-1234"}`), realCodec)
 	require.Equal(t, "the provider sent JSON that is not a configuration of Xray or sing-box", err.Error())
-	_, err = ParseList(context.Background(), []byte("proxies:\n  - name: SECRET\n"), realCodec)
-	require.Equal(t, "clash", err.(*Failure).Code)
+	// a proxies list with an entry that has no type skips that server with a reason, no error
+	// of the whole list, and no secret in the reason; YAML with no proxies list is a refusal
+	_, err = ParseList(context.Background(), []byte("proxies: {bad\n  - SECRET\n"), realCodec)
+	require.Error(t, err)
 	require.NotContains(t, err.Error(), "SECRET")
-	require.Contains(t, err.Error(), "which prohod does not read")
+	require.Equal(t, "clash", err.(*Failure).Code)
+	_, err = ParseList(context.Background(), []byte("port: 7890\nrules: []\n"), realCodec)
+	require.Equal(t, "nolinks", err.(*Failure).Code)
 }
 
 // A list of links Happ alone reads (happ://crypt…) is refused with a code of its own; beside a

@@ -648,3 +648,82 @@ describe('the switch that cuts the TLS hello', () => {
       ).toContain(about);
   });
 });
+
+describe('local subscription files and subscription filters', () => {
+  it('accepts local paths in the allowed directories and refuses others', async () => {
+    const { section } = await sourceWindow({ url: '/etc/prohod/sub.yaml' });
+    const validate = (value: string) =>
+      section.lookup('url').call('validate', 'src1', value);
+    expect(validate('/etc/prohod/sub.yaml')).toBe(true);
+    expect(validate('/etc/subscriptions/list.json')).toBe(true);
+    expect(validate('https://sub.example.com/api/sub/x')).toBe(true);
+    expect(validate('/etc/shadow')).not.toBe(true);
+    expect(validate('/etc/prohod/../shadow')).not.toBe(true);
+    expect(validate('/etc/prohod//x.yaml')).not.toBe(true);
+    expect(validate('')).toContain('The address is not set');
+  });
+
+  it('writes a local path unchanged (no URL wrapper)', async () => {
+    const view = await sourceWindow({});
+    view.section
+      .lookup('url')
+      .call('write', 'src1', '  /etc/prohod/local.yaml  ');
+    expect(view.uci.values.src1?.url).toBe('/etc/prohod/local.yaml');
+  });
+
+  it('shows every filter/override option for subscriptions without sub-field hiding', async () => {
+    const { section } = await sourceWindow({});
+    const names = [
+      'filter_mode',
+      'include_regex',
+      'exclude_regex',
+      'exclude_protocols',
+      'override_prefix',
+      'override_suffix',
+      'override_rename',
+      'override_patch',
+    ];
+    for (const name of names) {
+      const option = section.lookup(name);
+      expect(option, name).toBeTruthy();
+      expect(option.deps, name).toEqual([{ type: 'subscription' }]);
+    }
+    expect(section.lookup('filter_mode').default).toBe('all');
+  });
+
+  it('validates regex lists, renames and override_patch', async () => {
+    const { section } = await sourceWindow({});
+    const check = (option: string, value: unknown) =>
+      section.lookup(option).call('validate', 'src1', value);
+
+    expect(check('include_regex', '^NL$')).toBe(true);
+    expect(check('include_regex', '[')).not.toBe(true);
+    expect(check('include_regex', 'x'.repeat(513))).not.toBe(true);
+    expect(check('exclude_regex', '(')).not.toBe(true);
+
+    expect(check('override_rename', '^NL => Netherlands')).toBe(true);
+    expect(check('override_rename', 'no separator')).not.toBe(true);
+    expect(check('override_rename', ' => x')).not.toBe(true);
+
+    expect(check('override_patch', '{"tls":{"insecure":true}}')).toBe(true);
+    expect(check('override_patch', '')).toBe(true);
+    expect(check('override_patch', '{"type":"vless"}')).not.toBe(true);
+    expect(check('override_patch', '{"detour":"other"}')).not.toBe(true);
+    expect(check('override_patch', '[1,2]')).not.toBe(true);
+    expect(check('override_patch', '{bad')).not.toBe(true);
+  });
+
+  it('bounds prefix and suffix together', async () => {
+    const view = await sourceWindow({}, { override_suffix: 's'.repeat(100) });
+    expect(
+      view.section
+        .lookup('override_prefix')
+        .call('validate', 'src1', 'p'.repeat(28)),
+    ).toBe(true);
+    expect(
+      view.section
+        .lookup('override_prefix')
+        .call('validate', 'src1', 'p'.repeat(40)),
+    ).not.toBe(true);
+  });
+});

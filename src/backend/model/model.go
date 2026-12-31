@@ -76,6 +76,19 @@ type Source struct {
 	// TLS over TCP that has no treatment and no finalmask of its own: for a subscription whose
 	// links cannot be edited, behind an ISP that drops their ClientHello whole.
 	HelloCut bool
+
+	// Filters and overrides of a subscription (Source.Type subscription, an HTTP(S) address
+	// or a local file): their order and defaults are in subscription.TransformOptions.
+	// FilterMode is all (default), include or exclude. OverrideRename items are
+	// "pattern => replacement" (RE2 pattern, Go Expand replacement).
+	FilterMode       string
+	IncludeRegex     []string
+	ExcludeRegex     []string
+	ExcludeProtocols []string
+	OverridePrefix   string
+	OverrideSuffix   string
+	OverrideRename   []string
+	OverridePatch    string
 }
 
 // Filled tells whether the source names servers: a source the page added and the user has
@@ -409,6 +422,10 @@ type Section struct {
 	RemoteSubnetLists  []string
 
 	FullyRoutedIPs []string
+	// Ports ("ports") narrows the rule to these destination ports (canonical strings:
+	// "443" for a single port, "8000-9000" for a range). With no lists at all, ports alone
+	// make a rule's traffic selection.
+	Ports []string
 	// OnlyDevices ("only_devices") limits the rule to the devices of these addresses and
 	// subnets: it takes their traffic to its lists alone, and the others go on to the rules
 	// below (Devices). None: every device.
@@ -507,8 +524,13 @@ func Load(parsed *uci.Package) (*Config, error) {
 	}}
 
 	for _, section := range parsed.SectionsOfType("section") {
+		portRanges, err := NormalizePorts(section.List("ports"))
+		if err != nil {
+			return nil, E.Cause(err, "ports of section ", section.Name)
+		}
 		config.Sections = append(config.Sections, Section{
 			Name:                    section.Name,
+			Ports:                   PortRangeTexts(portRanges),
 			Label:                   section.Get("label"),
 			Enabled:                 section.Bool("enabled", true),
 			CommunityLists:          list(section, "community_lists"),
@@ -540,7 +562,7 @@ func Load(parsed *uci.Package) (*Config, error) {
 		if section.Name == SourceDirect || section.Name == SourceBlock {
 			return nil, E.New("a source cannot be named ", section.Name, ": the word names where a row goes without a server")
 		}
-		config.Sources = append(config.Sources, Source{
+		source := Source{
 			Name:                    section.Name,
 			Type:                    section.Get("type"),
 			Label:                   section.Get("label"),
@@ -559,7 +581,19 @@ func Load(parsed *uci.Package) (*Config, error) {
 			DomainResolverDNSServer: section.Get("domain_resolver_dns_server"),
 			SkipDownloads:           section.Bool("skip_downloads", false),
 			HelloCut:                section.Bool("hello_cut", false),
-		})
+			FilterMode:              get(section, "filter_mode", FilterModeAll),
+			IncludeRegex:            nonEmpty(words(section, "include_regex")),
+			ExcludeRegex:            nonEmpty(words(section, "exclude_regex")),
+			ExcludeProtocols:        nonEmpty(words(section, "exclude_protocols")),
+			OverridePrefix:          section.Get("override_prefix"),
+			OverrideSuffix:          section.Get("override_suffix"),
+			OverrideRename:          nonEmpty(list(section, "override_rename")),
+			OverridePatch:           strings.TrimSpace(section.Get("override_patch")),
+		}
+		if err := validateSource(&source); err != nil {
+			return nil, E.Cause(err, "source ", section.Name)
+		}
+		config.Sources = append(config.Sources, source)
 	}
 	for _, row := range parsed.SectionsOfType("dns_server") {
 		server := strings.TrimSpace(row.Get("server"))

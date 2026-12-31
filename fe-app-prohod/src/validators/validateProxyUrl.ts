@@ -11,6 +11,11 @@ import { validateVmessUrl } from './validateVmessUrl';
 import { validateTuicUrl } from './validateTuicUrl';
 import { validateHttpProxyUrl } from './validateHttpProxyUrl';
 import { validateAnytlsUrl, validateNaiveUrl } from './validateTlsProxyUrl';
+import {
+  validateMieruConfigUrl,
+  validateMieruSimpleUrl,
+  validateTrustTunnelUrl,
+} from './validateTtMieruUrl';
 
 // The kinds of links podkop-engine reads (the full build; the slim one has no VMess, AnyTLS,
 // Hysteria, NaiveProxy, which the router tells at the save), by scheme.
@@ -33,6 +38,9 @@ const VALIDATORS: Record<string, (url: string) => ValidationResult> = {
   anytls: validateAnytlsUrl,
   'naive+https': validateNaiveUrl,
   'naive+quic': validateNaiveUrl,
+  tt: validateTrustTunnelUrl,
+  mieru: validateMieruConfigUrl,
+  mierus: validateMieruSimpleUrl,
 };
 
 export const PROXY_LINK_SCHEMES = Object.keys(VALIDATORS);
@@ -56,7 +64,7 @@ export function validateProxyUrl(url: string): ValidationResult {
   if (!validator) {
     return {
       valid: false,
-      message: `${_('Unsupported link type')}: ${scheme ? scheme + '://' : link.slice(0, 12)}. ${_('Supported')}: vless, vmess, trojan, ss, socks, http(s), hysteria2/hy2, hysteria, tuic, anytls, naive+https/naive+quic`,
+      message: `${_('Unsupported link type')}: ${scheme ? scheme + '://' : link.slice(0, 12)}. ${_('Supported')}: vless, vmess, trojan, ss, socks, http(s), hysteria2/hy2, hysteria, tuic, anytls, naive+https/naive+quic, tt, mieru/mierus`,
     };
   }
   return validator(link);

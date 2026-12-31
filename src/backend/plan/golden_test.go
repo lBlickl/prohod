@@ -317,20 +317,21 @@ func build(c *goldenCase) (outputs map[string][]byte, err error) {
 // around the configuration (the firewall, the DNS of the LAN, the Clash API). A refactoring that
 // moves the fields keeps the file.
 type goldenIntent struct {
-	Interfaces            []string  `json:"interfaces"`
-	ExcludeNTP            bool      `json:"exclude_ntp"`
-	Sources               []string  `json:"sources"`
-	TakeDNS               bool      `json:"take_dns"`
-	ClashAPI              string    `json:"clash_api"`
-	ClashSecret           string    `json:"clash_secret"`
-	ClashAPIInterfaces    []string  `json:"clash_api_interfaces"`
-	BitTorrent            string    `json:"bittorrent"`
-	BitTorrentLAN         bool      `json:"bittorrent_lan"`
-	BitTorrentFan         goldenFan `json:"bittorrent_fan"`
-	BitTorrentRouterUsers []uint32  `json:"bittorrent_router_users"`
-	OwnMarks              []uint32  `json:"own_marks"`
-	IPv6                  bool      `json:"ipv6"`
-	Others                []string  `json:"others,omitempty"`
+	Interfaces            []string                `json:"interfaces"`
+	ExcludeNTP            bool                    `json:"exclude_ntp"`
+	Sources               []string                `json:"sources"`
+	TakeDNS               bool                    `json:"take_dns"`
+	ClashAPI              string                  `json:"clash_api"`
+	ClashSecret           string                  `json:"clash_secret"`
+	ClashAPIInterfaces    []string                `json:"clash_api_interfaces"`
+	BitTorrent            string                  `json:"bittorrent"`
+	BitTorrentLAN         bool                    `json:"bittorrent_lan"`
+	BitTorrentFan         goldenFan               `json:"bittorrent_fan"`
+	BitTorrentRouterUsers []uint32                `json:"bittorrent_router_users"`
+	OwnMarks              []uint32                `json:"own_marks"`
+	IPv6                  bool                    `json:"ipv6"`
+	Others                []string                `json:"others,omitempty"`
+	PortCaptures          []dataplane.PortCapture `json:"port_captures,omitempty"`
 }
 
 // goldenFan is dataplane.Fan with its durations as text.
@@ -363,6 +364,7 @@ func intentOf(intent dataplane.Intent) goldenIntent {
 		OwnMarks:              orEmpty(intent.OwnMarks),
 		IPv6:                  intent.IPv6,
 		Others:                intent.Others,
+		PortCaptures:          intent.PortCaptures,
 	}
 }
 
@@ -477,7 +479,7 @@ func TestGoldenMapsTheResult(t *testing.T) {
 		value  any
 		fields int
 	}{
-		{plan.Result{}, 17}, {dataplane.Intent{}, 11}, {dataplane.BitTorrent{}, 4}, {dataplane.Fan{}, 5}, {plan.Tags{}, 2}, {plan.RuleTags{}, 5}, {plan.TagOf{}, 8},
+		{plan.Result{}, 17}, {dataplane.Intent{}, 12}, {dataplane.BitTorrent{}, 4}, {dataplane.Fan{}, 5}, {plan.Tags{}, 2}, {plan.RuleTags{}, 5}, {plan.TagOf{}, 8},
 		{plan.RuleSet{}, 4}, {plan.Link{}, 7},
 	} {
 		if fields := reflect.TypeOf(known.value).NumField(); fields != known.fields {
