@@ -568,7 +568,8 @@ func (c *Call) dnsSettings(status *api.Status) diag.DNSSettings {
 // asks the provider's servers when those of the list are silent.
 func dnsSettings(config *model.Config, status *api.Status, providers func() []string) diag.DNSSettings {
 	settings := &config.Settings
-	result := diag.DNSSettings{Upstreams: settings.DNSUpstreams, Mode: settings.DNSMode, Bootstrap: settings.BootstrapDNSServer}
+	result := diag.DNSSettings{Upstreams: settings.DNSUpstreams, Mode: settings.DNSMode, Bootstrap: settings.BootstrapDNSServer,
+		BootstrapServers: settings.BootstrapDNSServers, BootstrapDirectOnly: settings.DNSDetourEnabled}
 	result.Running = status != nil && status.Running
 	if result.Running {
 		result.Fallback = dnsFallback(settings.DNSUpstreams, !status.DNSFallbackOff, providers)

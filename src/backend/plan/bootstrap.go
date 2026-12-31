@@ -92,8 +92,8 @@ func BootstrapSources(upstreams []model.DNSUpstream, last string) []BootstrapSou
 // (BootstrapSources), asked in their order (a member that does not answer gives way to the
 // next), and the members it does not share with the list. Nothing when no server points to the
 // group, as with every server given by address.
-func (b *builder) bootstrapServers() []any {
-	needed := false
+func (b *builder) bootstrapServers() ([]any, error) {
+	needed := b.config.Settings.DNSDetourEnabled
 	for _, server := range b.dnsServers {
 		fields, isObject := server.(*object)
 		if !isObject {
@@ -105,7 +105,10 @@ func (b *builder) bootstrapServers() []any {
 		}
 	}
 	if !needed {
-		return nil
+		return nil, nil
+	}
+	if b.config.Settings.DNSDetourEnabled || len(b.config.Settings.BootstrapLasts()) > 1 {
+		return b.directBootstrapGroup(), nil
 	}
 	var rows []model.DNSUpstream
 	for _, row := range b.dnsRows {
@@ -129,6 +132,24 @@ func (b *builder) bootstrapServers() []any {
 			servers = append(servers, newObject("type", "udp", "tag", tagBootstrapLast, "server", source.Server, "server_port", 53))
 			members = append(members, tagBootstrapLast)
 		}
+	}
+	return append(servers, newObject("type", "group", "tag", tagBootstrapDNSServer, "servers", stringsToAny(members), "strategy", model.DNSModeOrder)), nil
+}
+
+// directBootstrapGroup is the bootstrap group when main DNS servers detour through a
+// route section or several bootstrap addresses are given: only direct UDP servers at
+// the configured literal IP addresses (never a main list member that carries detour,
+// never a proxy), asked in order. No domain_resolver: the members are IP literals.
+func (b *builder) directBootstrapGroup() []any {
+	var servers []any
+	var members []string
+	for index, item := range b.bootstrapParsed() {
+		tag := tagBootstrapLast
+		if index > 0 {
+			tag = tagBootstrapLast + "-" + strconv.Itoa(index+1)
+		}
+		servers = append(servers, newObject("type", "udp", "tag", tag, "server", item.host, "server_port", item.port))
+		members = append(members, tag)
 	}
 	return append(servers, newObject("type", "group", "tag", tagBootstrapDNSServer, "servers", stringsToAny(members), "strategy", model.DNSModeOrder))
 }

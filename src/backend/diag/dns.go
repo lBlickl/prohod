@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/netip"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -149,8 +150,13 @@ type DNSSettings struct {
 	Providers []string
 	Resolvers []string
 	Bootstrap string
-	Running   bool
-	Fallback  func() []string
+	// BootstrapServers are the items of bootstrap_dns_server, and BootstrapDirectOnly
+	// tells that the bootstrap group holds only their direct UDP servers (as under
+	// global DNS detour or several bootstrap addresses)
+	BootstrapServers    []string
+	BootstrapDirectOnly bool
+	Running             bool
+	Fallback            func() []string
 }
 
 // Names are the names of the DNS servers given by name, each once: those of the rows of the
@@ -218,7 +224,18 @@ func (p *probe) check(ctx context.Context, settings DNSSettings, dhcp *uci.Packa
 	names := settings.Names()
 	var sources []plan.BootstrapSource
 	if len(names) > 0 {
-		sources = plan.BootstrapSources(settings.Upstreams, settings.Bootstrap)
+		if settings.BootstrapDirectOnly || len(settings.BootstrapServers) > 1 {
+			for _, raw := range settings.BootstrapServers {
+				if host, port, err := model.ParseBootstrapDNS(raw); err == nil {
+					sources = append(sources, plan.BootstrapSource{DNSUpstream: model.DNSUpstream{Type: "udp", Server: net.JoinHostPort(host, strconv.Itoa(port))}, Row: -1})
+				}
+			}
+			if len(sources) == 0 {
+				sources = append(sources, plan.BootstrapSource{DNSUpstream: model.DNSUpstream{Type: "udp", Server: model.DefaultBootstrapDNSServer}, Row: -1})
+			}
+		} else {
+			sources = plan.BootstrapSources(settings.Upstreams, settings.Bootstrap)
+		}
 	}
 	for _, source := range sources {
 		row := DNSUpstreamReport{Type: source.Type, Server: maskServer(source.Server)}
@@ -534,6 +551,21 @@ var errNoServer = errors.New("not a DNS server")
 // exchange is ask with the reason why no reply came. at is the address the server is asked at, "" when
 // the resolver of the router is to look up its name.
 func (p *probe) exchange(ctx context.Context, serverType string, server string, at string, message *mDNS.Msg, timeout time.Duration) (*mDNS.Msg, error) {
+	if parsed, err := model.ParseDNSServer(server, serverType); err == nil {
+		at = cmp.Or(at, parsed.Host)
+		port := strconv.Itoa(parsed.Port)
+		switch parsed.Transport {
+		case "udp":
+			return p.plain(ctx, net.JoinHostPort(at, port), message, timeout)
+		case "tcp":
+			return p.overTCP(ctx, net.JoinHostPort(at, port), message, timeout)
+		case "tls":
+			return p.overTLS(ctx, parsed.Host, net.JoinHostPort(at, port), message, timeout)
+		case "https":
+			return p.overHTTPS(ctx, "https://"+net.JoinHostPort(parsed.Host, port)+cmp.Or(parsed.Path, "/dns-query"), net.JoinHostPort(at, port), message, timeout)
+		}
+		return nil, errNoServer
+	}
 	host, port, path := plan.SplitServer(server)
 	if host == "" {
 		return nil, errNoServer
@@ -542,6 +574,8 @@ func (p *probe) exchange(ctx context.Context, serverType string, server string, 
 	switch serverType {
 	case "udp":
 		return p.plain(ctx, net.JoinHostPort(at, cmp.Or(port, "53")), message, timeout)
+	case "tcp":
+		return p.overTCP(ctx, net.JoinHostPort(at, cmp.Or(port, "53")), message, timeout)
 	case "dot":
 		return p.overTLS(ctx, host, net.JoinHostPort(at, cmp.Or(port, "853")), message, timeout)
 	case "doh":
@@ -549,6 +583,15 @@ func (p *probe) exchange(ctx context.Context, serverType string, server string, 
 		return p.overHTTPS(ctx, "https://"+net.JoinHostPort(host, port)+cmp.Or(path, "/dns-query"), net.JoinHostPort(at, port), message, timeout)
 	}
 	return nil, errNoServer
+}
+
+// overTCP asks a DNS server over plain TCP (type tcp DNS servers of the build).
+func (p *probe) overTCP(ctx context.Context, address string, message *mDNS.Msg, timeout time.Duration) (*mDNS.Msg, error) {
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	client := &mDNS.Client{Net: "tcp", Timeout: timeout, Dialer: p.dialer(timeout)}
+	reply, _, err := client.ExchangeContext(ctx, message, address)
+	return whole(reply, err)
 }
 
 func (p *probe) dialer(timeout time.Duration) *net.Dialer {
