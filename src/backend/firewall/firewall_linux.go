@@ -221,7 +221,7 @@ type PortRange struct {
 // structure tells the rules of two plans apart: everything but what the sets hold.
 func (p *Plan) structure() string {
 	var text strings.Builder
-	fmt.Fprint(&text, p.Interfaces, p.Others, p.ExcludeNTP, p.Sources, p.ClashAPIInterfaces, p.BitTorrent, p.IPv6, p.OwnMarks)
+	fmt.Fprint(&text, p.Interfaces, p.Others, p.ExcludeNTP, p.Sources, p.ClashAPIInterfaces, p.BitTorrent, p.IPv6, p.OwnMarks, p.PortCaptures)
 	for _, group := range p.Groups {
 		fmt.Fprint(&text, group.Set, group.Protocol, group.Ports)
 	}
@@ -791,6 +791,11 @@ func Apply(plan *Plan) error {
 			&expr.Payload{DestRegister: 1, Base: expr.PayloadBaseTransportHeader, Offset: 2, Len: 2},
 			&expr.Lookup{SourceRegister: 1, SetName: portSet6.Name, SetID: portSet6.ID},
 		}, mark)
+	}
+	// ports-only sections: TCP and UDP to their destination ports, outside local and
+	// excluded destinations, in the same atomic table transaction
+	if err := addPortCaptures(plan, conn, table, mangle, &nextID, add, idLocal, idLocal6, fromInterfaces, mark); err != nil {
+		return err
 	}
 	// the BitTorrent detector, after the sets of the groups
 	if plan.BitTorrent.Mode != "" {

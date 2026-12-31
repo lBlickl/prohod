@@ -52,6 +52,26 @@ type Intent struct {
 	// firewall and the routing then have their IPv6 rules, and sing-box the inbound of IPv6;
 	// without it the table has nothing of IPv6, and IPv6 goes past the proxy.
 	IPv6 bool
+	// PortCaptures are destination port sets of sections that have ports and no domain or
+	// subnet lists: the firewall marks their TCP and UDP packets to those ports so they reach
+	// sing-box (FakeIP and listed subnets already bring domain rules there). Local and
+	// reserved destinations and ExcludeSources are never marked by them.
+	PortCaptures []PortCapture
+}
+
+// PortCapture is one ports-only section's firewall capture: its merged destination port
+// ranges, the source devices of only_devices (nil: every device), and the source prefixes of
+// routing_excluded_ips to leave out. IPv4 rules are always made; IPv6 rules while IPv6 is on.
+type PortCapture struct {
+	Ports          []PortRange
+	Sources        []netip.Prefix
+	ExcludeSources []netip.Prefix
+}
+
+// PortRange is an inclusive range of destination ports, both ends included.
+type PortRange struct {
+	From uint16
+	To   uint16
 }
 
 // BitTorrent is the mode of the BitTorrent detector of the firewall.

@@ -101,27 +101,47 @@ func (t *subscriptionRuntime) planOf(key string) (subscription.Plan, string) {
 // as the history of the address plans them, and what the download came to goes into it: the
 // history is of the way to the address, whatever it was asked with. It tells the instance it went
 // through and the tries.
-func (t *subscriptionRuntime) fetch(ctx context.Context, address string, custom subscription.Custom, proxies int, report func([]subscription.Try)) (*subscription.Saved, Instance, []subscription.Try, error) {
-	header := t.options.Device.Headers(t.options.Version, custom)
-	download := t.options.Download
-	if download == nil {
-		download = subscription.Download
-	}
+func (t *subscriptionRuntime) fetch(ctx context.Context, address string, custom subscription.Custom, transform *subscription.Transform, proxies int, report func([]subscription.Try)) (*subscription.Saved, Instance, []subscription.Try, error) {
 	key := subscription.AddressKey(address)
-	way, first := t.planOf(key)
-	host := hostOf(address)
-	routes, through, together := t.host.routes(proxies, first, host)
-	way.Together = way.Together || together
-	// a web page to the User-Agent of another app over TLS is the provider's answer to it: two
-	// ways at most get it, and none is held at fault for it
-	way.PageIsAnswer = custom.UserAgent != "" && secureAddress(address)
-	answer, tries, err := download(ctx, address, header, routes, way, report)
-	t.remember(key, tries)
-	recordTries(through, host, routes, tries)
-	if err != nil {
-		return nil, through, tries, subscription.ForAgent(err, custom, address)
+	var answer *subscription.Answer
+	var tries []subscription.Try
+	var through Instance
+	if subscription.IsLocalPath(address) {
+		started := time.Now()
+		body, err := subscription.ReadLocal(address)
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		took := time.Since(started)
+		tries = []subscription.Try{{Route: "local", Phase: subscription.PhaseDone, Started: started, Took: took, FirstByte: took, Bytes: int64(len(body))}}
+		answer = &subscription.Answer{Body: body, Route: "local"}
+		if report != nil {
+			report(tries)
+		}
+	} else {
+		header := t.options.Device.Headers(t.options.Version, custom)
+		download := t.options.Download
+		if download == nil {
+			download = subscription.Download
+		}
+		way, first := t.planOf(key)
+		host := hostOf(address)
+		var routes []subscription.Route
+		var together bool
+		routes, through, together = t.host.routes(proxies, first, host)
+		way.Together = way.Together || together
+		// a web page to the User-Agent of another app over TLS is the provider's answer to it: two
+		// ways at most get it, and none is held at fault for it
+		way.PageIsAnswer = custom.UserAgent != "" && secureAddress(address)
+		var err error
+		answer, tries, err = download(ctx, address, header, routes, way, report)
+		t.remember(key, tries)
+		recordTries(through, host, routes, tries)
+		if err != nil {
+			return nil, through, tries, subscription.ForAgent(err, custom, address)
+		}
 	}
-	read, err := subscription.ParseList(ctx, answer.Body, subscription.Codec{Decode: engine.DecodeLink, Normalize: engine.NormalizeOutbound})
+	read, err := subscription.ParseList(ctx, answer.Body, subscription.Codec{Decode: engine.DecodeLink, Normalize: engine.NormalizeOutbound}, transform)
 	if err != nil {
 		return nil, through, tries, subscription.ForAgent(err, custom, address)
 	}
@@ -217,6 +237,17 @@ func (t *subscriptionRuntime) downloadDue(now time.Time, force string) {
 	})
 	for _, name := range names {
 		state := t.states[name]
+		if address := t.addresses[name]; subscription.IsLocalPath(address) && !state.Busy {
+			if stamp, err := subscription.StatLocal(address); err == nil {
+				before := t.localStamps[name]
+				if subscription.LocalChanged(before, stamp) {
+					// recorded only when due can start now: a change while busy stays due next tick
+					t.localStamps[name] = stamp
+					dueNow := now
+					state.Next = &dueNow
+				}
+			}
+		}
 		due := state.Next != nil && !now.Before(*state.Next)
 		if state.Busy || !(due || t.forced[name]) || busy >= mostDownloads {
 			continue
@@ -230,6 +261,7 @@ func (t *subscriptionRuntime) downloadDue(now time.Time, force string) {
 		delete(t.forced, name)
 		state.Busy = true
 		address, custom := t.addresses[name], t.customs[name]
+		transform := t.transforms[name]
 		// the fault carries the request too: an answer to the request of now is taken as a
 		// failure, with its backoff, not as one of an old request
 		request := custom.Key()
@@ -239,7 +271,7 @@ func (t *subscriptionRuntime) downloadDue(now time.Time, force string) {
 			})
 			ctx, cancel := context.WithTimeout(context.Background(), downloadBudget)
 			defer cancel()
-			list, through, tries, err := t.fetch(ctx, address, custom, downloadProxies, nil)
+			list, through, tries, err := t.fetch(ctx, address, custom, transform, downloadProxies, nil)
 			t.downloads <- downloaded{name: name, address: address, request: request, list: list, tries: tries, err: err, through: through, planned: planned}
 		}()
 	}
@@ -351,6 +383,9 @@ func (t *subscriptionRuntime) takeResult(result downloaded) (tell func(), answer
 	state.Error, state.ErrorCode, state.ErrorArgs = "", "", nil
 	state.Next, state.Checked, state.Route, state.Took = &next, &now, result.list.Route, tookOf(result.tries)
 	way := waysLine(result.tries)
+	if result.list.Route == "local" {
+		way = "read from the local file"
+	}
 	if failed > 0 {
 		way += "; downloaded again after " + strconv.Itoa(failed) + " failed " + plural(failed, "try", "tries")
 	}
@@ -466,6 +501,10 @@ func formatLine(old *subscription.Saved, fresh *subscription.Saved) []string {
 			"; their routing, DNS and balancers are left out")
 	case subscription.FormatSingBox:
 		lines = append(lines, "sing-box JSON: "+taken+"; its groups, routing and DNS are left out")
+	case subscription.FormatClash:
+		lines = append(lines, "Clash YAML: "+taken)
+	case subscription.FormatSIP008:
+		lines = append(lines, "SIP008: "+taken)
 	}
 	return lines
 }

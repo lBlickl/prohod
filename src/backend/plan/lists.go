@@ -24,10 +24,11 @@ func (b *builder) buildSectionLists(section *model.Section) error {
 	community := b.communityListURLs(section)
 	others := *section
 	others.CommunityLists = nil
-	if len(community) == 0 && !others.HasEnabledLists() {
-		// no list, or only community lists that are all left out (a route rule without a list
-		// would take every connection). A rule may carry no more than BitTorrent (servers
-		// without a data cap): it has route rules of its own (addBitTorrentRoutes)
+	if len(community) == 0 && !others.HasEnabledLists() && len(others.Ports) == 0 {
+		// no list and no port, or only community lists that are all left out (a route rule
+		// with neither would take every connection). A rule may carry no more than
+		// BitTorrent (servers without a data cap): it has route rules of its own
+		// (addBitTorrentRoutes)
 		if b.onlyByLists(section) {
 			b.takesNothing[section.Name] = TakesNoList
 			b.tell(notice.Notice{Code: notice.RuleNoList, Section: section.Name}, "rule ", b.names.RuleText(section.Name), " has no list: no route rule for it")
@@ -95,22 +96,63 @@ func (b *builder) buildSectionLists(section *model.Section) error {
 
 	if section.ResolveRealIPForRouting {
 		// before the rule of the section, with the rule sets it has by now: names of the
-		// lists are resolved, and the rule is then matched by the address as well
+		// lists are resolved, and the rule is then matched by the address as well (a
+		// section of ports alone has no names to resolve and no rule_set to match)
 		ruleSet, found := target.fields.get("rule_set")
-		if !found {
-			ruleSet = []any{}
+		if found {
+			resolve := &rule{fields: newObject("action", "resolve", "rule_set", ruleSet, "server", tagDNSServer)}
+			if devices.Limited {
+				// the names of the other devices are not resolved for a rule that does not take them
+				resolve.fields.set("source_ip_cidr", stringsToAny(model.Texts(devices.Devices)))
+			}
+			for index, entry := range b.routeRules {
+				if entry == target {
+					b.routeRules = append(b.routeRules[:index], append([]*rule{resolve}, b.routeRules[index:]...)...)
+					break
+				}
+			}
 		}
-		resolve := &rule{fields: newObject("action", "resolve", "rule_set", ruleSet, "server", tagDNSServer)}
-		if devices.Limited {
-			// the names of the other devices are not resolved for a rule that does not take them
-			resolve.fields.set("source_ip_cidr", stringsToAny(model.Texts(devices.Devices)))
+	}
+	return b.addSectionPorts(section, target)
+}
+
+// addSectionPorts narrows a section's route rule by its destination ports: "port" for single
+// ports and "port_range" for ranges. sing-box matches different fields of one rule together
+// (AND) and entries of one port_range item by OR, so when a section has both single ports and
+// ranges it gets two adjacent rules, each with ALL the section's other conditions (rule sets,
+// source devices, action) and one kind of port condition: (section AND singles) OR (section
+// AND ranges), never a port rule that bypasses the lists or the devices.
+func (b *builder) addSectionPorts(section *model.Section, target *rule) error {
+	ranges, err := model.NormalizePorts(section.Ports)
+	if err != nil {
+		return err
+	}
+	if len(ranges) == 0 {
+		return nil
+	}
+	var singles, rangesText []any
+	for _, r := range ranges {
+		if r.From == r.To {
+			singles = append(singles, r.From)
+		} else {
+			rangesText = append(rangesText, r.ColonString())
 		}
+	}
+	switch {
+	case len(singles) > 0 && len(rangesText) > 0:
+		extra := &rule{fields: cloneObject(target.fields)}
+		target.fields.set("port", singles)
+		extra.fields.set("port_range", rangesText)
 		for index, entry := range b.routeRules {
 			if entry == target {
-				b.routeRules = append(b.routeRules[:index], append([]*rule{resolve}, b.routeRules[index:]...)...)
+				b.routeRules = append(b.routeRules[:index+1], append([]*rule{extra}, b.routeRules[index+1:]...)...)
 				break
 			}
 		}
+	case len(singles) > 0:
+		target.fields.set("port", singles)
+	default:
+		target.fields.set("port_range", rangesText)
 	}
 	return nil
 }

@@ -100,6 +100,7 @@ render -> model
 render -> plan
 render -> uci
 subscription -> dataplane
+subscription -> model               # the shared filter/rename/patch option bounds and local file path validation (model.Source)
 subscription -> serverid
 supervisor -> api
 supervisor -> btstats

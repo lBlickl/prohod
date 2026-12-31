@@ -1,6 +1,7 @@
 // Package subscription reads what a provider lists at the address of a subscription: proxy
-// links, one a line, the whole often in base64, or the configurations of Xray and sing-box
-// (JSON), whose servers become links. It downloads the list (Download), takes it apart into
+// links, one a line, the whole often in base64, the configurations of Xray and sing-box
+// (JSON) and Clash/mihomo (YAML), whose servers become links, or SIP008 server lists. It
+// downloads the list (Download) or reads a local file (ReadLocal), takes it apart into
 // servers (ParseList), finds the servers this sing-box cannot use (Check), keeps the last list
 // that was taken (Store) and tells the provider which device asks (ReadDevice).
 //
@@ -63,13 +64,15 @@ type Decoder func(link string) (outbound []byte, warnings []string, err error)
 const (
 	FormatXray    = "xray"
 	FormatSingBox = "sing-box"
+	FormatClash   = "clash"
+	FormatSIP008  = "sip008"
 )
 
 // List is what an answer of a provider was read as: its servers, and the format it came in.
 type List struct {
 	Servers []Server
 	// Format is "" for a list of links, FormatXray or FormatSingBox for a configuration whose
-	// servers podkop made links of
+	// servers podkop made links of, FormatClash or FormatSIP008 for those formats
 	Format string
 	// Configs is the number of the configurations of Xray JSON; Outbounds the number of the
 	// outbounds of servers the configurations had, of which Servers are those taken
@@ -84,6 +87,10 @@ func FormatText(format string) string {
 		return "Xray JSON"
 	case FormatSingBox:
 		return "sing-box JSON"
+	case FormatClash:
+		return "Clash YAML"
+	case FormatSIP008:
+		return "SIP008"
 	}
 	return "a list of links"
 }
@@ -96,18 +103,42 @@ func Parse(body []byte, decode Decoder) ([]Server, error) {
 
 // ParseList takes the body of an answer of a provider apart into its servers, in its order,
 // whatever the format the provider sent: a list of links, or the configurations of Xray or
-// sing-box (JSON). A line that is not a proxy link is skipped: the comments some providers put
-// in (#…) and the lines for other programs (happ://…). Links that cannot be decoded are servers
-// with a reason; a body with no server at all is refused.
+// sing-box (JSON), Clash/mihomo (YAML) or SIP008. A line that is not a proxy link is skipped:
+// the comments some providers put in (#…) and the lines for other programs (happ://…). Links
+// that cannot be decoded are servers with a reason; a body with no server at all is refused.
+//
+// An optional Transform of the source runs after the servers are read and before Check and
+// the plan's tags; if it leaves no server at all, the list fails with the code "filtered".
 //
 // A list is read as long as ctx lasts: the end of the download (canceled, out of time) stops it.
-func ParseList(ctx context.Context, body []byte, codec Codec) (List, error) {
+func ParseList(ctx context.Context, body []byte, codec Codec, transforms ...*Transform) (List, error) {
+	list, err := parseListBody(ctx, body, codec)
+	if err != nil {
+		return List{}, err
+	}
+	if len(transforms) > 0 && transforms[0] != nil && transforms[0].Active() {
+		list.Servers = transforms[0].Apply(ctx, list.Servers, codec)
+		if ctx.Err() != nil {
+			return List{}, stopped()
+		}
+		if len(list.Servers) == 0 {
+			return List{}, fail("filtered", true, "the filters of the subscription leave no servers in the list")
+		}
+	}
+	return list, nil
+}
+
+func parseListBody(ctx context.Context, body []byte, codec Codec) (List, error) {
 	decode := codec.Decode
+	if len(body) > MaxBody {
+		return List{}, tooBig()
+	}
 	text := strings.TrimSpace(strings.TrimPrefix(string(body), "\ufeff"))
 	if text == "" {
 		return List{}, fail("empty", true, "the provider sent an empty list")
 	}
-	if !strings.Contains(text, "://") {
+	plainClash := isClashYAML(text)
+	if !plainClash && !strings.Contains(text, "://") {
 		if decoded, isBase64 := decodeBase64(text); isBase64 {
 			text = strings.TrimSpace(strings.TrimPrefix(decoded, "\ufeff"))
 		}
@@ -118,7 +149,12 @@ func ParseList(ctx context.Context, body []byte, codec Codec) (List, error) {
 	case strings.HasPrefix(text, "{"), strings.HasPrefix(text, "["):
 		return parseJSON(ctx, []byte(text), codec)
 	case isClashYAML(text):
-		return List{}, fail("clash", true, "the provider sent a configuration of Clash (YAML), which prohod does not read: an address that ends with /clash, /clash-meta, /mihomo or /stash gets a list of links without that ending")
+		reading := &reading{ctx: ctx, budget: newBudget(len(text))}
+		servers, count, err := readClash(reading, []byte(text), codec)
+		if err != nil {
+			return List{}, err
+		}
+		return finished(List{Format: FormatClash, Servers: servers, Outbounds: count})
 	}
 	var servers []Server
 	encrypted := 0
@@ -199,6 +235,15 @@ func parseJSON(ctx context.Context, content []byte, codec Codec) (List, error) {
 	reading := &reading{ctx: ctx, budget: newBudget(len(content))}
 	if !json.Valid(content) {
 		return List{}, other
+	}
+	if isSIP008(content) {
+		items, _ := sip008Items(content)
+		servers, err := readSIP008(reading, content, codec)
+		if err != nil {
+			return List{}, err
+		}
+		count := min(len(items), maxSubscriptionServers)
+		return finished(List{Format: FormatSIP008, Servers: servers, Outbounds: count})
 	}
 	if content[0] == '[' {
 		var items []json.RawMessage

@@ -10,7 +10,7 @@ import (
 // in sing-box: the names a row chooses its servers by (Member.Protocols), in the order the page
 // offers them. An outbound JSON may be of a type that is none of these (ssh, shadowtls, …): its
 // protocol is its type.
-var Protocols = []string{"vless", "vmess", "trojan", "shadowsocks", "hysteria2", "hysteria", "tuic", "anytls", "naive", "socks", "http"}
+var Protocols = []string{"vless", "vmess", "trojan", "shadowsocks", "hysteria2", "hysteria", "tuic", "anytls", "naive", "socks", "http", "trusttunnel", "mieru"}
 
 // protocolSchemes are the schemes of the links that are not the name of their protocol: the list of
 // a subscription in the page shows its servers by them. With Protocols, they are all the schemes
@@ -18,6 +18,7 @@ var Protocols = []string{"vless", "vmess", "trojan", "shadowsocks", "hysteria2",
 var protocolSchemes = map[string]string{
 	"ss": "shadowsocks", "hy2": "hysteria2", "https": "http", "naive+https": "naive", "naive+quic": "naive",
 	"socks4": "socks", "socks4a": "socks", "socks5": "socks", "socks5h": "socks",
+	"tt": "trusttunnel", "mierus": "mieru",
 }
 
 // ProtocolName is a protocol by its name in Protocols: in small letters, and the protocol of a
