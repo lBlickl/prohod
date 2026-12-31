@@ -1,208 +1,246 @@
-# podkop-exp
+# Prohod
 
 [Русский](README.ru.md)
 
-A place to test new functionality of [podkop](https://github.com/itdoginfo/podkop). What is tried
-here may later go to podkop, change, or go away.
+**Prohod** (Russian: «Проход») is a domain-routing app for OpenWrt. One program written in Go
+with sing-box built in as a library routes traffic of selected domains, subnets, devices and
+BitTorrent clients through proxies or interfaces, while the rest of the network uses the
+router's normal connection. The LuCI page is included (`Services → Prohod`).
 
-podkop-exp is installed instead of podkop and keeps its settings file (`/etc/config/podkop`) and
-its LuCI page. The backend is one program written in Go with sing-box inside, so no sing-box
-package is needed.
+> Prohod is an independent fork and rebrand. It is derived from
+> [podkop-experimental](https://github.com/podkop-net/podkop-experimental) (itself based on
+> [podkop](https://github.com/itdoginfo/podkop)), with protocol work originating from
+> [Forkop / sing-box-forkop](https://github.com/ushan0v/sing-box-forkop) and upstream
+> [sing-box](https://github.com/SagerNet/sing-box). Prohod is not an official release of any of
+> those projects. See [NOTICE](NOTICE) and [LICENSE](LICENSE).
 
-There are two packages of the same service, settings and page; install one of them:
+## Packages and protocols
 
-- **podkop-exp**: its sing-box connects by the protocols podkop makes servers of: VLESS, Trojan,
-  Shadowsocks, Hysteria2, TUIC, SOCKS and HTTP, and WireGuard or any other interface;
-- **podkop-exp-full**: the same, and its sing-box also has the outbounds VMess, ShadowTLS, AnyTLS,
-  Snell, SSH, Tor and Hysteria (1), for the links and outbound JSON that name them, and NaiveProxy
-  where sing-box publishes cronet, Chromium's network stack, for the router's architecture (the
-  list: [podkop-engine's INSTALL.md](https://github.com/podkop-net/podkop-engine/blob/main/docs/INSTALL.md#naiveproxy)).
-  It is the bigger one. With NaiveProxy it is about 7 MB more to download and 14 MB (x86_64) to
-  21 MB (mipsel_24kc) more installed (measured on the packages of 0.8.29: x86_64 11.1 → 17.3 MB to
-  download, 29.2 → 43.1 MB installed; mipsel_24kc 10.0 → 17.0 MB and 31.0 → 51.8 MB). Where
-  there is no NaiveProxy, it is about 1 MB more to download and 2-2.6 MB more installed. The
-  installer checks the free flash before it installs either package. Not all of the added protocols
-  suit a filtered line, some carry no UDP, and Tor needs a program of its own: see the
-  [guide](docs/GUIDE.md#the-protocols-of-podkop-exp-full).
+Prohod is shipped as **one backend package `prohod`** for OpenWrt 25.12 (`apk`), plus its LuCI
+packages:
 
-## What it adds to podkop
+| Package | What it contains |
+|---|---|
+| `prohod` | `/usr/bin/prohod`, init scripts, default UCI config `/etc/config/prohod`, nftables/fw4 includes and the built-in YACD dashboard (`/usr/share/prohod/yacd`) |
+| `luci-app-prohod` | LuCI page (`view/prohod/...`), menu entry `admin/services/prohod` and rpcd ACL `luci-app-prohod` |
+| `luci-i18n-prohod-ru` | Russian translation of the page (optional; English is built in) |
 
-- **One backend with the engine inside.** The page asks the running backend, so it barely loads
-  the router. If the backend crashes again and again, the router gets its own DNS back.
-- **The engine is [podkop-engine](https://github.com/podkop-net/podkop-engine)**, a build of
-  sing-box. It works with current Xray servers (REALITY with X25519MLKEM768) and supports the XHTTP
-  transport and VLESS Encryption.
-- **Servers apart from rules.** Subscriptions, links, outbound JSON and interfaces are on the
-  "Servers" tab. A rule takes its servers from them by words in their names, and can connect
-  through another source.
-- **Subscriptions downloaded by the router.** The device identifier (HWID) is taken from the
-  hardware. The provider's traffic and end date are shown. A change of the list does not
-  restart sing-box, so open connections stay. A provider that gives the list only to some apps
-  can be asked as Happ, INCY, sing-box or another app (User-Agent), with extra headers; the HWID
-  stays the router's own. Besides a list of links, the servers of Xray JSON and sing-box JSON are
-  read (only the servers: the provider's rules and DNS are not used).
-- **Automatic server choice per rule:** the fastest server, the fastest that avoids loss, or a
-  balance between the best. Fallbacks ("Directly", "Block", other servers) take over when no
-  server answers. A server can also be chosen by hand on the dashboard: the rule then stays on it, and
-  one button goes back to the automatic choice.
-- **One broken server does not stop the rest.** A link, a server or a domain podkop cannot use is
-  left out. The page names it and says why ([guide](docs/GUIDE.md#what-was-left-out)).
-- **Rules for some devices:** a rule can take the traffic of chosen devices only (IPv4 or IPv6
-  addresses and subnets), for example YouTube through the servers on the TV alone and blocked on
-  the rest ([guide](docs/GUIDE.md#a-rule-for-some-devices)).
-- **Block detector and treatments.** A server that does not work is marked with the cause (no
-  answer, freeze, limit, no path …). A tap on it opens its window, where "Check server" probes it and
-  can offer a treatment: a mask of a whitelisted site, a split ClientHello, or a connection through
-  another server.
-- **A TLS hello that gets through.** The hello of the link's fingerprint is sent first, as the browser
-  sends it. When a server does not answer it, others are tried, for example the same without the
-  X25519MLKEM768 key share; with the fingerprints safari and randomized that one goes first. The first that
-  passes is remembered for the server. On a router without AES instructions (MT7621 and others) ChaCha20 is
-  asked for first, and links with the fingerprints safari, ios, qq, android and 360 connect with that of
-  Chrome.
-- **Downloads that get through.** Lists and subscriptions that do not come directly come through
-  the servers of your rules. The way that worked last time is tried first.
-- **DNS:** several servers (DoH, DoT, UDP, the provider's DNS; IPv4 or IPv6), asked in order or
-  fastest first; answers with IPv4 first, IPv4 only, or both.
-  The provider's DNS is the fallback, on every uplink. After a reboot, dnsmasq still sends DNS queries to podkop.
-  Per-domain forwardings (Tailscale) are kept.
-- **BitTorrent:** a setting sends it past podkop, blocks it or sends it through the servers of a
-  rule, for what podkop takes or for the whole LAN, and for a client on the router itself. Its
-  settings and statistics have a tab of their own. What it cannot do is in the
-  [guide](docs/GUIDE.md#bittorrent).
-- **Dashboard and diagnostics:** the first line says whether podkop works; below it are the way of
-  each rule's traffic and its servers with their delay and loss. The global check also covers the
-  router's clock, the running state of dnsmasq, the server choice and an MTU hint for VPN interfaces.
-- **IPv6:** past podkop, or through it for the IPv6 subnets of the lists, as IPv4
-  ([guide](docs/GUIDE.md#ipv6)).
-- **Several uplinks:** PPPoE, routes to single hosts and Tailscale work. mwan3 works for a backup
-  line and for two lines at once, after changes to its default rules
-  ([guide](docs/GUIDE.md#two-uplinks-with-mwan3)).
-- **YACD in the package**, open only from the devices you choose.
-- **Your podkop settings are converted** at install, and the old file is kept for going back.
+One `prohod` package includes the full protocol tag set: VLESS, Trojan, Shadowsocks, Hysteria2,
+TUIC, SOCKS and HTTP, plus VMess, ShadowTLS, AnyTLS, Snell, SSH, Tor and Hysteria (1) for links and
+outbound JSON, WireGuard and network interfaces. The binary is pure Go (`CGO_ENABLED=0`) and does
+not build or link Chromium's cronet: **NaiveProxy is not included** in the current build. Tor
+outbound links/JSON are left out until you permit them in settings and install `tor` on the router.
+
+The package conflicts with `podkop`, `podkop-exp`, `podkop-engine` and the old LuCI apps so two
+backends cannot take over dnsmasq, nftables and routing marks at the same time. Prohod never owns
+or deletes `/etc/config/podkop`.
 
 ## Install
 
-OpenWrt 24.10 or newer, at least 80 MB of RAM. In the router's shell (SSH):
+**Requirements:** OpenWrt **25.12+ with `apk`** (OpenWrt 23.05/24.10 and `opkg`/`.ipk` are refused
+cleanly), at least 80 MB of RAM and enough free flash for the package, page and translation
+(a few tens of MB). Architecture of the router (for manual downloads): `. /etc/openwrt_release;
+echo "$DISTRIB_ARCH" | tr '_' '-'`.
+
+### With the installer script
+
+Set the GitHub repository with releases via `PROHOD_REPO` (or replace the placeholder
+`OWNER/prohod` inside `install.sh` with `sed -i 's|OWNER/prohod|yourorg/prohod|g' install.sh`):
 
 ```sh
-sh <(wget -O - https://raw.githubusercontent.com/podkop-net/podkop-experimental/main/install.sh)
+PROHOD_REPO=yourorg/prohod sh <(wget -O - https://raw.githubusercontent.com/yourorg/prohod/main/install.sh)
 ```
 
-If the shell does not take that line, download the installer first:
+Or download first (works in shells that reject process substitution):
 
 ```sh
-wget -O /tmp/install.sh https://raw.githubusercontent.com/podkop-net/podkop-experimental/main/install.sh && sh /tmp/install.sh
+wget -O /tmp/install.sh https://raw.githubusercontent.com/yourorg/prohod/main/install.sh
+PROHOD_REPO=yourorg/prohod sh /tmp/install.sh
 ```
 
-The installer checks the router and shows what it will do: the release, the version installed
-now, and the installed packages podkop-exp cannot work beside (podkop and its page, podkop-engine;
-https-dns-proxy, nextdns or luci-app-xray, which take over the DNS forwarding of dnsmasq). It asks
-once whether to remove them, and whether to install the Russian translation, before it changes
-anything: if you answer no, nothing on the router is changed. Your podkop settings stay:
-podkop-exp converts them and keeps them in the old format as `/etc/config/podkop.pre-0.8.8` (if
-that file is left from an earlier install, the installer first copies the current file to a dated
-name and tells it). It measures the flash before it removes anything. If the flash is short, it
-offers to remove the sing-box packages nothing uses (podkop-exp has sing-box inside); if that is not
-enough, nothing is changed. It shows the output of every command as it goes; when something fails,
-it says what was done already.
+What the installer does before changing anything:
 
-If your settings have a server that only podkop-exp-full can use (a VMess link or an outbound JSON
-of SSH, say), also those of podkop 0.7 with podkop-engine-full, the installer takes podkop-exp-full
-by itself and names the server. Servers inside a subscription are not looked at: if yours has such
-servers, add `--full`.
+1. Checks OpenWrt 25.x and `apk`, and that `apk` can read its database.
+2. Downloads release metadata and `.apk` assets **over HTTPS only**, from GitHub releases of
+   `PROHOD_REPO`. Every asset is checked against its SHA-256 from the GitHub API asset digest or
+   from the release's `SHA256SUMS` file. A missing digest is refused unless you explicitly pass
+   `--allow-unverified`; a **digest mismatch always fails**.
+3. Lists the conflicting Podkop packages (`podkop`, `podkop-exp`, their LuCI apps, translations and
+   engines) and any DNS-forwarding takeovers (`https-dns-proxy`, `nextdns`, `luci-app-xray`) it
+   proposes to remove, and asks first. With `-y`/`--yes` the answer is yes non-interactively.
+4. Backs up `/etc/config/podkop` before package removal (and restores it byte-for-byte if a
+   removal script ever removed it). It **never deletes `/etc/config/podkop`**. If you decline
+   conflict removal, nothing is removed or installed.
+5. Installs required kernel modules (`kmod-nft-tproxy`, `kmod-nf-conntrack-netlink`) from OpenWrt's
+   signed feeds with normal `apk` signature checks, then installs the downloaded local APK files.
 
-The last lines tell whether podkop runs with your settings, and the reason if it does not. The
-output of the last run stays in `/tmp/podkop-install.log` until a reboot: send that file with a
-question about the installer.
+   Because custom release APKs are unsigned unless CI signs them, local files are installed with
+   `apk add --allow-untrusted`. That flag is only used for local APK files that have already been
+   verified by SHA-256 as described above (unless explicitly overridden with `--allow-unverified`
+   for local test builds). The backend APK is installed first, the page and translation in a
+   second step, then `sync` runs.
+6. On a fresh install, when `/etc/config/prohod` does not exist yet and `/etc/config/podkop` does,
+   Prohod imports the old settings once before starting the service (see
+   [Migration and rollback](#migration-and-rollback)). Logs carry tag `prohod`; the install log
+   is kept at `/tmp/prohod-install.log` until reboot.
 
-Options, at the end of the command:
+After installation or upgrade, clear the browser cache (or open LuCI in a private window) and
+open **Services → Prohod**. The installer also prints the version of `/usr/bin/prohod` and points
+out that your original `/etc/config/podkop` is still there.
 
-| | |
+#### Installer options
+
+| Option | Effect |
 |---|---|
-| `-y` | yes to the questions, for scripts: remove the packages podkop-exp cannot work beside and the unused sing-box packages, install an older release named by `--release`. The translation stays as it is: kept if it was installed |
-| `--ru`, `--no-ru` | install the Russian translation of the page without the question, or leave it out |
-| `--release 0.8.19` | that release instead of the latest one, an older one too (0.8.8 or newer). An older release does not undo the conversion of the settings, and it does not know the options added after it. Before you go back to 0.8.28 or older, read the [guide](docs/GUIDE.md#upgrade): it may refuse all your settings |
-| `--full` | podkop-exp-full instead of podkop-exp (0.8.28 or newer). It takes the place of an installed podkop-exp: the installer removes podkop-exp with its page and translation and installs podkop-exp-full with the page (and the translation, as for an upgrade); the settings and the saved lists of the subscriptions stay. It checks first that the flash holds podkop-exp-full once podkop-exp is removed: if it does not, nothing is changed |
-| `--slim` | podkop-exp in the place of an installed podkop-exp-full, the same way. If your settings have a server podkop-exp cannot use, the installer names it first. Without `--full` or `--slim` podkop-exp-full is installed when it is installed already or a server in your settings needs it, podkop-exp otherwise |
-| `--from DIR` | the package files in `DIR` instead of a download ([below](#install-without-githubs-api)) |
-
-Without a terminal (in a script), the answers are read from the input: `echo y | sh /tmp/install.sh`.
-
-To upgrade, run the same command, then clear the browser's cache of the LuCI page (or open it in a
-private window). When the release is installed already, the installer says so and changes nothing.
-
-If podkop runs and the download fails, stop it (`service podkop stop`) and run the command again.
-The installer says so when GitHub's address comes from podkop's FakeIP range.
+| `-y`, `--yes` | non-interactive confirmation for removing conflicting packages and installing an older release |
+| `--ru` / `--no-ru` | install or skip `luci-i18n-prohod-ru` (by default kept if already installed, otherwise asked/not installed) |
+| `--release X.Y.Z` | install a specific Prohod release tag `vX.Y.Z` (strict `x.y.z`) instead of the latest release |
+| `--from DIR` | install local `.apk` files from `DIR` instead of downloading from GitHub |
+| `--allow-unverified` | explicit opt-in for packages missing a SHA-256 digest/SHA256SUMS entry (never allows a digest mismatch) |
+| `-h`, `--help` | print help and exit |
 
 ### Install without GitHub's API
 
-GitHub's API allows 60 requests an hour from one address, and the subscribers of a mobile operator
-often share one. When the installer says "GitHub refused the request":
+When GitHub's API rate limit (60 requests per hour per IP) is exhausted, download the files on a
+computer from your Prohod release page and copy them to the router:
 
-1. On a computer, download from the [release page](https://github.com/podkop-net/podkop-experimental/releases):
-   - `podkop-exp-<version>-<architecture>.ipk` (`.apk` on OpenWrt 25.12), or
-     `podkop-exp-full-<version>-<architecture>.ipk` for podkop-exp-full (and `--full` in step 3).
-     The architecture of the router, with dashes: `. /etc/openwrt_release; echo $DISTRIB_ARCH | tr _ -`.
-     For example `podkop-exp-v0.8.20-r1-aarch64-cortex-a53.ipk`;
-   - `luci-app-podkop-exp-<version>-all.ipk` (`luci-app-podkop-exp-<version>.apk`);
-   - for Russian, `luci-i18n-podkop-exp-ru-<version>.ipk` (`.apk`).
-2. Copy them to the router. `-O`: the SSH server of OpenWrt (dropbear) has no SFTP, which `scp`
-   uses by default.
+- `prohod-<version>-<dashed-arch>.apk`, e.g. `prohod-0.1.0-aarch64-cortex-a53.apk` (or built by
+  `sdk/build.sh`), for the architecture of your router (`aarch64-cortex-a53` for
+  `aarch64_cortex-a53` on Routerich BE7200);
+- `luci-app-prohod-<version>.apk`;
+- optional `luci-i18n-prohod-ru-<version>.apk`;
+- `SHA256SUMS` (published with the release or written by `sdk/build.sh`).
 
-   ```sh
-   ssh root@192.168.1.1 mkdir -p /tmp/pkgs
-   scp -O podkop-exp-* luci-app-podkop-exp-* luci-i18n-podkop-exp-ru-* root@192.168.1.1:/tmp/pkgs/
-   ```
-
-3. Add `--from /tmp/pkgs` at the end of the install command. The installer does not check these
-   files against GitHub's digests: take them from the release page only. If the router cannot
-   reach GitHub at all, copy `install.sh` there as well and run
-   `sh /tmp/pkgs/install.sh --from /tmp/pkgs`.
-
-## Back to podkop
-
-To remove podkop-exp for good, with its settings, see the
-[guide](docs/GUIDE.md#remove-podkop-exp-completely).
-
-Remove the packages (leave out `luci-i18n-podkop-exp-ru` if you did not install the translation;
-with podkop-exp-full, write `podkop-exp-full` in place of `podkop-exp`):
+Copy them together into `/tmp/prohod-pkgs` on the router (`scp -O` for dropbear without SFTP):
 
 ```sh
-opkg remove luci-i18n-podkop-exp-ru luci-app-podkop-exp podkop-exp   # OpenWrt 24.10
-apk del luci-i18n-podkop-exp-ru luci-app-podkop-exp podkop-exp       # OpenWrt 25.12
+ssh root@192.168.1.1 mkdir -p /tmp/prohod-pkgs
+scp -O *.apk SHA256SUMS root@192.168.1.1:/tmp/prohod-pkgs/
 ```
 
-Put the old settings back with `mv /etc/config/podkop.pre-0.8.8 /etc/config/podkop` (if there is no such file, remove
-`/etc/config/podkop`; if the installer named a dated copy, `/etc/config/podkop.pre-0.8.8-<date>`,
-that one holds the settings of your last podkop). A copy kept by podkop-exp 0.8.21 or older lacks
-two settings of podkop 0.7: put them back with
+Then run the installer with `--from`. When `SHA256SUMS` is present in `DIR`, every package is
+verified against it and mismatches fail. If you copy only `.apk` files without `SHA256SUMS`, add
+`--allow-unverified` explicitly to confirm you trust those local files:
 
 ```sh
-uci set podkop.settings.config_path=/etc/sing-box/config.json
-uci set podkop.settings.cache_path=/tmp/sing-box/cache.db
-uci commit podkop
+sh install.sh --from /tmp/prohod-pkgs --yes --ru
+# or, without SHA256SUMS for local unsigned test builds:
+# sh install.sh --from /tmp/prohod-pkgs --yes --allow-unverified
 ```
 
-Then install podkop as its README says.
+### Building `.apk` locally
 
-## Documentation
+`sdk/build.sh` builds inside official OpenWrt 25.12 `apk` SDK images (it refuses SDKs without
+`CONFIG_USE_APK=y`). `sdk/gen-matrix.py` outputs an `apk`-only 25.12 matrix whose default targets
+are `aarch64_cortex-a53` (`mediatek/filogic`, Routerich BE7200) and `x86_64`. Each build of
+`sdk/build.sh` writes normalized `.apk` names and `SHA256SUMS`. See also [Dockerfile-apk](Dockerfile-apk)
+and [the backend README](src/backend/README.md).
+
+## Migration and rollback
+
+### Moving settings from Podkop / podkop-exp to Prohod
+
+Podkop used `/etc/config/podkop`; Prohod uses `/etc/config/prohod` (UCI package name `prohod`,
+format `config_version '2'`). The two services must not run together over the same dnsmasq and
+nftables configuration.
+
+On a fresh install of `prohod` (or from its `uci-defaults` script), if `/etc/config/prohod` does
+not exist or is empty and `/etc/config/podkop` exists, Prohod runs its importer once **before**
+starting the service and logs the fact under tag `prohod`.
+
+You can also import by hand in the router shell:
+
+```sh
+# Default source /etc/config/podkop, default destination /etc/config/prohod:
+prohod import_podkop
+
+# Or an explicit source file; --force allows replacing an existing non-empty /etc/config/prohod:
+prohod import_podkop /path/to/old-config --force
+```
+
+What `prohod import_podkop [path]` guarantees:
+
+- The source file is read in place and **never modified** (bytes, mode and mtime stay as they were):
+  it remains a full backup of your Podkop settings. No `.pre-0.8.8` copy of the source is created
+  for import because the source itself is preserved.
+- Conversion runs **in memory**: legacy 0.7 options and server sections are migrated to format 2
+  (the same `migrate` steps and conversion as upgrades), obsolete options are dropped, and
+  `cache_path` values pointing into Podkop or sing-box package directories are redirected to
+  Prohod's own directories (`/usr/share/prohod/cache.db`, `/var/run/prohod/...`) without moving or
+  deleting Podkop's cache files.
+- The result is validated by Prohod's `model` settings reader before writing. It is written
+  atomically (write beside + rename) to `/etc/config/prohod` with **mode `0600`** (proxy passwords
+  and keys are protected).
+- An already-existing non-empty `/etc/config/prohod` is **not overwritten** unless `--force` is
+  given. Errors go to stderr and exit status is 1; success prints a short summary (rules, sources
+  and member rows) and the notes of what the migration decided.
+
+Subscription lists cached by Podkop are not copied; Prohod downloads them into its own
+`/usr/share/prohod/subscriptions` and generates its own hardware identifier in `/etc/prohod/hwid`.
+
+### Rollback / going back to Podkop
+
+`/etc/config/podkop` was left untouched by the import, so after removing Prohod you can reinstall
+Podkop (for example from its own upstream repository) and it finds its original settings. To
+remove Prohod without touching `/etc/config/podkop`:
+
+```sh
+apk del luci-i18n-prohod-ru luci-app-prohod prohod
+```
+
+If you also want to erase Prohod's own settings and cached data afterwards:
+
+```sh
+rm -f /etc/config/prohod
+rm -rf /usr/share/prohod /var/run/prohod
+```
+
+Full removal steps (including optional dnsmasq and kmod cleanup) are in the
+[guide](docs/GUIDE.md#remove-prohod-completely). For step-by-step upgrade and troubleshooting help
+see the guide below.
+
+## Runtime identifiers
+
+| Item | Value |
+|---|---|
+| Binary | `/usr/bin/prohod` |
+| UCI config | `/etc/config/prohod` (package `prohod`, mode `0600`) |
+| Init scripts | `/etc/init.d/prohod` (`START=99`), `/etc/init.d/prohod-early` (`START=18`) |
+| procd service name | `prohod` (instance `main`) |
+| ubus object | `prohod` (`run` for read-class commands, `run_write` for write-class in-process commands; separate read/write methods also on the object) |
+| Control socket | `/var/run/prohod/ctl.sock` (mode `0600`, root only) |
+| Runtime dir | `/var/run/prohod` (running config, rule sets, state — files written `0600`) |
+| Persistent data | `/usr/share/prohod` (cache, subscription lists, YACD in `/usr/share/prohod/yacd` and served copy `/usr/share/prohod/ui`) |
+| State / HWID | `/etc/prohod/hwid` |
+| nftables | `inet ProhodTable` (and temporary check table `inet ProhodTrace`) |
+| Routing table | `105 prohod` in `/etc/iproute2/rt_tables` (removed by exact name on `prerm`) |
+| fw4 include | `/usr/share/nftables.d/chain-pre/input/30-prohod.nft` and script include `/usr/share/prohod/fw4-include.sh` (`firewall.prohod`) |
+| LuCI | menu `admin/services/prohod`, view namespace `view/prohod/...`, ACL group `luci-app-prohod` |
+| Logs | `logread -e prohod` or `prohod check_logs` |
+
+The FakeIP self-check probe domain ends in `fakeipchecker.prohod.invalid` (RFC 2606 `.invalid`,
+answered locally from sing-box's FakeIP store; no outside DNS name or upstream server is queried).
+Settings and secrets in diagnostics are masked.
+
+## Documentation and source layout
 
 | | |
 |---|---|
-| [User guide](docs/GUIDE.md) | first start, the tabs of the page, what to do when something does not work |
-| [Changelog](CHANGELOG.md) | what changed in each release |
-| [Releases](https://github.com/podkop-net/podkop-experimental/releases) | packages and the full release notes |
-| [Link examples](String-example.md) | examples of proxy links (SOCKS, Shadowsocks, VLESS, Trojan, Hysteria2) and, for podkop-exp-full, of VMess, AnyTLS, NaiveProxy, Hysteria (1), SSH, Tor, ShadowTLS and Snell |
-| [podkop-engine](https://github.com/podkop-net/podkop-engine) | the sing-box build inside podkop-exp |
-| [Backend](src/backend/README.md) | for developers: how the backend is built and tested |
+| [User guide](docs/GUIDE.md) | first start, tabs of the page, protocols, [troubleshooting](docs/GUIDE.md#when-something-does-not-work) |
+| [Backend (Go)](src/backend/README.md) | package layout, build tags, tests, engine module |
+| [Changelog](CHANGELOG.md) / [CHANGELOG.ru](CHANGELOG.ru.md) | history inherited from upstream (historical entries mention podkop-exp) |
+| [Link examples](String-example.md) | proxy link formats (`String-example.md` is reference material from upstream) |
+| [LICENSE](LICENSE) / [NOTICE](NOTICE) | licensing and attribution |
 
-Problems and questions: [issues](https://github.com/podkop-net/podkop-experimental/issues). Attach
-the output of the global check, as the [guide](docs/GUIDE.md#when-something-does-not-work)
-says.
+## License and attribution
 
-podkop-exp is under GPL-2.0-or-later ([LICENSE](LICENSE)), sing-box inside it under GPL-3.0-or-later.
-podkop-exp-full with NaiveProxy also contains Chromium's network stack: the licences of its parts are on the
-router in `/usr/share/licenses/podkop-exp-full/LICENSE.cronet`. On 32-bit little-endian MIPS (`mipsel`) both
-packages contain assembly of other authors for ChaCha20 (MIT) and Poly1305 (BSD-3-Clause): the licences are on the
-router in `NOTICE.mipsle`, in `/usr/share/licenses/` under the name of the package.
+- Backend source: **GPL-2.0-or-later** ([LICENSE](LICENSE)).
+- The binary links sing-box (**GPL-3.0-or-later**); therefore the combined binary is distributed
+  under terms compatible with GPL-3.0. On 32-bit little-endian MIPS, notices for ChaCha20/Poly1305
+  assembly are installed alongside the package licences.
+- Bundled YACD dashboard is MIT-licensed (license text kept inside `/usr/share/prohod/yacd`).
+
+Prohod originates from upstream Podkop / podkop-experimental (by itdoginfo and contributors) and
+incorporates protocol support originally developed in Forkop (`ushan0v/sing-box-forkop`) and
+sing-box. Historical attribution to those projects is factual and does not imply endorsement or
+official status.

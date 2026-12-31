@@ -4,7 +4,7 @@ index 0000000..5ed2c70
 --- /dev/null
 +++ b/assets/sw.js
 @@ -0,0 +1,15 @@
-+// The dashboard of podkop-exp has no service worker. One that Yacd-meta registered at this
++// The dashboard of prohod has no service worker. One that Yacd-meta registered at this
 +// address before (on https or localhost) serves its own copy from its cache; when the browser
 +// looks for an update of it, it gets this one: the caches are emptied, the worker goes, and
 +// the open pages are loaded again from the router.
@@ -2160,7 +2160,7 @@ index 73d9683..a0c21ad 100644
    const { url, init } = getURLAndInit(apiConfig);
    const body = '{"path": "", "payload": ""}';
 -  return await fetch(url + upgradeUIEndpoint, { ...init, body, method: 'POST' });
-+  // podkop-exp build: sing-box downloads without a deadline; the buttons are not held for good
++  // prohod build: sing-box downloads without a deadline; the buttons are not held for good
 +  const signal = AbortSignal.timeout(5 * 60 * 1000);
 +  return await fetch(url + upgradeUIEndpoint, { ...init, body, method: 'POST', signal });
  }
@@ -2184,7 +2184,7 @@ index 0fcf2da..bae38ad 100644
  interface Subscriber {
    listner: ConnectionsListener; // on data received, listener will be called with data
 -  onClose: () => void; // on stream closed, onClose will be called
-+  onClose: () => void; // podkop-exp build: not called, the stream is opened again (stream.ts)
++  onClose: () => void; // prohod build: not called, the stream is opened again (stream.ts)
  }
  
  const subscribers: Subscriber[] = [];
@@ -2205,7 +2205,7 @@ index 0fcf2da..bae38ad 100644
 -let wsState: number;
 +let started = false;
 +
-+// podkop-exp build: the stream is opened again whenever it ends (stream.ts) and keeps its
++// prohod build: the stream is opened again whenever it ends (stream.ts) and keeps its
 +// subscribers; it used to drop them when it closed, and the tiles of the overview stood still
  export function fetchData(
    apiConfig: ClashAPIConfig,
@@ -2307,7 +2307,7 @@ index 6f4008a..217e8f0 100644
 -// similar to ws readyState but not the same
 -// https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/readyState
 -let wsState: number;
-+// podkop-exp build: the stream is opened again whenever it ends (stream.ts), in place of a fetch
++// prohod build: the stream is opened again whenever it ends (stream.ts), in place of a fetch
 +// that was tried once after the WebSocket closed and then never again
  function fetchData(apiConfig: ClashAPIConfig) {
 -  if (fetched || wsState === 1) return memory;
@@ -2365,9 +2365,9 @@ index 0000000..72ea190
 +
 +import { buildWebSocketURL } from '../misc/request-helper';
 +
-+// podkop-exp build: a stream of the Clash API (/traffic, /memory, /connections) over a WebSocket
++// prohod build: a stream of the Clash API (/traffic, /memory, /connections) over a WebSocket
 +// that is opened again whenever it ends. sing-box closes its streams when it restarts (an apply of
-+// the settings of podkop), and a phone closes them or lets them die in the background; the page
++// the settings of prohod), and a phone closes them or lets them die in the background; the page
 +// then got no data until it was loaded again. Opened again after 1 s, then up to 10 s apart, and
 +// at once when the page is shown again or the network comes back. Each of these streams brings a
 +// message every second: one silent for STALE is taken for dead and replaced.
@@ -2501,7 +2501,7 @@ index 0a6bbd6..73461d7 100644
 -// similar to ws readyState but not the same
 -// https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/readyState
 -let wsState: number;
-+// podkop-exp build: the stream is opened again whenever it ends (stream.ts), in place of a fetch
++// prohod build: the stream is opened again whenever it ends (stream.ts), in place of a fetch
 +// that was tried once after the WebSocket closed and then never again
  function fetchData(apiConfig: ClashAPIConfig) {
 -  if (fetched || wsState === 1) return traffic;
@@ -2638,7 +2638,7 @@ index 1f7166d..c9c4725 100644
  function DashboardRouter() {
 +  const location = useLocation();
 +  const page = useRoutes(routes);
-+  // podkop-exp build (Preact): a page that waits for its data suspends here, under the router,
++  // prohod build (Preact): a page that waits for its data suspends here, under the router,
 +  // and each page has a boundary of its own. Suspended above the router, a page left the router
 +  // unsubscribed from the location under Preact: after the rules had loaded, a tap on another tab
 +  // changed the address and nothing else, until the page was loaded again.
@@ -2703,8 +2703,8 @@ index b807661..f441972 100644
    const coreMeta = getCoreVersionMeta(version);
    // 只有 mihomo 支持在线升级内核和面板；版本号跟着升级按钮走，其它内核的版本号放在当前后端里
    const canUpgrade = version.meta && !version.premium;
-+  // podkop-exp build: sing-box (premium) upgrades the dashboard too (POST /upgrade/ui); the
-+  // backend of podkop-exp puts this one back when the unpacking fails and empties it
++  // prohod build: sing-box (premium) upgrades the dashboard too (POST /upgrade/ui); the
++  // backend of prohod puts this one back when the unpacking fails and empties it
 +  const canUpgradeUI = version.meta;
  
    return (
@@ -2718,7 +2718,7 @@ index b807661..f441972 100644
                    <div>
                      <div className={s0.label}>Yacd</div>
 -                    <VersionLine version={__VERSION__} link={YACD_REPO_URL} />
-+                    <VersionLine version={`${__VERSION__} · podkop-exp`} link={YACD_REPO_URL} />
++                    <VersionLine version={`${__VERSION__} · prohod`} link={YACD_REPO_URL} />
                      <Button
                        start={<DownloadCloud size={16} />}
                        label={t('upgrade_ui')}
@@ -2749,7 +2749,7 @@ index b807661..f441972 100644
                <div>
                  <div className={s0.label}>Yacd</div>
 -                <VersionLine version={__VERSION__} link={YACD_REPO_URL} />
-+                <VersionLine version={`${__VERSION__} · podkop-exp`} link={YACD_REPO_URL} />
++                <VersionLine version={`${__VERSION__} · prohod`} link={YACD_REPO_URL} />
                </div>
              )}
  
@@ -2834,7 +2834,7 @@ index 1d0d5e4..b27cd4f 100644
 -                      className={s.paneBodyFilled}
 -                      ref={provided.innerRef}
 -                      {...provided.droppableProps}
-+              {/* podkop-exp build: a column moves up a place by its button, not by dragging */}
++              {/* prohod build: a column moves up a place by its button, not by dragging */}
 +              <div className={s.paneBodyFilled}>
 +                {visibleColumns.map((column, index) => (
 +                  <div key={column.id} className={s.enabledItem}>
@@ -3150,7 +3150,7 @@ index 0bd1f5e..2063a13 100644
  
    const version = useVersion(apiConfig);
  
-+  // podkop-exp build: mihomo (meta) fixes a member of a Fallback or URLTest group too; sing-box
++  // prohod build: mihomo (meta) fixes a member of a Fallback or URLTest group too; sing-box
 +  // (meta and premium) switches only a Selector, and its GLOBAL is a list of the outbounds made
 +  // for dashboards, no group of its own: a tap there failed with "Resource not found"
 +  const mihomo = version.meta && !version.premium;
@@ -3194,7 +3194,7 @@ index bc723a0..eac1d95 100644
 -  },
 -};
 -
-+// podkop-exp build: shown or hidden, without the animation of framer-motion
++// prohod build: shown or hidden, without the animation of framer-motion
  const Collapsible = memo(({ children, isOpen }: { children: React.ReactNode; isOpen: boolean }) => {
 -  return (
 -    <LazyMotion features={domAnimation}>
@@ -3224,7 +3224,7 @@ index 0000000..3d4e7c0
 +
 +const { useEffect, useRef, useState } = React;
 +
-+// podkop-exp build: the area charts drawn on a canvas, in place of chart.js. They are drawn
++// prohod build: the area charts drawn on a canvas, in place of chart.js. They are drawn
 +// when their data changes, not at every frame.
 +
 +export type Series = { label: string; color: string; values: (number | null)[] };
@@ -3529,7 +3529,7 @@ index 16e3a1b..db2fe55 100644
 -
  registerAppBootstrap(rootEl);
 +
-+// podkop-exp build: no service worker. One Yacd-meta registered at this address (on https or
++// prohod build: no service worker. One Yacd-meta registered at this address (on https or
 +// localhost) is let go; assets/sw.js does it when that one still serves its own copy.
 +navigator.serviceWorker?.getRegistrations().then(
 +  (registrations) => registrations.forEach((registration) => registration.unregister()),
@@ -3655,7 +3655,7 @@ index 234cabb..9b22a40 100644
 -  },
 -};
 -
-+// podkop-exp build: the colours of the charts (LineChart draws them)
++// prohod build: the colours of the charts (LineChart draws them)
  export const chartStyles = [
    {
      down: {
@@ -3910,7 +3910,7 @@ index 0000000..d382fe4
 +++ b/src/shim/feather.tsx
 @@ -0,0 +1,240 @@
 +// The icons of react-feather (MIT, Cole Bemis) the dashboard uses, as data: generated by
-+// tools/feather-shim.py of the podkop-exp build from react-feather 2.0.10.
++// tools/feather-shim.py of the prohod build from react-feather 2.0.10.
 +import { createElement, forwardRef } from 'react';
 +
 +type Shape = [string, Record<string, string>];
@@ -4155,7 +4155,7 @@ index 0000000..6731857
 --- /dev/null
 +++ b/src/shim/i18n.ts
 @@ -0,0 +1,27 @@
-+// A stand-in for i18next and react-i18next (podkop-exp build): the dashboard is English only,
++// A stand-in for i18next and react-i18next (prohod build): the dashboard is English only,
 +// and uses t() with {{name}} interpolation and the language.
 +import { data as english } from '~/i18n/en';
 +
@@ -4193,7 +4193,7 @@ index 7d992b0..c76857b 100644
 -  if (query.theme === 'dark' || query.theme === 'light') {
 -    s.theme = query.theme;
 -  }
-+  // podkop-exp build: no switch of the theme; it follows the system, or ?theme= for this
++  // prohod build: no switch of the theme; it follows the system, or ?theme= for this
 +  // visit (a theme saved by Yacd-meta at this address before is not taken)
 +  s.theme = query.theme === 'dark' || query.theme === 'light' ? query.theme : 'auto';
    if (query.title) {
@@ -4245,7 +4245,7 @@ index 4171a4d..59d0a4d 100644
  import pkg from './package.json' with { type: 'json' };
  
 -// https://vitejs.dev/config/
-+// The minimal build of podkop-exp (see PODKOP.md): Preact in place of React, small shims
++// The minimal build of prohod (see PODKOP.md): Preact in place of React, small shims
 +// in place of i18next and react-feather, no service worker.
  export default defineConfig(({ mode }) => ({
    define: {

@@ -25,7 +25,7 @@ async function countAgain() {
 
 function draw() {
   document
-    .getElementById('podkop-bittorrent')
+    .getElementById('prohod-bittorrent')
     ?.replaceChildren(
       renderBitTorrent(store.get().bitTorrentWidget, countAgain),
     );
@@ -56,7 +56,7 @@ function onPageUnmount() {
 
 export const initController = createTabController({
   name: 'bittorrent',
-  element: 'podkop-bittorrent',
+  element: 'prohod-bittorrent',
   mounted: () => mounted,
   mount: onPageMount,
   unmount: onPageUnmount,

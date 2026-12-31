@@ -305,16 +305,16 @@ const EntryPoint = {
       .map((device) => (device && device.getMAC ? device.getMAC() : null))
       .filter(Boolean);
 
-    const podkopMap = new form.Map(
+    const prohodMap = new form.Map(
       "prohod",
       _("Prohod Settings"),
       _("Configuration for Prohod service"),
     );
     // Enable tab views
-    podkopMap.tabbed = true;
+    prohodMap.tabbed = true;
 
     // Servers tab: subscriptions, links of servers, outbound JSON, interfaces
-    const sourcesSection = podkopMap.section(
+    const sourcesSection = prohodMap.section(
       form.GridSection,
       "source",
       _("Servers"),
@@ -334,7 +334,7 @@ const EntryPoint = {
     });
 
     // Rules tab: which sites go through which servers
-    const rulesSection = podkopMap.section(
+    const rulesSection = prohodMap.section(
       form.GridSection,
       "section",
       _("Rules"),
@@ -359,7 +359,7 @@ const EntryPoint = {
     });
 
     // Settings tab
-    const settingsSection = podkopMap.section(
+    const settingsSection = prohodMap.section(
       form.TypedSection,
       "settings",
       _("Settings"),
@@ -377,7 +377,7 @@ const EntryPoint = {
 
     // BitTorrent tab: its options are of the section "settings" too, but LuCI names a tab by the
     // type of its section, so that has a name of its own
-    const bitTorrentSection = podkopMap.section(
+    const bitTorrentSection = prohodMap.section(
       form.TypedSection,
       "bittorrent",
       _("BitTorrent"),
@@ -393,7 +393,7 @@ const EntryPoint = {
     bittorrent.createBitTorrentContent(bitTorrentSection);
 
     // Diagnostic tab
-    const diagnosticSection = podkopMap.section(
+    const diagnosticSection = prohodMap.section(
       form.TypedSection,
       "diagnostic",
       _("Diagnostics"),
@@ -409,7 +409,7 @@ const EntryPoint = {
     diagnostic.createDiagnosticContent(diagnosticSection);
 
     // Dashboard tab
-    const dashboardSection = podkopMap.section(
+    const dashboardSection = prohodMap.section(
       form.TypedSection,
       "dashboard",
       _("Dashboard"),
@@ -506,7 +506,7 @@ const EntryPoint = {
         field: titleIn(grid),
         show: () => {
           openTab(tab);
-          main.showField(podkopMap, field);
+          main.showField(prohodMap, field);
         },
       };
     };
@@ -515,8 +515,8 @@ const EntryPoint = {
     // cannot be used keeps the settings from being saved, with the window to fix it. The silent saves
     // of LuCI (a section added or removed, a window saved) are left alone. A link the router does not
     // take keeps nothing from being saved: it is left out, and told.
-    const save = podkopMap.save;
-    podkopMap.save = function (cb, silent) {
+    const save = prohodMap.save;
+    prohodMap.save = function (cb, silent) {
       if (silent) {
         return save.call(this, cb, silent);
       }
@@ -563,7 +563,7 @@ const EntryPoint = {
       place: noticePlace,
     });
     if (main.followNotices) {
-      main.followNotices(podkopMap);
+      main.followNotices(prohodMap);
     }
 
     // The version bar under it: the page and the backend are of different versions
@@ -574,7 +574,7 @@ const EntryPoint = {
       bars.push(main.createVersionBar());
     }
 
-    return podkopMap.render().then((node) => [...bars, node]);
+    return prohodMap.render().then((node) => [...bars, node]);
   },
 };
 

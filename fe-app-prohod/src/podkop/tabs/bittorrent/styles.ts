@@ -12,7 +12,7 @@ export const styles = `
     box-sizing: border-box;
 }
 
-#cbi-podkop-bittorrent > h3 {
+#cbi-prohod-bittorrent > h3 {
     display: none;
 }
 

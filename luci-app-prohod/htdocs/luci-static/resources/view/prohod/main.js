@@ -3589,7 +3589,7 @@ async function countAgain() {
   store.set({ bitTorrentWidget: { loading: false, failed: false, data } });
 }
 function draw() {
-  document.getElementById("podkop-bittorrent")?.replaceChildren(
+  document.getElementById("prohod-bittorrent")?.replaceChildren(
     renderBitTorrent(store.get().bitTorrentWidget, countAgain)
   );
 }
@@ -3611,7 +3611,7 @@ function onPageUnmount() {
 }
 var initController = createTabController({
   name: "bittorrent",
-  element: "podkop-bittorrent",
+  element: "prohod-bittorrent",
   mounted: () => mounted,
   mount: onPageMount,
   unmount: onPageUnmount
@@ -3619,7 +3619,7 @@ var initController = createTabController({
 
 // src/podkop/tabs/bittorrent/render.ts
 function render() {
-  return E("div", { id: "podkop-bittorrent" }, [
+  return E("div", { id: "prohod-bittorrent" }, [
     renderBitTorrent({ loading: true, failed: false })
   ]);
 }
@@ -3638,7 +3638,7 @@ var styles = `
     box-sizing: border-box;
 }
 
-#cbi-podkop-bittorrent > h3 {
+#cbi-prohod-bittorrent > h3 {
     display: none;
 }
 

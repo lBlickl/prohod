@@ -1,0 +1,43 @@
+Prohod — domain routing for OpenWrt
+==================================
+
+Prohod is an independent fork and rebrand. It is NOT an official release of Podkop,
+podkop-experimental, Forkop, sing-box or OpenWrt, and does not claim the "Podkop" or
+"Forkop" names or trademarks as its own product identity.
+
+Upstream origin and factual attribution
+---------------------------------------
+
+- Prohod originates from podkop-experimental (https://github.com/podkop-net/podkop-experimental),
+  itself based on Podkop (https://github.com/itdoginfo/podkop) by itdoginfo and contributors.
+  Substantial portions of the Go backend, LuCI views, frontend, packaging scripts, tests and
+  documentation are derived from podkop-experimental.
+- Protocol support and sing-box fork changes trace in part to Forkop
+  (ushan0v/sing-box-forkop, https://github.com/ushan0v/sing-box-forkop) and the sing-box fork
+  used by podkop-engine (https://github.com/podkop-net/sing-box).
+- sing-box (https://github.com/SagerNet/sing-box) by SagerNet and contributors is linked
+  into the /usr/bin/prohod binary as a library.
+
+Licenses
+--------
+
+- Prohod application and LuCI source code derived from podkop-experimental is licensed under
+  GPL-2.0-or-later (see the LICENSE file at the root of this repository).
+- The /usr/bin/prohod binary embeds/links sing-box, which is licensed under GPL-3.0-or-later.
+  The combined binary is therefore distributed under terms compatible with GPL-3.0-or-later
+  (and the Go module also incorporates Go and third-party module licenses, each retaining its
+  own copyright and license notices in their respective modules).
+- On 32-bit little-endian MIPS targets, assembly routines for ChaCha20 (MIT) and Poly1305
+  (BSD-3-Clause) carry their notices in prohod/files/NOTICE.mipsle, installed under
+  /usr/share/licenses/prohod/.
+- The bundled YACD dashboard (served under /usr/share/prohod/yacd and /usr/share/prohod/ui)
+  is Yacd / Yacd-meta (https://github.com/haishanh/yacd, https://github.com/MetaCubeX/Yacd-meta)
+  and is distributed under the MIT license; its license text ships in the YACD directory.
+
+Migration compatibility note
+----------------------------
+
+Reading /etc/config/podkop and legacy podkop_* dnsmasq backup option names in Prohod's import
+and dnsmasq-recovery code exists solely to preserve existing user configurations when moving
+from Podkop/podkop-exp to Prohod. Those legacy strings are compatibility identifiers, not
+Prohod branding.

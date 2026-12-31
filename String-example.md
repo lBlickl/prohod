@@ -112,7 +112,7 @@ hy2://password@example.com:443/?obfs=salamander&obfs-password=obfspassword#hyste
 hy2://mypassword@example.com:8443/?sni=example.com&obfs=salamander&obfs-password=obfspass&insecure=1#hysteria2-all-params
 ```
 
-# Only in podkop-exp-full
+# Additional protocols (in the prohod package)
 
 ## VMess
 ```

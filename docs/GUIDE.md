@@ -2,15 +2,15 @@
 
 [Русский](GUIDE.ru.md)
 
-The page is in LuCI under **Services → Podkop**. It has six tabs: Servers, Rules, Settings,
+The page is in LuCI under **Services → Prohod**. It has six tabs: Servers, Rules, Settings,
 BitTorrent, Diagnostics and Dashboard. Changes take effect after **Save & Apply**. **Save** alone, in a
 window or at the bottom of the page, only keeps them: the bar above the tabs then reads "Changes saved
 but not applied". After Save & Apply the bar tells what the router did with them:
 
 - "Applied 12:03: …": the new settings run.
-- "Applied in part 12:03, podkop tries again by itself. …": sing-box runs the new settings, but something
+- "Applied in part 12:03, prohod tries again by itself. …": sing-box runs the new settings, but something
   around it (the firewall, the routes, the DNS of the LAN) could not be set up, or the file of a list could
-  not be written because `/tmp` is full. The bar says the same later, when podkop finds that one of these is
+  not be written because `/tmp` is full. The bar says the same later, when prohod finds that one of these is
   gone and cannot put it back.
 - "Not applied 12:03: …": the reason follows, and the settings of before stay in use.
 
@@ -18,7 +18,7 @@ Most fields have a hint under them; this guide covers what the hints do not.
 
 - [First start](#first-start)
 - [Servers](#servers)
-  - [The protocols of podkop-exp-full](#the-protocols-of-podkop-exp-full)
+  - [The protocols of prohod](#the-protocols-of-prohod)
 - [Rules](#rules)
   - [What the server checks cost](#what-the-server-checks-cost)
   - [A rule for some devices](#a-rule-for-some-devices)
@@ -37,7 +37,7 @@ Most fields have a hint under them; this guide covers what the hints do not.
   - [The address of a server is blocked](#the-address-of-a-server-is-blocked)
   - [A line with a small MTU](#a-line-with-a-small-mtu)
 - [Upgrade](#upgrade)
-- [Remove podkop-exp completely](#remove-podkop-exp-completely)
+- [Remove prohod completely](#remove-prohod-completely)
 - [Command line](#command-line)
 
 ## First start
@@ -46,10 +46,10 @@ Most fields have a hint under them; this guide covers what the hints do not.
    The type of the source is recognized from the text.
 2. Press **Save & Apply**. The rule `main` (the community lists Russia inside, Discord and
    Telegram) already takes its servers from `src1`.
-3. Open **Dashboard**. Its first line says whether podkop works, and the block of the rule names the
+3. Open **Dashboard**. Its first line says whether prohod works, and the block of the rule names the
    server the rule uses.
 
-Until a source is filled in, podkop changes nothing on the router.
+Until a source is filled in, prohod changes nothing on the router.
 
 ## Servers
 
@@ -67,19 +67,19 @@ A source is one of:
   Network → Interfaces).
 
 **Ask as** of a subscription: some providers give the servers only to the apps they name, and send
-podkop a web page or notes like "open this link in the app". Choose such an app and press **Download the list**:
-Happ and INCY may get links or Xray JSON, sing-box (SFA) gets sing-box JSON. podkop reads all three
+prohod a web page or notes like "open this link in the app". Choose such an app and press **Download the list**:
+Happ and INCY may get links or Xray JSON, sing-box (SFA) gets sing-box JSON. prohod reads all three
 and takes only the servers: the provider's rules, DNS, balancers and groups are not used, and a
 server the provider connects through another one (a chain) gets a note and is connected directly.
 With Remnawave-like panels prefer Happ or INCY to sing-box when both work: the panels' sing-box
 configuration leaves out settings their Xray configuration has (for example, a pinned certificate
-becomes "not verified", and the HTTP header of TCP and some Host headers are lost), and podkop notes
-this on the servers. The window tells which format came; a link podkop made from the JSON may read
+becomes "not verified", and the HTTP header of TCP and some Host headers are lost), and prohod notes
+this on the servers. The window tells which format came; a link prohod made from the JSON may read
 differently in other apps, as its **Copy** button says. **Another User-Agent** takes the name of
 another app, as the provider names it (often the name alone, without a version): it is the name of
 an app, not a secret, and the global check shows it. The window says so when the provider sends the
 chosen app a web page, notes, links encrypted for Happ (`happ://crypt…`, only Happ reads them) or
-Clash YAML, which podkop does not read; a list in use stays in use.
+Clash YAML, which prohod does not read; a list in use stays in use.
 
 The router still sends its own device identifier (HWID), whatever it asks as, so it takes its own
 place among the subscription's devices: the HWID and the other device headers, the client's
@@ -97,11 +97,13 @@ The order of the sources (drag ☰) changes nothing but the view. **Do not use f
 lists and subscriptions** keeps a source out of downloads. Use it for a subscription with little
 traffic, or a tunnel into a closed network.
 
-### The protocols of podkop-exp-full
+### The protocols of Prohod
 
-podkop-exp-full can use more kinds of servers than podkop-exp. Not all of them suit a filtered line,
-where the provider looks for proxies and blocks them. Some carry no UDP, which calls, games and
-HTTP/3 need.
+The single package `prohod` includes the full protocol set: VLESS, Trojan, Shadowsocks,
+Hysteria2, TUIC, SOCKS and HTTP, plus VMess, ShadowTLS, AnyTLS, Snell, SSH, Tor and Hysteria (1)
+for links and outbound JSON. This pure-Go build does **not** include NaiveProxy (no cronet):
+a `naive` link or outbound JSON is refused with a clear notice. Not all extra protocols suit
+a filtered line, and some carry no UDP, which calls, games and HTTP/3 need.
 
 | Protocol | On a filtered line | UDP |
 |---|---|---|
@@ -125,7 +127,7 @@ address and the port of the ShadowTLS server. In the rule, add the Shadowsocks s
 ShadowTLS source in its column **Through**. A row with the ShadowTLS source itself takes no server, and
 the page says so.
 
-**What carries no UDP:** SSH, Tor, NaiveProxy and ShadowTLS, and an HTTP proxy in both packages.
+**What carries no UDP:** SSH, Tor, NaiveProxy and ShadowTLS, and an HTTP proxy in the package.
 
 - When no server of a rule carries UDP, its UDP goes to a fallback that does. With the fallback
   **Directly** it leaves from your own address, although the sites of the rule open through the
@@ -140,15 +142,15 @@ the page says so.
 - The dashboard has a line at each rule whose UDP does not go through its servers, and so has the global
   check.
 
-**Tor needs the program `tor`** on the router (`opkg install tor` or `apk add tor`, then restart podkop);
-podkop starts it. A bridge (obfs4) is one more program, and it would run as root. podkop starts none until
+**Tor needs the program `tor`** on the router (`apk add tor`, then restart prohod);
+prohod starts it. A bridge (obfs4) is one more program, and it would run as root. prohod starts none until
 you turn on Settings → Advanced → **Let a Tor server start other programs**. The same goes for `extra_args`, an
 `executable_path` to a program of another name, and a `torrc` with a control port or a log file. Without the
 switch such a source has no server, the page says why, and everything else works. Turn it on only when you
 trust every outbound JSON with Tor you have. Servers of a subscription never get this permission.
 
 **NaiveProxy and memory.** All downloads through one server share one connection, and each brings some data
-before anybody reads it. podkop limits that by the free memory: 8 to 64 MB with less than 512 MB free. When
+before anybody reads it. prohod limits that by the free memory: 8 to 64 MB with less than 512 MB free. When
 paused downloads (a video on pause) fill it, the one that has waited longest is closed so that the others go
 on; a player asks for the rest again. Each server has a limit of its own, and several NaiveProxy servers at once
 can take the sum. `insecure-concurrency` is 4 at most.
@@ -159,7 +161,7 @@ can take the sum. `insecure-concurrency` is 4 at most.
 well; QUIC filled the whole line. QUIC works only where the provider lets it through, and not on a line of 1280 bytes
 ([small MTU](#a-line-with-a-small-mtu)).
 
-**SSH: put the key of the server into the JSON** as `host_key`. Without it podkop takes any server that
+**SSH: put the key of the server into the JSON** as `host_key`. Without it prohod takes any server that
 answers, and whoever stands on the way gets the password. The page marks such a source, and the log has the
 line to add.
 
@@ -176,12 +178,12 @@ wins; drag ☰ to change the order. The window of a rule has five tabs:
 
 - **Main**: the lists of the rule. They can be community lists, your own domains and subnets (a
   **Dynamic List** or a **Text List**) and lists by link. Subnets may be IPv6 (see [IPv6](#ipv6)). A
-  domain may be pasted as an address: podkop takes off `https://`, the port, the path, `*.` and a dot at the end. A
+  domain may be pasted as an address: prohod takes off `https://`, the port, the path, `*.` and a dot at the end. A
   program that asks for `example.com.` with such a dot goes by the rule of `example.com`.
 - **Servers**: one or more rows. A row is a source with optional filters. **Name contains** and
   **Name does not contain** match the start of a word, so `NL` finds `NL-1` and `Amsterdam NL` but
   not `RU2NL`. The **Protocols** column keeps only the servers of the chosen protocols (an interface
-  has none and is always taken); with podkop-exp-full it also offers VMess, Hysteria (1), AnyTLS
+  has none and is always taken); with prohod it also offers VMess, Hysteria (1), AnyTLS
   and, where the package has NaiveProxy, Naive. The **Through** column connects to the row's servers via another
   source. A row can also be **Directly** (an exclusion) or **Block**, but only as the one row. With
   one row **Directly** and no fallback, the rule's sites go directly. With fallbacks, the rule goes
@@ -241,14 +243,14 @@ left by this rule and stays in use in the others. The best URL is a page of one 
 sites that answers quickly. Left empty, the rule is checked as every other.
 
 UDP is watched apart from TCP. When packets sent through the server in use get no answers (QUIC,
-calls, games), podkop asks 77.88.8.8, 1.1.1.1 and 8.8.8.8 a DNS question over UDP through that server.
+calls, games), prohod asks 77.88.8.8, 1.1.1.1 and 8.8.8.8 a DNS question over UDP through that server.
 If none answers, the rule's UDP goes through another server whose UDP works, while TCP stays where
 it is; the server is asked again from time to time and takes UDP back when it answers. In
 **Balance between the best** the UDP of the devices of that server goes through another server of the balance.
 
 ### What the server checks cost
 
-While a rule is in use, podkop tests each of its servers once a minute, those of its fallbacks too.
+While a rule is in use, prohod tests each of its servers once a minute, those of its fallbacks too.
 At this default **one server costs about 30 MB of traffic a day** (measured: 26 to 49 MB, by the
 protocol). Ten servers cost about 300 MB, fifty about 1.5 GB. On a mobile line with a data cap that
 is money. On a line of 128 kbit/s the checks of fifty servers took all of it in our test.
@@ -263,7 +265,7 @@ To pay less:
 - **Check less often.** Settings → Checks → **Server check interval** → **Every 5 minutes** costs a fifth,
   about 6 MB a day for a server.
 
-A longer interval has a price: podkop learns later what has changed.
+A longer interval has a price: prohod learns later what has changed.
 
 | | Every minute | Every 5 minutes |
 |---|---|---|
@@ -301,7 +303,7 @@ as it should be, the other devices still reach it.
   device.
 - The DNS answers are the same for every device: the router's DNS cannot tell them apart. The
   other devices also get FakeIP addresses for the names of the list, and no IPv6 address for them
-  (with **IPv4 and IPv6** in the DNS answers they lose IPv6 for those names). podkop sends their
+  (with **IPv4 and IPv6** in the DNS answers they lose IPv6 for those names). prohod sends their
   connections out directly through sing-box, which opens them anew from the router: they are not
   offloaded, **Disable QUIC** applies to them for those names, and per-device firewall rules
   (time limits), pbr or mwan3 rules by source address, SQM per IP and nlbwmon no longer see them
@@ -314,7 +316,7 @@ as it should be, the other devices still reach it.
   rule that is on: they go first, so such a rule takes its devices for its lists even when
   another rule routes them whole or they are excluded.
 - IPv6: a device's IPv6 addresses change (privacy addresses), so an IPv6 address in the field
-  works only for a fixed one. It matters only with **IPv6 traffic: Through podkop** and IPv6
+  works only for a fixed one. It matters only with **IPv6 traffic: Through prohod** and IPv6
   subnets in the lists; the names of the lists always go over IPv4. A unique local address
   (`fd…`) is a device's source to the internet only when it has no global IPv6 address and the
   router translates its IPv6 (NAT66); a link-local one (`fe80::…`) never is, and the page refuses it.
@@ -326,8 +328,8 @@ as it should be, the other devices still reach it.
   its LAN address, which a listed LAN subnet (`/64`) holds.
 - A change of the field restarts sing-box, as a change of a rule's lists does: open connections
   are dropped.
-- An older version of podkop does not know the field: the rule there takes every device.
-- Which rules take a device that cannot open the page (a TV): `podkop device 192.168.1.50` on the
+- An older version of prohod does not know the field: the rule there takes every device.
+- Which rules take a device that cannot open the page (a TV): `prohod device 192.168.1.50` on the
   router lists them in their order. The global check names the devices of each such rule (the
   IPv4 ones; the IPv6 ones are counted), and under **This device** tells whether the IPv4 address
   of the device that runs it is among them.
@@ -341,13 +343,13 @@ A rule can open a proxy on the router: SOCKS5 and HTTP on one port of the LAN ad
 program on a device of your LAN included. With both set, an app must sign in: SOCKS5 with the
 user name and password, HTTP with Basic authentication. SOCKS4 has no password and is refused
 then. **Generate** fills in a random password of 16 letters and digits (and the user name
-`podkop` when there is none); a password typed by hand needs at least 8 characters. Both empty
+`prohod` when there is none); a password typed by hand needs at least 8 characters. Both empty
 is the proxy without a login, as before 0.8.21.
 
 - The login travels unencrypted, like the app's traffic to the router. It keeps strangers and
   programs of your LAN off the port; it does not make a port forwarded from the internet safe.
   To use the proxy from outside, connect to the router over a VPN (WireGuard).
-- The port must be free. When another program of the router has it, podkop leaves the proxy out, says so at the
+- The port must be free. When another program of the router has it, prohod leaves the proxy out, says so at the
   rule, and makes it within half a minute after the port is free.
 - In a proxy address the login is written `socks5h://user:password@192.168.1.1:2080` or
   `http://user:password@192.168.1.1:2080`. A sign of the password other than letters, digits and
@@ -358,7 +360,7 @@ is the proxy without a login, as before 0.8.21.
   `show_sing_box_config` mask it; the global check tells for each proxy whether it listens and
   whether it asks for a login.
 - A wrong password typed in an app is written by sing-box as it came to the system log
-  (`logread`) and to YACD's log; podkop's log (**View logs**, `podkop check_logs`) hides it.
+  (`logread`) and to YACD's log; prohod's log (**View logs**, `prohod check_logs`) hides it.
 
 ## Settings
 
@@ -366,35 +368,35 @@ The tab has four inner tabs.
 
 | Tab | Field | What it sets |
 |---|---|---|
-| DNS | DNS servers | the servers asked for every name whose traffic goes directly, one of the lists too when its rule goes **Directly**, and for the names of a rule with **Resolve real IP for routing**: rows of DoH, DoT, UDP or **The provider's DNS**, asked **In their order** or **The fastest first** (an IPv6 server as `[2001:4860:4860::8888]:853`). A server given by name has its address looked up at the servers of the list given by address (DoH and DoT first, then UDP), then at the provider's DNS, then at 77.88.8.8 (another address: the option `bootstrap_dns_server` in `/etc/config/podkop`); when every server is given by address, nothing is looked up |
+| DNS | DNS servers | the servers asked for every name whose traffic goes directly, one of the lists too when its rule goes **Directly**, and for the names of a rule with **Resolve real IP for routing**: rows of DoH, DoT, UDP or **The provider's DNS**, asked **In their order** or **The fastest first** (an IPv6 server as `[2001:4860:4860::8888]:853`). A server given by name has its address looked up at the servers of the list given by address (DoH and DoT first, then UDP), then at the provider's DNS, then at 77.88.8.8 (another address: the option `bootstrap_dns_server` in `/etc/config/prohod`); when every server is given by address, nothing is looked up |
 | DNS | Addresses in DNS answers | for names outside the lists: **Prefer IPv4** (an IPv6 address only for a name without IPv4), **IPv4 only**, or **IPv4 and IPv6**. See [IPv6](#ipv6) |
 | DNS | Other DNS records of the names of the lists | what a question for a record other than an address (MX, TXT, SRV, NS, CNAME and so on) gets for a name of the lists: **No record**, **From the DNS servers above**, or **From a DNS server asked through the servers of the name's rule**. See [Other DNS records](#other-dns-records) |
-| DNS | Dont Touch My DHCP! | podkop leaves dnsmasq alone, and you send the DNS of the network to 127.0.0.42 yourself |
-| Network | Source Network Interface, Output Network Interface | the LAN interface podkop serves, and an output interface for its own connections |
-| Network | Routing Excluded IPs | devices that go past podkop |
-| Network | IPv6 traffic | **Past podkop** or **Through podkop**. See [IPv6](#ipv6) |
+| DNS | Dont Touch My DHCP! | prohod leaves dnsmasq alone, and you send the DNS of the network to 127.0.0.42 yourself |
+| Network | Source Network Interface, Output Network Interface | the LAN interface prohod serves, and an output interface for its own connections |
+| Network | Routing Excluded IPs | devices that go past prohod |
+| Network | IPv6 traffic | **Past prohod** or **Through prohod**. See [IPv6](#ipv6) |
 | Network | Disable QUIC, Exclude NTP | QUIC refused, so that browsers use TCP; the time protocol kept out of the servers |
 | Checks | Server check interval, URLs, tolerance; Download Check | how the servers of every rule are tested. See [What the server checks cost](#what-the-server-checks-cost) |
 | Checks | Encryption of connections to servers | shown only on a router whose processor has no AES instructions. See below |
 | Checks | Public lists of masks | where "Find a mask" takes the names of whitelisted sites |
-| Advanced | List Update Frequency, Log Level, Cache File Path, DNS Rewrite TTL | the lists of the rules; the log; where podkop keeps the lists, the FakeIP addresses and the servers you chose by hand; how long a device remembers a FakeIP address |
+| Advanced | List Update Frequency, Log Level, Cache File Path, DNS Rewrite TTL | the lists of the rules; the log; where prohod keeps the lists, the FakeIP addresses and the servers you chose by hand; how long a device remembers a FakeIP address |
 | Advanced | YACD | the YACD dashboard: on or off, the interfaces it opens from, its key, without which no page gets its data |
 | Advanced | Previous mode of Hysteria2 | for the case that Hysteria2 misbehaves after the update to 0.8.30. See below |
-| Advanced | Let a Tor server start other programs | only in podkop-exp-full. See [its protocols](#the-protocols-of-podkop-exp-full) |
+| Advanced | Let a Tor server start other programs | included in the package. See [protocols](#the-protocols-of-prohod) |
 
 **Encryption of connections to servers.** Processors without AES instructions (MT7621 and other MIPS,
 32-bit ARM, a few 64-bit ARM such as the Raspberry Pi 4) spend much less time on ChaCha20 than on AES.
 
-- **ChaCha20 (default)**: podkop asks each server for ChaCha20 first; the server decides. Links with the
+- **ChaCha20 (default)**: prohod asks each server for ChaCha20 first; the server decides. Links with the
   fingerprints safari, ios, qq, android and 360 connect with the fingerprint of Chrome, because those
   ask for AES on every device.
 - **AES (as a desktop browser)**: every link keeps its own fingerprint, and AES goes first, as on a
   computer. Choose it when a server with one of those five fingerprints does not answer on this router.
 
 **The TLS hello.** A connection to a server with TLS or REALITY begins with a hello that looks like
-that of a browser: the fingerprint of the link. When a server does not answer it, podkop tries others,
+that of a browser: the fingerprint of the link. When a server does not answer it, prohod tries others,
 for example the same without the large X25519MLKEM768 key, or that of firefox. With the fingerprints
-safari and randomized the one without the large key goes first. podkop remembers the first that passes
+safari and randomized the one without the large key goes first. prohod remembers the first that passes
 and looks again once a day. This is always on. A `utls_fallback 'disabled'` left in the settings by an
 older version has no effect, and the log says so.
 
@@ -414,14 +416,14 @@ update to 0.8.30 and other servers do not.
   in it gives the previous mode to this server alone. Take `io_mode` out again before you go back to 0.8.29 or older:
   they do not know it and do not take the server.
 
-**Networks podkop does not serve.** The router's DNS answers every network it serves, a guest
+**Networks prohod does not serve.** The router's DNS answers every network it serves, a guest
 network too, and gives the names of the lists FakeIP addresses there as well. Such an address
-leads nowhere by itself, so podkop sends what a device of a network that is not among its
-interfaces opens to it out directly, through sing-box from the router, as it went without podkop.
+leads nowhere by itself, so prohod sends what a device of a network that is not among its
+interfaces opens to it out directly, through sing-box from the router, as it went without prohod.
 It does so only for a network whose firewall zone may go out to the internet: a forwarding from
 its zone to the zone of the WAN (or of another uplink that has a default route) in Network →
 Firewall. A network whose zone has no such forwarding (an isolated network, one let out only into
-a VPN zone, the network of a second uplink) is left to its zone: podkop opens no way out for it,
+a VPN zone, the network of a second uplink) is left to its zone: prohod opens no way out for it,
 and its devices do not reach the names of the lists, as before 0.8.25. A change of the zones or
 of the forwardings counts after the firewall is reloaded. Two limits: a network held to a VPN by
 pbr (policy routing by source address) and not by a zone still goes out directly for those names;
@@ -430,20 +432,20 @@ rules by source address (pbr, mwan3, SQM per IP, nlbwmon) do not see them as tha
 
 ## What was left out
 
-One thing podkop cannot use does not stop the rest. A broken link, a server whose protocol this package
-does not have, a mistyped domain, a row of a rule that finds no server: podkop leaves it out and runs with
+One thing prohod cannot use does not stop the rest. A broken link, a server whose protocol this package
+does not have, a mistyped domain, a row of a rule that finds no server: prohod leaves it out and runs with
 everything else, after a reboot too.
 
-A DNS server that is the router's own address (UDP, port 53) is left out too: the router's DNS asks podkop, and a
+A DNS server that is the router's own address (UDP, port 53) is left out too: the router's DNS asks prohod, and a
 question would go round without end. So is one whose address has a port outside 1-65535. When no server of the
-list is left, podkop asks those of the provider.
+list is left, prohod asks those of the provider.
 
 **Where you see it:**
 
 - The bar above the tabs says "Left out or changed: 3" after Save & Apply, and "Left out of the settings in
   use, or changed: 3" when you open the page later. **Show** lists what it was and why, by source and rule,
   with a button that opens the place. **Dismiss** takes the bar away until something else is left out.
-- The same words stand at the source, the rule or the field itself. In the window of a source podkop checks
+- The same words stand at the source, the rule or the field itself. In the window of a source prohod checks
   the links or the outbound JSON as you type. You can save all the same: only what it does not take is left
   out.
 - The global check and the log have them too.
@@ -459,7 +461,7 @@ servers". Choose another source in the rule before you delete the last one it ha
 **What is still refused as a whole,** for example: a DNS server without an address or of an unknown type, a
 tolerance of the checks or a port of a mixed proxy that is no number, two mixed proxies on one port,
 outbound JSON that connect through each other in a circle. The bar then says "Not applied" with the reason,
-and the settings of before stay in use. After a reboot podkop does not start with such settings, and the
+and the settings of before stay in use. After a reboot prohod does not start with such settings, and the
 sites of the lists open directly.
 
 ## BitTorrent
@@ -469,11 +471,11 @@ The tab **BitTorrent** says what happens to the traffic of torrent clients.
 | Mode | What it does |
 |---|---|
 | As the other traffic | nothing special: the rules decide, as for any program |
-| Past podkop | torrents go straight to the internet, not through your servers (the exceptions are below), and the router can offload them |
+| Past prohod | torrents go straight to the internet, not through your servers (the exceptions are below), and the router can offload them |
 | Block | dropped |
 | Through the servers of a rule | sent to the servers of the rule you choose, for example ones without a data cap |
 
-For **Block** and **Through the servers of a rule** you choose where they act: **Only what podkop takes**
+For **Block** and **Through the servers of a rule** you choose where they act: **Only what prohod takes**
 (the devices routed whole and the addresses of the lists) or **On the whole LAN**.
 
 A client is told by the first packets of the DHT, of uTP and of trackers, by the BitTorrent
@@ -502,14 +504,14 @@ with what the devices sent and received, the connections, and a total. The route
 headers, so the numbers are a little over the client's own. Connections from outside (a port forward) are
 counted when the client listens on the port its DHT or uTP uses. With hardware offloading on a chip that
 does not report bytes per connection, offloaded connections may show their first packets only.
-**Count again** starts the counts from zero, without a restart of podkop.
+**Count again** starts the counts from zero, without a restart of prohod.
 
 What it cannot do:
 
 - **IPv6** is not looked at.
 - **A client that never connects again.** An encrypted connection is recognised only after it is
-  open; podkop then closes it so that the client opens it again, the right way. rTorrent and aria2
-  with encryption required rarely do: in "Past podkop" and "Through the servers of a rule" such
+  open; prohod then closes it so that the client opens it again, the right way. rTorrent and aria2
+  with encryption required rarely do: in "Past prohod" and "Through the servers of a rule" such
   connections stay on the route they had, for peers that no tracker or DHT answer named.
 - **A small download** from a client that hides is not found on the whole LAN: three encrypted
   handshakes must complete, and most addresses a tracker names do not answer. In our tests a
@@ -520,7 +522,7 @@ What it cannot do:
   connections look random from the first byte (shadowsocks-rust, V2Ray's VMess) is taken for a
   torrent client when it keeps connections to three or more servers on uncommon ports; on a device
   that also runs a torrent client, one such connection is enough.
-- **Flow offloading.** A connection the router offloaded passes no rule. Podkop decides by the
+- **Flow offloading.** A connection the router offloaded passes no rule. Prohod decides by the
   first packet wherever it can. On the whole LAN, a client whose only sign is in the data of a TCP
   connection (a plain-HTTP tracker, a plaintext handshake) is not told with offloading on, unless
   "Find clients that hide" catches it. That setting was tested with software offloading only, not
@@ -535,27 +537,27 @@ What it cannot do:
 
 ## IPv6
 
-podkop gives the names of the lists FakeIP addresses of IPv4, in every mode: a device reaches
+prohod gives the names of the lists FakeIP addresses of IPv4, in every mode: a device reaches
 such a site over IPv4 through the rule's server, and the server resolves the name itself, in
 IPv4 or IPv6. What the settings change is the rest:
 
 - **Addresses in DNS answers** is what the devices and the router get for names outside the lists.
-  With **IPv4 and IPv6**, a device with IPv6 usually picks IPv6 for such sites; they go past podkop
+  With **IPv4 and IPv6**, a device with IPv6 usually picks IPv6 for such sites; they go past prohod
   as their IPv4 does.
-- **IPv6 traffic, Through podkop** sends IPv6 to the IPv6 subnets of the lists (Telegram, for
+- **IPv6 traffic, Through prohod** sends IPv6 to the IPv6 subnets of the lists (Telegram, for
   example, has IPv6 data centres; an app may connect to them without asking the DNS) by their rules,
   as IPv4. The servers of such a rule need IPv6: a server without it fails those connections, and
-  the log of podkop says so. **Past podkop** leaves IPv6 alone, as before 0.8.20.
+  the log of prohod says so. **Past prohod** leaves IPv6 alone, as before 0.8.20.
 
 What it does not do: devices routed whole (Fully Routed IPs) are routed by their IPv4 only; the
 BitTorrent setting looks at IPv4 only; FakeIP has no IPv6 addresses, so a device with IPv6 only
 gets no address for a name of a list. A router whose provider gives IPv6 in relay mode passes the
-provider's DNS server on to the devices: they then ask it, not podkop, and the global check warns
+provider's DNS server on to the devices: they then ask it, not prohod, and the global check warns
 of it (give them the router's DNS server in the DHCP settings of the LAN).
 
 ## Other DNS records
 
-A name of the lists gets a FakeIP address from podkop, and the server of its rule finds the real
+A name of the lists gets a FakeIP address from prohod, and the server of its rule finds the real
 address. A device may also ask for other records of such a name: MX and TXT (mail), SRV (SIP and
 XMPP apps, some games), NS, CNAME and so on. The setting **Other DNS records of the names of the
 lists** says what such a question gets:
@@ -586,7 +588,7 @@ an encrypted DNS server to ask in place of the router.
 ## Two uplinks with mwan3
 
 mwan3 is the OpenWrt package for two internet lines: one as a backup for the other, or both at once.
-podkop works with it, but **mwan3's default rules have to be changed**.
+prohod works with it, but **mwan3's default rules have to be changed**.
 
 **Why.** mwan3 keeps everything that one device sends to port 443 on one line. The router makes all
 connections to your servers itself, so for mwan3 they come from one device. When that line dies,
@@ -646,10 +648,10 @@ uci commit mwan3
 /etc/init.d/mwan3 restart
 ```
 
-- podkop's connections to the servers are then spread over both lines, about half on each. A gRPC or
+- prohod's connections to the servers are then spread over both lines, about half on each. A gRPC or
   Hysteria2 server uses one line at a time, so a rule with one such server gains no speed.
 - When a line dies, servers on port 443 answer about a second after mwan3 has noticed it.
-- What a device sends to port 443 without podkop stays on one line, as before, because some sites do
+- What a device sends to port 443 without prohod stays on one line, as before, because some sites do
   not like a visitor with two addresses. If that line dies, this traffic waits for it. After a reboot
   of the router mwan3 no longer keeps a device on one line, until you run `/etc/init.d/mwan3 restart`
   with both lines up.
@@ -698,7 +700,7 @@ line that works. A rule with several servers or a fallback does not need this.
 
 ## Dashboard
 
-The first line says whether podkop works ("podkop works, no rule reports a failure") or what is wrong,
+The first line says whether prohod works ("prohod works, no rule reports a failure") or what is wrong,
 with a button for the next step. Below it each rule that is on has a closed block: how many of its
 servers answer and which way its traffic goes now. When no server answers and the fallback **Directly** is in
 use, it says that the connections of the rule go directly. **Servers ▾** opens the list of the servers; the
@@ -709,7 +711,7 @@ browser remembers which blocks you left open.
 - A tile shows the delay, the median of the last checks. With a loss mode it also shows the loss (`~`
   while the checks are few) and the devices in the balance (`⇄N`).
 - **A grey number is old.** Nobody tests this server now, and the tile says how long ago the last test
-  was ("12 min ago"). That is no fault: podkop does not test the servers of a rule that nothing has used
+  was ("12 min ago"). That is no fault: prohod does not test the servers of a rule that nothing has used
   for half an hour, of a rule kept on one server by hand, and of a rule with one server. While the
   dashboard is open, the server in use of such a rule is tested once an interval.
 - **Test latency** tests the servers of the rule now, and their numbers are of now again. For a rule of
@@ -772,16 +774,16 @@ reached directly, and never on ShadowTLS, whose server needs the hello in one pi
   and "no answer yet, the test is not finished. Run the checks again in half a minute".
 - **DNS checks** closes with one sentence when something is wrong: whether names are looked up, and what to do.
   Yellow means that sites open: a server of your list is silent and the next one answers, or none of them
-  answers and podkop asks the DNS of your internet provider until one is back (the option `dns_fallback` with the
-  value 0 in `/etc/config/podkop` turns that off, after a restart of podkop). A server that takes 2 seconds or
+  answers and prohod asks the DNS of your internet provider until one is back (the option `dns_fallback` with the
+  value 0 in `/etc/config/prohod` turns that off, after a restart of prohod). A server that takes 2 seconds or
   longer to answer is yellow as well. Red means that sites outside the lists do not open, or that they open past
-  podkop: none of your servers answers it, and the DNS of the router asks somebody else. A server that podkop cannot
+  prohod: none of your servers answers it, and the DNS of the router asks somebody else. A server that prohod cannot
   ask at all, for example with a wrong port, is always red.
   **DNS on router** asks for a name made up for the check, twelve random letters under `example.com`, so that
   no DNS server can answer from its memory; that there is no such name is a good answer. The operator of your
   DNS server sees these names. When none of your servers answers and the router looks up names all the same, the
-  router is asked for a name under `fakeipchecker.podkop.net` too: only podkop answers it with an address of its own.
-- **FakeIP checks** says why the DNS of this browser does not come to podkop. It names the device that asks and the
+  router is asked for a name under `fakeipchecker.prohod.invalid` too: only prohod answers it with an address of its own.
+- **FakeIP checks** says why the DNS of this browser does not come to prohod. It names the device that asks and the
   DNS server it asks, and the firewall rule that takes the questions. That device need not be yours: a DNS filter of
   your home (AdGuard Home, Pi-hole) asks for all the devices behind it, and needs the address of the router as its
   only upstream server. A filter that runs on the router itself needs `127.0.0.42` as its only upstream server. When
@@ -794,14 +796,14 @@ reached directly, and never on ShadowTLS, whose server needs the hello in one pi
   LAN are not masked: the settings in it show the devices of the rules, IPv6 ones too.
 - **View logs** and **Show sing-box config** show the log and the configuration that runs. The times of
   the log are those of the router's time zone.
-- **Memory Usage** is the memory of the whole podkop process, **Active Connections** and **Traffic Total**
+- **Memory Usage** is the memory of the whole prohod process, **Active Connections** and **Traffic Total**
   are what goes through it.
 - Restart, stop, start, and autostart on or off.
 
 ## When something does not work
 
 1. **Dashboard**: its first line says what is wrong, the block of a rule why its traffic goes the way it
-   does. A bar above the tabs that says "Left out of the settings in use, or changed" names what podkop
+   does. A bar above the tabs that says "Left out of the settings in use, or changed" names what prohod
    could not use: see [What was left out](#what-was-left-out).
 2. Diagnostics → **Run Diagnostic**. A failed line says what fails and what to do. **Get global check**
    also covers the router's clock, whether dnsmasq runs with the settings written for it, the server
@@ -809,19 +811,19 @@ reached directly, and never on ShadowTLS, whose server needs the hello in one pi
 3. A server with a mark on the dashboard: tap it, press **Check server**, then take the treatment it
    offers.
 4. A subscription does not come: its window tells which ways were tried and why each failed. For
-   the lists, `podkop list_status` shows the last error of each.
-5. A rule for some devices does not take a device: `podkop device <its address>` on the router
+   the lists, `prohod list_status` shows the last error of each.
+5. A rule for some devices does not take a device: `prohod device <its address>` on the router
    lists the rules that take it, in their order; on the device itself, **This device** of the
    global check tells whether its IPv4 address is among the rule's devices.
-6. Still not working: open an [issue](https://github.com/podkop-net/podkop-experimental/issues)
-   with the global check and what you did. The log is `logread -e podkop`.
-7. BitTorrent goes the wrong way: run `podkop bittorrent_record 10 --reset`, start the download,
+6. Still not working: open an [issue](https://github.com/OWNER/prohod/issues)
+   with the global check and what you did. The log is `logread -e prohod`.
+7. BitTorrent goes the wrong way: run `prohod bittorrent_record 10 --reset`, start the download,
    and attach the file it names after 10 minutes. It holds counts only: no addresses or names.
 
 ### The address of a server is blocked
 
 Since August 2026 there are reports that whole server addresses can no longer be reached from Russia.
-No setting of podkop opens such an address again. The server needs a new address, or you reach it
+No setting of prohod opens such an address again. The server needs a new address, or you reach it
 through another server (the column **Through** of a rule).
 
 How the addresses are found is not known. One suspicion is that apps report the address you come from.
@@ -847,8 +849,8 @@ The MTU is the size of the largest packet a line carries: 1500 bytes on most lin
 mobile lines and tunnels. Usually the devices learn it by themselves. If they do not, large packets
 are lost.
 
-**How it looks:** many sites do not open or stop halfway, **also those that go without podkop**. The
-check of podkop's servers says that they give no answer or are blocked, although small requests
+**How it looks:** many sites do not open or stop halfway, **also those that go without prohod**. The
+check of prohod's servers says that they give no answer or are blocked, although small requests
 pass.
 
 **Find the size.** On a computer in your network, first `ping 77.88.8.8`. If that is answered, send a
@@ -871,8 +873,8 @@ fault.
 - PPPoE: **Edit** at the WAN interface → **Advanced Settings** → **Override MTU**;
 - other lines: tab **Devices** → **Configure…** at the device of the WAN → **MTU**.
 
-Save, apply, and restart podkop (tab Diagnostics). In our test (1420 bytes, no PPPoE) all servers and
-the sites without podkop worked again after that.
+Save, apply, and restart prohod (tab Diagnostics). In our test (1420 bytes, no PPPoE) all servers and
+the sites without prohod worked again after that.
 
 - **A line of 1280 bytes** (a tunnel within a tunnel, say): Hysteria2 and NaiveProxy over QUIC do not
   connect there, also with the right MTU. Take a server that works over TCP, such as VLESS.
@@ -880,65 +882,45 @@ the sites without podkop worked again after that.
 - **A WireGuard or AmneziaWG interface as a source** has an MTU of its own. If its test fails, the
   global check names the value to set.
 
+
 ## Upgrade
 
-Run the install command of the [README](../README.md#install) again. It shows the release it
-installs and the version installed now, and says so when there is nothing to do. Then clear the
-browser's cache before opening the page (or open it in a private window): the browser may keep
-the page of the release before. A page of 0.8.23 or newer says so in a bar above the tabs ("This
-page (version …) is older than the backend (version …)"): press **Reload without the cache** there.
-When the bar says that the page is newer, podkop was not started again after the upgrade (restart it
-on the Diagnostics tab), or the browser keeps the page from before a downgrade.
+Run the same `install.sh` command as for a first install. It downloads the new release,
+verifies its SHA-256 digests, and updates `prohod`, the page and the translation. To install a
+specific release (including an older one), pass `--release X.Y.Z`.
 
-- `--release 0.8.19` at the end of the command installs that release, an older one too (0.8.8 or
-  newer). Your settings stay in the format of podkop-exp; an older release does not know the options
-  added after it.
-- **With opkg (OpenWrt 24.10) all sites open directly for some seconds during the update,** those of a rule with
-  **Block** too. It was 2.7 to 5.3 s in containers (x86-64), and a slow router needs longer: opkg stops podkop
-  before it unpacks the new files. The router's answers of these seconds live for 10 s, not for minutes. (Not so when
-  another program writes options for dnsmasq by a script, `conf-script`, or when you gave dnsmasq a folder of your own,
-  `confdir`: then they live for as long as the site allows, and the log says so.) A browser can keep such an address for
-  about a minute, and an open connection for some minutes, even after the page is closed: close the whole browser and
-  open it again, and the site goes by its rule. With apk (OpenWrt 25.12) the update is a restart of podkop. For that
-  moment (less than 2 s on x86 machines, 3 to 7 s on an emulated router with a slow processor) the sites a rule knows
-  by name do not open; what a rule catches by address (its subnets, the devices in its **Fully Routed IPs**) goes
-  directly, as at every restart. This is true for an update *from* 0.8.30 or newer: an older podkop, stopped for the
-  update, still lets all sites open directly with apk too, and a device may keep an address for as long as the site
-  allows (minutes).
-- **Before you go back to 0.8.28 or older,** repair or remove the links, outbound JSON and DNS servers that podkop
-  [left out](#what-was-left-out), and shorten a **Server check interval** of more than 30 minutes (`45m`, say; only
-  the settings file can have one). An older release refuses all the settings because of one broken link or such an
-  interval: podkop does not run, and the sites of all rules open directly.
-- What an update changes on a router, and what may need you, is at the top of the release in the
-  [changelog](../CHANGELOG.md).
-- When GitHub refuses ("GitHub refused the request": its API allows 60 requests an hour from one
-  address), download the packages on a computer and use `--from`, as the README
-  [says](../README.md#install-without-githubs-api).
+`apk` restarts `prohod` for the update. For a short moment (about 1–3 s on a fast router)
+names in the lists have no answer while the new backend starts; subnets and devices of **Fully
+Routed IPs** continue by their routes. The settings in `/etc/config/prohod` and subscription
+lists are kept. Clear the browser's cache of the LuCI page after an upgrade (or open it in a
+private window). If the release is installed already and everything is in place, nothing needs to
+be done. Notes on what each release changes are in the [changelog](../CHANGELOG.md).
 
-## Remove podkop-exp completely
 
-To go back to podkop 0.7 instead, follow the [README](../README.md#back-to-podkop).
+## Remove Prohod completely
 
-1. **Remove the packages.** Leave out `luci-i18n-podkop-exp-ru` if you did not install the Russian
-   translation. With podkop-exp-full, write `podkop-exp-full` in place of the last `podkop-exp`.
+To put the old Podkop back instead, see [Migration and rollback](../README.md#migration-and-rollback).
+
+1. **Remove the packages** (leave out `luci-i18n-prohod-ru` if it is not installed):
 
    ```sh
-   opkg remove luci-i18n-podkop-exp-ru luci-app-podkop-exp podkop-exp   # OpenWrt 24.10
-   apk del luci-i18n-podkop-exp-ru luci-app-podkop-exp podkop-exp       # OpenWrt 25.12
+   apk del luci-i18n-prohod-ru luci-app-prohod prohod
    ```
 
-   This stops podkop and takes away its firewall rules and routes. The router uses its own DNS again,
-   and all sites open directly. The saved lists of your subscriptions go too.
+   This stops Prohod and removes its firewall table, routes and dnsmasq take-over, so the router
+   and LAN use their own DNS again. Removing the package also removes its saved subscription lists
+   and runtime files; Prohod's settings file and `/etc/prohod/hwid` are left for a possible reinstall.
 
-2. **Delete the settings and the cache.** They stay on purpose, for a new install. The settings hold
-   the links to your servers.
+2. **Delete Prohod's settings and data** only if you do not want to keep them (this never touches
+   an old `/etc/config/podkop` file):
 
    ```sh
-   rm -rf /etc/config/podkop /etc/config/podkop-opkg /etc/config/podkop.* /etc/podkop /usr/share/podkop
+   rm -f /etc/config/prohod
+   rm -rf /etc/prohod /usr/share/prohod /var/run/prohod
    ```
 
-3. **Only if you had turned on "Dont Touch My DHCP!"** and had entered `127.0.0.42` as the DNS server
-   yourself: take it out again. Otherwise no name resolves in your network any more.
+3. **Only if you had turned on "Dont Touch My DHCP!"** and entered `127.0.0.42` by hand as the DNS
+   server: remove it again so names still resolve.
 
    ```sh
    uci del_list dhcp.@dnsmasq[0].server='127.0.0.42'
@@ -947,33 +929,28 @@ To go back to podkop 0.7 instead, follow the [README](../README.md#back-to-podko
    /etc/init.d/dnsmasq restart
    ```
 
-4. **If you like, remove two kernel modules** the installer has added. Skip this if another proxy
-   program is on the router: it may need them.
+4. **Optionally remove the kernel modules** the installer added (skip if another program uses them):
 
    ```sh
-   opkg remove kmod-nft-tproxy kmod-nf-conntrack-netlink   # OpenWrt 24.10
-   apk del kmod-nft-tproxy kmod-nf-conntrack-netlink       # OpenWrt 25.12
+   apk del kmod-nft-tproxy kmod-nf-conntrack-netlink
    ```
 
-5. **Reboot the router.** That clears what is left in its memory.
-
-The router may still be on the list of devices at your subscription's provider. Delete it there if you
-need the place.
+5. **Reboot the router** to clear anything left in memory.
 
 ## Command line
 
 | Command | What it does |
 |---|---|
-| `podkop global_check` | the global check |
-| `podkop check_logs` | the log of the backend and of sing-box |
-| `podkop show_config`, `podkop show_sing_box_config` | the settings and the running sing-box configuration, secrets masked |
-| `podkop reload` | apply the settings again and tell the result |
-| `podkop device <address>` | the rules that take the traffic of the device of that address, in their order |
-| `podkop list_update` | download every list now |
-| `podkop subscription_update [name]` | download a subscription (or all) now |
-| `podkop bittorrent_stats` | the BitTorrent statistics as JSON |
-| `podkop bittorrent_reset` | start the BitTorrent statistics again |
-| `podkop bittorrent_record [minutes] [--reset]` | a report of BitTorrent for a test: a sample every 10 s (default 10 minutes), no addresses |
-| `service podkop restart` | restart the service |
+| `prohod global_check` | the global check |
+| `prohod check_logs` | the log of the backend and of sing-box |
+| `prohod show_config`, `prohod show_sing_box_config` | the settings and the running sing-box configuration, secrets masked |
+| `prohod reload` | apply the settings again and tell the result |
+| `prohod device <address>` | the rules that take the traffic of the device of that address, in their order |
+| `prohod list_update` | download every list now |
+| `prohod subscription_update [name]` | download a subscription (or all) now |
+| `prohod bittorrent_stats` | the BitTorrent statistics as JSON |
+| `prohod bittorrent_reset` | start the BitTorrent statistics again |
+| `prohod bittorrent_record [minutes] [--reset]` | a report of BitTorrent for a test: a sample every 10 s (default 10 minutes), no addresses |
+| `service prohod restart` | restart the service |
 
-`podkop` without arguments lists every command.
+`prohod` without arguments lists every command.
