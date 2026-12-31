@@ -2,10 +2,10 @@
 # A release of podkop is built only on a published podkop-engine state: the commit go.mod
 # replaces sing-box with must be SB_1_14_FORK_COMMIT of the podkop-engine tag
 # v<sing-box version>-<ENGINE_RELEASE> (a release rN or a pre-release rN-rcM), and go.mod must
-# have every replace the go.mod of that fork commit has. podkop/files/LICENSE.cronet, the notices of the
+# have every replace the go.mod of that fork commit has. prohod/files/LICENSE.cronet, the notices of the
 # library podkop-exp-full links, must be the file of that tag (sdk/cronet-license.sh), and the changes of
 # Go in sdk/golang-patches must be those of the tag (openwrt/golang-patches), file for file and byte for
-# byte: the engine is tested and measured with the runtime they make. podkop/files/NOTICE.mipsle, the notices of
+# byte: the engine is tested and measured with the runtime they make. prohod/files/NOTICE.mipsle, the notices of
 # the assembly in the packages for mipsel, must be the file of the tag too.
 #   sdk/check-engine.sh            run from the root of the repository
 # ENGINE_REPO overrides podkop-net/podkop-engine, FORK_REPO podkop-net/sing-box.
@@ -15,7 +15,7 @@ repo=${ENGINE_REPO:-podkop-net/podkop-engine}
 # ENGINE_URL: where the tags are read (a file:// tree for a test)
 url=${ENGINE_URL:-https://raw.githubusercontent.com/$repo/refs/tags}
 gomod=src/backend/go.mod
-mk=podkop/Makefile
+mk=prohod/Makefile
 
 commit=$(sed -n 's|^replace github.com/sagernet/sing-box => .*-\([0-9a-f]\{12\}\)$|\1|p' "$gomod")
 base=$(sed -n 's|^require github.com/sagernet/sing-box v||p;s|^[[:space:]]*github.com/sagernet/sing-box v\([^ ]*\)$|\1|p' "$gomod" | head -n 1)
@@ -51,7 +51,7 @@ done)
   printf 'go.mod lacks replaces of the fork %s (its go.mod has them):\n%s\n' "$fork" "$missing" >&2; exit 1; }
 echo "go.mod has the $(printf '%s\n' "$forkmod" | replaces | grep -c .) replace(s) of the fork's go.mod"
 
-notices=podkop/files/LICENSE.cronet
+notices=prohod/files/LICENSE.cronet
 theirs=$(mktemp)
 tree=$(mktemp -d)
 trap 'rm -rf "$theirs" "$tree"' EXIT
@@ -80,7 +80,7 @@ done | sort)
     "$repo" "$tag" "$(echo $go_ours)" "$(echo $go_theirs)" >&2; exit 1; }
 echo "sdk/golang-patches: the $(printf '%s\n' "$go_ours" | grep -c .) change(s) of Go of $repo $tag"
 
-mips=podkop/files/NOTICE.mipsle
+mips=prohod/files/NOTICE.mipsle
 mips_ours=$(git hash-object --no-filters "$mips")
 [ "$mips_ours" = "$(git -C "$tree" rev-parse -q --verify FETCH_HEAD:openwrt/podkop-engine/files/NOTICE.mipsle)" ] || {
   echo "$mips is not openwrt/podkop-engine/files/NOTICE.mipsle of $repo $tag: copy the file" >&2; exit 1; }

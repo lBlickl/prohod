@@ -1,18 +1,18 @@
 #!/bin/sh
-# .github/ci/init-test.sh: the functions of /etc/init.d/podkop that give the DNS of the LAN back and
+# .github/ci/init-test.sh: the functions of /etc/init.d/prohod that give the DNS of the LAN back and
 # that tell a backend what its stop is for, with procd, dnsmasq and the program made up. From the root
 # of the repository, as root in a container thrown away afterwards: it writes /etc/config/dhcp,
-# /etc/init.d/dnsmasq and /usr/bin/podkop there. The job kernel of tests.yml runs it in Alpine
+# /etc/init.d/dnsmasq and /usr/bin/prohod there. The job kernel of tests.yml runs it in Alpine
 # (kernel.sh), whose busybox reads a script as OpenWrt's does; uci is made up there too. In a container
 # of OpenWrt the same script runs with OpenWrt's own uci and functions.sh:
 #   docker run --rm -v "$PWD:/w:ro" -w /w IMAGE sh .github/ci/init-test.sh
 # no "set -u": rc.common and functions.sh of OpenWrt do not run with it
 [ -f /.dockerenv ] || { echo "only in a container: this overwrites the settings of dnsmasq"; exit 1; }
-script=$PWD/podkop/files/etc/init.d/podkop
+script=$PWD/prohod/files/etc/init.d/prohod
 T=/tmp/init-test
 # "cut-short": the test calls itself so for a restart whose shell ends in the midst of it
 [ "$1" = cut-short ] || rm -rf "$T"
-mkdir -p "$T/bin" /etc/config /etc/init.d /var/run/podkop /tmp/dnsmasq.cfg01411c.d /tmp/.uci
+mkdir -p "$T/bin" /etc/config /etc/init.d /var/run/prohod /tmp/dnsmasq.cfg01411c.d /tmp/.uci
 [ -p "$T/clock" ] || mkfifo "$T/clock"
 # procd_lock of rc.common holds the lock of the service so until the script has ended
 # shellcheck disable=SC3023 # busybox has descriptors above 9
@@ -23,16 +23,16 @@ cases=0
 # --- what the script finds on a router
 
 # the program: runs, and gives back ("release"), as long as the files say so
-cat > /usr/bin/podkop <<'I'
+cat > /usr/bin/prohod <<'I'
 #!/bin/sh
-echo "podkop $*" >> /tmp/init-test/calls
+echo "prohod $*" >> /tmp/init-test/calls
 case $1 in
 show_version) [ ! -e /tmp/init-test/broken ] ;;
 release) [ ! -e /tmp/init-test/broken ] && [ ! -e /tmp/init-test/no-release ] ;;
 esac
 I
 printf '#!/bin/sh\necho "dnsmasq $*" >> /tmp/init-test/calls\n' > /etc/init.d/dnsmasq
-chmod 755 /usr/bin/podkop /etc/init.d/dnsmasq
+chmod 755 /usr/bin/prohod /etc/init.d/dnsmasq
 
 if [ -x /sbin/uci ]; then
 	echo "with the uci of $(sed -n "s/^DISTRIB_DESCRIPTION='\(.*\)'/\1/p" /etc/openwrt_release)"
@@ -75,7 +75,7 @@ I
 	config_load() { :; }
 	config_get() {
 		# shellcheck disable=SC2034 # eval reads it
-		config_value=$(sed -n "s/^[[:space:]]*option $3 '\(.*\)'\$/\1/p" /etc/config/podkop)
+		config_value=$(sed -n "s/^[[:space:]]*option $3 '\(.*\)'\$/\1/p" /etc/config/prohod)
 		eval "$1=\$config_value"
 	}
 	config_get_bool() {
@@ -114,34 +114,34 @@ taken="config dnsmasq
 	option cachesize '0'
 	option noresolv '1'
 	option dnsforwardmax '1000'
-	option podkop_taken '1'
-	option podkop_cachesize '1000'
-	list podkop_server '8.8.8.8'
+	option prohod_taken '1'
+	option prohod_cachesize '1000'
+	list prohod_server '8.8.8.8'
 	list server '/lan/192.168.1.1'
 	list server '127.0.0.42'"
 # procd's words for a backend it keeps, and for one it has been told to stop
-kept='{"podkop":{"instances":{"main":{"running":true,"pid":1,"respawn":{"threshold":600,"timeout":1,"retry":0}}}}}'
-stopping='{"podkop":{"instances":{"main":{"running":true,"pid":1}}}}'
-retry=/tmp/dnsmasq.cfg01411c.d/podkop-retry.conf
-away=/tmp/dnsmasq.cfg01411c.d/podkop-away.conf
+kept='{"prohod":{"instances":{"main":{"running":true,"pid":1,"respawn":{"threshold":600,"timeout":1,"retry":0}}}}}'
+stopping='{"prohod":{"instances":{"main":{"running":true,"pid":1}}}}'
+retry=/tmp/dnsmasq.cfg01411c.d/prohod-retry.conf
+away=/tmp/dnsmasq.cfg01411c.d/prohod-away.conf
 
 stage() { # what the backend stages at its take-over
 	uci add_list "dhcp.@dnsmasq[0].server=127.0.0.42"
-	uci add_list "dhcp.@dnsmasq[0].podkop_server=8.8.8.8"
+	uci add_list "dhcp.@dnsmasq[0].prohod_server=8.8.8.8"
 	uci delete "dhcp.@dnsmasq[0].server"
 	uci add_list "dhcp.@dnsmasq[0].server=/lan/192.168.1.1"
 	uci add_list "dhcp.@dnsmasq[0].server=127.0.0.42"
 	uci set "dhcp.@dnsmasq[0].noresolv=1"
-	uci set "dhcp.@dnsmasq[0].podkop_cachesize=1000"
+	uci set "dhcp.@dnsmasq[0].prohod_cachesize=1000"
 	uci set "dhcp.@dnsmasq[0].cachesize=0"
-	uci set "dhcp.@dnsmasq[0].podkop_taken=1"
+	uci set "dhcp.@dnsmasq[0].prohod_taken=1"
 	echo fast-dns-retry=100,3000 > "$retry"
 }
 router() { # NAME plain|staged|committed: a router with dnsmasq so, for the next case
 	name=$1
 	cases=$((cases + 1))
-	rm -rf /tmp/.uci /var/run/podkop "$T/broken" "$T/no-release"
-	mkdir -p /tmp/.uci /var/run/podkop
+	rm -rf /tmp/.uci /var/run/prohod "$T/broken" "$T/no-release"
+	mkdir -p /tmp/.uci /var/run/prohod
 	rm -f /tmp/dnsmasq.cfg01411c.d/*
 	: > "$T/calls"
 	: > "$T/slept"
@@ -149,7 +149,7 @@ router() { # NAME plain|staged|committed: a router with dnsmasq so, for the next
 	# the seconds the case before left over
 	# shellcheck disable=SC3023,SC3045 # and read -t
 	while read -t 0 _ <&1001 && read -r _ <&1001; do :; done
-	echo "config settings 'settings'" > /etc/config/podkop
+	echo "config settings 'settings'" > /etc/config/prohod
 	unset CONFIG_settings_dont_touch_dhcp # of the case before: config_load of OpenWrt forgets nothing
 	if [ "$2" = committed ]; then echo "$taken"; else echo "$plain"; fi > /etc/config/dhcp
 	[ "$2" != staged ] || stage
@@ -162,11 +162,11 @@ fail() {
 is() { [ "$2" = "$3" ] || fail "$1: \"$2\", not \"$3\""; }  # WHAT GOT WANT
 server() { uci -q get "dhcp.@dnsmasq[0].server"; }
 called() { grep -c "$1" "$T/calls"; }
-ours() { is "dnsmasq asks podkop" "$(server)" "/lan/192.168.1.1 127.0.0.42"; }
+ours() { is "dnsmasq asks prohod" "$(server)" "/lan/192.168.1.1 127.0.0.42"; }
 given_back() { # by the script, dnsmasq started once with what the user had
 	is "the servers" "$(server | tr ' ' '\n' | sort | tr '\n' ' ')" "/lan/192.168.1.1 8.8.8.8 "
 	is "the cache" "$(uci -q get "dhcp.@dnsmasq[0].cachesize")" 1000
-	is "what was kept" "$(uci -q export dhcp | grep -c podkop)" 0
+	is "what was kept" "$(uci -q export dhcp | grep -c prohod)" 0
 	[ ! -e "$retry" ] || fail "the line of the repeat is still there"
 	is "starts of dnsmasq" "$(called '^dnsmasq restart')" 1
 }
@@ -183,8 +183,8 @@ backend_socket() { # that of the backend for commands: any socket will do. OpenW
 		i=$((i + 1))
 		command sleep 1
 	done
-	ln -s "$T/socket" /var/run/podkop/ctl.sock
-	[ -S /var/run/podkop/ctl.sock ] || fail "no socket for the test"
+	ln -s "$T/socket" /var/run/prohod/ctl.sock
+	[ -S /var/run/prohod/ctl.sock ] || fail "no socket for the test"
 }
 # shellcheck disable=SC2034 # the script reads it
 stops() { action=$1 && stop_service; }
@@ -237,7 +237,7 @@ is "calls" "$(cat "$T/calls")" ""
 passes 15
 given_back
 [ ! -e "$STOP_REASON" ] || fail "the file is still there"
-is "the log" "$(called "log -t podkop podkop is not back 15 s after the restart: dnsmasq asks the router's servers again")" 1
+is "the log" "$(called "log -t prohod prohod is not back 15 s after the restart: dnsmasq asks the router's servers again")" 1
 is "the table of the firewall is a new backend's" "$(called ^nft)" 0
 
 router "a backend that comes up while the DNS is given back" staged
@@ -247,7 +247,7 @@ waits restart
 passes 15
 given_back
 [ -z "$listens" ] || kill "$listens"
-is "the backend is asked to look, after the DNS is given back" "$(grep -E '^(podkop|dnsmasq) ' "$T/calls" | tr '\n' ' ')" "dnsmasq restart podkop check_dataplane "
+is "the backend is asked to look, after the DNS is given back" "$(grep -E '^(prohod|dnsmasq) ' "$T/calls" | tr '\n' ' ')" "dnsmasq restart prohod check_dataplane "
 
 router "a restart whose backend does not come, the take-over committed" committed
 stops restart
@@ -284,7 +284,7 @@ is "whose file it is" "$(cat "$STOP_REASON")" "restart $second"
 router "a program that does not know the file runs" staged
 stops restart
 waits restart
-echo "running $$ 1700000000" > /var/run/podkop/state
+echo "running $$ 1700000000" > /var/run/prohod/state
 echo "$kept" > "$T/procd"
 passes 15
 ours
@@ -293,7 +293,7 @@ ours
 router "the state is of a backend that is gone" staged
 stops restart
 waits restart
-echo "running 999999 1700000000" > /var/run/podkop/state
+echo "running 999999 1700000000" > /var/run/prohod/state
 echo "$kept" > "$T/procd"
 passes 15
 given_back
@@ -301,7 +301,7 @@ given_back
 router "a backend that does not end" staged
 stops restart
 waits restart
-echo "running $$ 1700000000" > /var/run/podkop/state
+echo "running $$ 1700000000" > /var/run/prohod/state
 echo "$stopping" > "$T/procd"
 passes 15
 given_back
@@ -311,7 +311,7 @@ sh "$0" cut-short > /dev/null
 waits restart
 passes 1
 given_back
-is "the log" "$(called "log -t podkop a restart was cut short: dnsmasq asks the router's servers again")" 1
+is "the log" "$(called "log -t prohod a restart was cut short: dnsmasq asks the router's servers again")" 1
 
 router "a restart cut short while the backend ends" staged
 echo "$stopping" > "$T/procd"
@@ -325,7 +325,7 @@ passes 1 2
 given_back
 
 router "a restart cut short before its stop" staged
-echo "running $$ 1700000000" > /var/run/podkop/state
+echo "running $$ 1700000000" > /var/run/prohod/state
 echo "$kept" > "$T/procd"
 sh "$0" cut-short > /dev/null
 waits restart
@@ -333,7 +333,7 @@ passes 15
 ours
 [ ! -e "$STOP_REASON" ] || fail "the file is still there"
 
-router "a restart of a podkop that was stopped" plain
+router "a restart of a prohod that was stopped" plain
 echo "restart 1" > "$STOP_REASON"
 stops restart
 [ ! -e "$STOP_REASON" ] || fail "there is a file"
@@ -341,7 +341,7 @@ is "one that waits" "$(cat "$T/slept")" ""
 
 for value in 1 on; do
 	router "a restart with Dont Touch My DHCP ($value)" committed
-	printf "\toption dont_touch_dhcp '%s'\n" "$value" >> /etc/config/podkop
+	printf "\toption dont_touch_dhcp '%s'\n" "$value" >> /etc/config/prohod
 	stops restart
 	[ ! -e "$STOP_REASON" ] || fail "there is a file"
 	is "one that waits" "$(cat "$T/slept")" ""
@@ -378,7 +378,7 @@ passes 1
 ours
 
 router "an update with Dont Touch My DHCP" committed
-printf "\toption dont_touch_dhcp '1'\n" >> /etc/config/podkop
+printf "\toption dont_touch_dhcp '1'\n" >> /etc/config/prohod
 stops stop
 [ ! -e "$STOP_REASON" ] || fail "there is a file"
 unset PKG_UPGRADE
@@ -392,11 +392,11 @@ for word in stop shutdown; do
 done
 
 router "a file that cannot be written" staged
-rm -rf /var/run/podkop
+rm -rf /var/run/prohod
 said=$(stops restart 2>&1)
 is "what it says" "$said" ""
 [ ! -e "$STOP_REASON" ] || fail "there is a file"
-mkdir -p /var/run/podkop
+mkdir -p /var/run/prohod
 
 router "the program does not run at a start" staged
 touch "$T/broken"
@@ -404,7 +404,7 @@ echo "restart 1" > "$STOP_REASON"
 start_service && fail "it is started"
 given_back
 [ ! -e "$STOP_REASON" ] || fail "the file is still there"
-is "the table of the firewall goes" "$(called '^nft delete table inet PodkopTable')" 1
+is "the table of the firewall goes" "$(called '^nft delete table inet ProhodTable')" 1
 is "an instance" "$(called '^procd')" 0
 
 router "a start" staged
@@ -415,7 +415,7 @@ ours
 
 router "after a stop: the program gives back" staged
 service_stopped
-is "calls" "$(cat "$T/calls")" "podkop release"
+is "calls" "$(cat "$T/calls")" "prohod release"
 
 router "after a stop: a backend still runs" staged
 touch "$T/no-release"
@@ -426,7 +426,7 @@ router "after a stop: the program does not run" staged
 touch "$T/broken"
 service_stopped
 given_back
-is "the table of the firewall goes" "$(called '^nft delete table inet PodkopTable')" 1
+is "the table of the firewall goes" "$(called '^nft delete table inet ProhodTable')" 1
 
 rm -rf "$T"
 echo "$cases cases, $bad failures"

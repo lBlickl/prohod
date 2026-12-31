@@ -1,18 +1,26 @@
-FROM itdoginfo/openwrt-sdk-apk:25.12.3
+FROM openwrt/sdk:x86_64-v25.12.3
+WORKDIR /builder
 
-ARG PODKOP_VERSION
-ENV PODKOP_VERSION=${PODKOP_VERSION}
-# the packages to build: CI builds podkop for each architecture apart (sdk/build.sh) and
-# takes only the page from here
-ARG PACKAGES="podkop luci-app-podkop"
+ARG PROHOD_VERSION=0.1.0
+ENV PROHOD_VERSION=${PROHOD_VERSION}
+ARG PACKAGES="prohod luci-app-prohod"
 
-COPY ./sdk/golang-feed.sh /builder/golang-feed.sh
-COPY ./sdk/golang-patches /builder/golang-patches
-RUN sh /builder/golang-feed.sh
+USER root
+RUN chown -R buildbot:buildbot /builder
+COPY --chown=buildbot:buildbot ./sdk/golang-feed.sh /builder/sdk-src/golang-feed.sh
+COPY --chown=buildbot:buildbot ./sdk/golang-patches /builder/sdk-src/golang-patches
+COPY --chown=buildbot:buildbot ./prohod /builder/pkg-src/prohod
+COPY --chown=buildbot:buildbot ./src/backend /builder/pkg-src/prohod/src/backend
+COPY --chown=buildbot:buildbot ./luci-app-prohod /builder/pkg-src/luci-app-prohod
 
-COPY ./podkop /builder/package/feeds/utilities/podkop
-COPY ./src/backend /builder/package/feeds/utilities/podkop/src/backend
-COPY ./luci-app-podkop /builder/package/feeds/luci/luci-app-podkop
-
-RUN make defconfig && \
+USER buildbot
+RUN ./scripts/feeds update -a > /dev/null && \
+    sh ./sdk-src/golang-feed.sh && \
+    ./scripts/feeds install -p base ca-certificates && \
+    ./scripts/feeds install -p luci luci-base && \
+    mkdir -p package/feeds/utilities package/feeds/luci && \
+    cp -a ./pkg-src/prohod ./package/feeds/utilities/prohod && \
+    cp -a ./pkg-src/luci-app-prohod ./package/feeds/luci/luci-app-prohod && \
+    rm -f .config tmp/.packageinfo && \
+    make defconfig && \
     for p in ${PACKAGES}; do make package/$p/compile -j4 V=s || exit 1; done

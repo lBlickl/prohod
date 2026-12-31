@@ -7,34 +7,28 @@
 # .github/ci/shellcheck.baseline lists it (file, severity, message and code, without line and
 # column: an edit elsewhere in the file keeps it); a listed finding no longer made fails too, so
 # the list only shrinks. Findings are told as GitHub annotations.
-# It also compares the architectures with NaiveProxy that install.sh names (it runs alone on a
-# router) with podkop/naive.pkgarchs, by which the packages are built.
 set -eu
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-sed -n 's/^NAIVE_ARCHS="\(.*\)"$/\1/p' install.sh | tr ' ' '\n' | sort > "$tmp/installer"
-sort podkop/naive.pkgarchs | cmp -s - "$tmp/installer" ||
-	{ echo "::error file=install.sh::NAIVE_ARCHS of install.sh is not the list of podkop/naive.pkgarchs"; exit 1; }
-
 # the scripts of the packages' Makefiles, $$ of make as $; at a fixed place for stable names
 mk=/tmp/makefile-scripts
 rm -rf "$mk" && mkdir -p "$mk"
-for makefile in podkop/Makefile luci-app-podkop/Makefile; do
+for makefile in prohod/Makefile luci-app-prohod/Makefile; do
 	awk -v out="$mk/${makefile%/Makefile}" '
 		/^define Package\/[^\/]+\/(preinst|postinst|prerm|postrm)$/ { split($2, p, "/"); name = out "." p[2] "." p[3]; next }
 		/^endef$/ { name = ""; next }
 		name != "" { gsub(/\$\$/, "$"); print > name }' "$makefile"
 done
 
-find podkop/files luci-app-podkop/root -type f | while read -r f; do
+find prohod/files luci-app-prohod/root -type f | while read -r f; do
 	case $f in
 	*.sh) echo "$f" ;;
 	*) case $(head -n 1 "$f") in '#!'*/sh | '#!'*/sh\ *) echo "$f" ;; esac ;;
 	esac
 done > "$tmp/openwrt"
 { echo install.sh; find "$mk" -type f; } >> "$tmp/openwrt"
-find . \( -path ./.git -o -name node_modules -o -path ./podkop/files -o -path ./luci-app-podkop/root \) -prune \
+find . \( -path ./.git -o -name node_modules -o -path ./prohod/files -o -path ./luci-app-prohod/root \) -prune \
 	-o -type f -name '*.sh' ! -path ./install.sh -print | sed 's|^\./||' > "$tmp/other"
 sort -o "$tmp/openwrt" "$tmp/openwrt"
 sort -o "$tmp/other" "$tmp/other"

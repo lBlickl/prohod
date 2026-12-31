@@ -11,8 +11,8 @@ on:
       - 'rc/**'
     paths:
       - 'install.sh'
-      - 'podkop/**'
-      - 'luci-app-podkop/**'
+      - 'prohod/**'
+      - 'luci-app-prohod/**'
       - 'sdk/**'
       - 'yacd/**'
       - '.github/ci/shellcheck.*'
@@ -23,8 +23,8 @@ on:
       - 'rc/**'
     paths:
       - 'install.sh'
-      - 'podkop/**'
-      - 'luci-app-podkop/**'
+      - 'prohod/**'
+      - 'luci-app-prohod/**'
       - 'sdk/**'
       - 'yacd/**'
       - '.github/ci/shellcheck.*'
@@ -53,9 +53,9 @@ jobs:
         with:
           severity: error
           include-path: |
-            podkop/files/etc/init.d/*
-            podkop/files/etc/uci-defaults/*
-            podkop/files/etc/hotplug.d/iface/*
+            prohod/files/etc/init.d/*
+            prohod/files/etc/uci-defaults/*
+            prohod/files/etc/hotplug.d/iface/*
             sdk/*.sh
             install.sh
           token: ${{ secrets.GITHUB_TOKEN }}

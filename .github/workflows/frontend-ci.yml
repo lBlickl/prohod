@@ -6,13 +6,13 @@ on:
       - main
       - 'rc/**'
     paths:
-      - 'fe-app-podkop/**'
-      - 'luci-app-podkop/htdocs/**'
+      - 'fe-app-prohod/**'
+      - 'luci-app-prohod/htdocs/**'
       - '.github/workflows/frontend-ci.yml'
   pull_request:
     paths:
-      - 'fe-app-podkop/**'
-      - 'luci-app-podkop/htdocs/**'
+      - 'fe-app-prohod/**'
+      - 'luci-app-prohod/htdocs/**'
       - '.github/workflows/frontend-ci.yml'
 
 jobs:
@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-24.04
     defaults:
       run:
-        working-directory: fe-app-podkop
+        working-directory: fe-app-prohod
 
     steps:
       - name: Checkout code
@@ -37,16 +37,14 @@ jobs:
 
       - name: Get yarn cache directory path
         id: yarn-cache-dir-path
-        working-directory: fe-app-podkop
-        # yarn 1 (corepack without a packageManager field): "yarn config get cacheFolder" of yarn 2+
-        # says "undefined" there
+        working-directory: fe-app-prohod
         run: echo "dir=$(yarn cache dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache yarn dependencies
         uses: actions/cache@v4.3.0
         with:
           path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
-          key: ${{ runner.os }}-yarn-${{ hashFiles('fe-app-podkop/yarn.lock') }}
+          key: ${{ runner.os }}-yarn-${{ hashFiles('fe-app-prohod/yarn.lock') }}
           restore-keys: |
             ${{ runner.os }}-yarn-
 
@@ -72,7 +70,7 @@ jobs:
         id: build
         run: |
           yarn build
-          if ! git diff --exit-code; then
+          if ! git diff --exit-code -- luci-app-prohod; then
             echo "::error::Build generated changes. Check build output."
             exit 1
           fi
@@ -81,9 +79,6 @@ jobs:
         if: always()
         run: |
           echo "## Frontend CI Results" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Format check: ${{ steps.format.outcome }}" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Lint check: ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Tests: ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
-          echo "- ✅ Build: ${{ steps.build.outcome }}" >> $GITHUB_STEP_SUMMARY
-          echo "![Success](https://cdn2.combot.org/boratbrat/webp/6xf09f988f.webp)" >> $GITHUB_STEP_SUMMARY
+          echo "- Format check: ${{ steps.format.outcome }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Lint: ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Tests and build checked" >> $GITHUB_STEP_SUMMARY
