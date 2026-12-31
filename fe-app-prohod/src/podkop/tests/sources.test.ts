@@ -229,6 +229,8 @@ describe('the protocols of the rows', () => {
       'naive',
       'socks',
       'http',
+      'trusttunnel',
+      'mieru',
     ]);
     for (const scheme of PROXY_LINK_SCHEMES) {
       expect(knownProtocol(protocolName(scheme)), scheme).toBe(true);

@@ -150,6 +150,9 @@ function shortDate(text) {
 
 // The way a list came or is tried by, as words.
 function wayOf(route) {
+  if (route === "local") {
+    return _("local file");
+  }
   return route === "direct" ? _("directly") : _("through %s").format(route);
 }
 
@@ -234,7 +237,7 @@ function failureText(code, args, text, attempts) {
       );
     case "clash-agent":
       return _(
-        "The provider sent a configuration of Clash (YAML) to this User-Agent: prohod does not read it. In Ask as, choose another app or prohod",
+        "The provider sent a configuration of Clash (YAML) to this User-Agent that prohod could not read (invalid YAML or no proxies list). In Ask as, choose another app or prohod",
       );
     case "happ-crypt-agent":
       return _(
@@ -312,6 +315,14 @@ function failureText(code, args, text, attempts) {
       );
     case "toobig":
       return _("The list is larger than %s MiB").format(args[0]);
+    case "filtered":
+      return _(
+        "The filters of this subscription leave no servers in the list: check Filter mode and the regular expressions",
+      );
+    case "local-file":
+      return _(
+        "The local subscription file cannot be read: check that it exists, is a regular file and is readable",
+      );
     case "empty":
       return _("The provider sent an empty list");
     case "nolinks":
@@ -323,7 +334,7 @@ function failureText(code, args, text, attempts) {
       );
     case "clash":
       return _(
-        "The provider sent a configuration of Clash (YAML): prohod does not read it. If the address ends with /clash, /clash-meta, /mihomo or /stash, remove that ending: panels then send a list of links",
+        "The provider sent a configuration of Clash (YAML) that prohod could not read: invalid YAML or no proxies list",
       );
     case "happ-crypt":
       return _(
@@ -340,7 +351,12 @@ function failureText(code, args, text, attempts) {
         "The servers of the provider's configuration would take much more than the configuration itself: it is not read",
       );
     case "address":
-      return _("An address of HTTP or HTTPS is expected");
+      if (text && text.indexOf("local subscription") >= 0) {
+        return text;
+      }
+      return _(
+        "An address of HTTP or HTTPS, or a local file path in /etc/prohod/ or /etc/subscriptions/, is expected",
+      );
     case "noway":
       return _("There is no way to the provider to try");
     case "fault":
@@ -446,6 +462,18 @@ function formatLines(info) {
       return [
         _(
           "Servers taken from the provider's sing-box configuration; its rules, DNS and groups are not used",
+        ),
+      ];
+    case "clash":
+      return [
+        _(
+          "Servers taken from the provider's Clash/mihomo YAML; its rules, DNS and groups are not used",
+        ),
+      ];
+    case "sip008":
+      return [
+        _(
+          "Servers taken from the provider's SIP008 list of Shadowsocks servers",
         ),
       ];
   }
@@ -1466,9 +1494,9 @@ function createSourceContent(section) {
   o = section.option(
     form.Value,
     "url",
-    _("Subscription address"),
+    _("Subscription address or local file"),
     _(
-      "The address your provider gave for apps (often /sub/… or /api/sub/…). It is a secret: prohod masks it where it shows the settings",
+      "The http(s) address your provider gave for apps (it is a secret: prohod masks it), or a path to a file on the router inside /etc/prohod/ or /etc/subscriptions/ (links, Clash YAML, sing-box/Xray JSON or SIP008). A local file is re-read within about 15 seconds after its size or modification time changes; if a read fails, the last good list stays in use",
     ),
   );
   o.modalonly = true;
@@ -1482,6 +1510,24 @@ function createSourceContent(section) {
     }
     const unwrapped = main.unwrapSubscription(value);
     const text = unwrapped ? unwrapped.url : value.trim();
+    if (text.startsWith("/")) {
+      if (main.validateSubscriptionPath) {
+        const validation = main.validateSubscriptionPath(text);
+        return validation.valid ? true : validation.message;
+      }
+      if (
+        (text.indexOf("/etc/prohod/") === 0 ||
+          text.indexOf("/etc/subscriptions/") === 0) &&
+        !/[\x00\n\r]/.test(text) &&
+        !text.includes("/../") &&
+        !text.includes("//")
+      ) {
+        return true;
+      }
+      return _(
+        "A local subscription file must be a clean path inside /etc/prohod/ or /etc/subscriptions/",
+      );
+    }
     try {
       const address = new URL(text);
       if (
@@ -1768,13 +1814,247 @@ function createSourceContent(section) {
     return Promise.resolve();
   };
 
+  // subscription filters, rename and overrides: shown for every subscription (local file or
+  // URL) and never hidden by another option of the form, so a Save never drops them through
+  // a hidden-field depends (the pattern of this modal's other type-bound options)
+  const countOther = (option, section_id, value) =>
+    (option.getUIElement ? listItems(option, section_id) : []).filter(
+      (item) => item !== value,
+    ).length;
+  const checkBasicRegex = (pattern) => {
+    if (String(pattern || "").length > 512) {
+      return _("A regular expression can be at most 512 bytes");
+    }
+    try {
+      new RegExp(pattern);
+      return true;
+    } catch (e) {
+      return _("The regular expression cannot be read: %s").format(e.message);
+    }
+  };
+
+  o = section.option(
+    form.ListValue,
+    "filter_mode",
+    _("Filter mode"),
+    _(
+      "All: keep every server (no regular-expression filter). Include: keep only names matching one of Include regex. Exclude: drop names matching any of Exclude regex. Regular expressions use Go RE2 syntax",
+    ),
+  );
+  o.modalonly = true;
+  o.depends("type", "subscription");
+  o.value("all", _("All servers (no regex filter)"));
+  o.value("include", _("Include: names matching Include regex"));
+  o.value("exclude", _("Exclude: names matching Exclude regex"));
+  o.default = "all";
+  o.rmempty = true;
+  keptWhilePasting(o);
+
+  o = section.option(
+    form.DynamicList,
+    "include_regex",
+    _("Include regex"),
+    _(
+      "RE2 patterns matched against the server name, one per line (at most 16, 512 bytes each): used in Include mode. Empty matches every name",
+    ),
+  );
+  o.modalonly = true;
+  o.depends("type", "subscription");
+  o.placeholder = "NL|Netherlands";
+  o.rmempty = true;
+  o.validate = function (section_id, value) {
+    if (!value) {
+      return true;
+    }
+    if (countOther(this, section_id, value) >= 16) {
+      return _("At most 16 include patterns");
+    }
+    const result = checkBasicRegex(value);
+    return result;
+  };
+  keptWhilePasting(o);
+
+  o = section.option(
+    form.DynamicList,
+    "exclude_regex",
+    _("Exclude regex"),
+    _(
+      "RE2 patterns, one per line (at most 16, 512 bytes each): a name matching any of them is dropped in Exclude mode",
+    ),
+  );
+  o.modalonly = true;
+  o.depends("type", "subscription");
+  o.placeholder = "Test|Trial";
+  o.rmempty = true;
+  o.validate = function (section_id, value) {
+    if (!value) {
+      return true;
+    }
+    if (countOther(this, section_id, value) >= 16) {
+      return _("At most 16 exclude patterns");
+    }
+    return checkBasicRegex(value);
+  };
+  keptWhilePasting(o);
+
+  o = section.option(
+    form.DynamicList,
+    "exclude_protocols",
+    _("Exclude protocols"),
+    _(
+      "Outbound types never taken from this subscription, e.g. hysteria2 or vmess. Applied before the name filters above and before the filters of a rule",
+    ),
+  );
+  o.modalonly = true;
+  o.depends("type", "subscription");
+  o.placeholder = "hysteria2";
+  o.rmempty = true;
+  main.OFFERED_PROTOCOLS.concat([
+    "vmess",
+    "hysteria",
+    "anytls",
+    "naive",
+    "mieru",
+    "trusttunnel",
+  ]).forEach((name) => {
+    if (!o.vallist || !o.vallist.includes(name)) {
+      o.value(name, main.protocolLabel ? main.protocolLabel(name) : name);
+    }
+  });
+  o.validate = function (section_id, value) {
+    if (!value || !String(value).trim()) {
+      return true;
+    }
+    if (countOther(this, section_id, value) >= 64) {
+      return _("At most 64 protocol names");
+    }
+    return true;
+  };
+  keptWhilePasting(o);
+
+  o = section.option(
+    form.Value,
+    "override_prefix",
+    _("Name prefix"),
+    _(
+      "Text put in front of each server name after rename. Prefix and suffix together at most 128 characters",
+    ),
+  );
+  o.modalonly = true;
+  o.depends("type", "subscription");
+  o.rmempty = true;
+  o.validate = function (section_id, value) {
+    const prefix = String(value || "");
+    const suffix = String(
+      currentValue(this.map, section_id, "override_suffix") || "",
+    );
+    if (/[\r\n]/.test(prefix + suffix)) {
+      return _("Prefix and suffix must not contain line breaks");
+    }
+    return prefix.length + suffix.length > 128
+      ? _("Prefix and suffix together are longer than 128 characters")
+      : true;
+  };
+  keptWhilePasting(o);
+
+  o = section.option(
+    form.Value,
+    "override_suffix",
+    _("Name suffix"),
+    _(
+      "Text put after each server name after rename. Rule name filters (Name contains) match the final name after rename, prefix and suffix",
+    ),
+  );
+  o.modalonly = true;
+  o.depends("type", "subscription");
+  o.rmempty = true;
+  o.validate = function (section_id, value) {
+    const suffix = String(value || "");
+    const prefix = String(
+      currentValue(this.map, section_id, "override_prefix") || "",
+    );
+    if (/[\r\n]/.test(prefix + suffix)) {
+      return _("Prefix and suffix must not contain line breaks");
+    }
+    return prefix.length + suffix.length > 128
+      ? _("Prefix and suffix together are longer than 128 characters")
+      : true;
+  };
+  keptWhilePasting(o);
+
+  o = section.option(
+    form.DynamicList,
+    "override_rename",
+    _("Rename servers"),
+    _(
+      "Rules pattern => replacement, one per line (at most 32). Pattern is an RE2 regular expression; replacement uses Go expansion ($1 for group 1, $$ for a literal $). Rules run in order before prefix and suffix",
+    ),
+  );
+  o.modalonly = true;
+  o.depends("type", "subscription");
+  o.placeholder = ".* => Plain";
+  o.rmempty = true;
+  o.validate = function (section_id, value) {
+    if (!value) {
+      return true;
+    }
+    if (countOther(this, section_id, value) >= 32) {
+      return _("At most 32 rename rules");
+    }
+    const text = String(value);
+    const at = text.indexOf("=>");
+    if (at < 0) {
+      return _("A rename rule is expected as pattern => replacement");
+    }
+    const pattern = text.slice(0, at).trim();
+    return pattern
+      ? checkBasicRegex(pattern)
+      : _("The rename pattern is empty");
+  };
+  keptWhilePasting(o);
+
+  o = section.option(
+    form.TextValue,
+    "override_patch",
+    _("Override patch (JSON)"),
+    _(
+      "A JSON object deep-merged into each outbound after filters: nested objects merge, null deletes a key, values and arrays replace. Top-level type and detour keys are not allowed. Patched servers are checked by the router's sing-box and broken ones are skipped",
+    ),
+  );
+  o.modalonly = true;
+  o.depends("type", "subscription");
+  o.rows = 4;
+  o.rmempty = true;
+  o.validate = function (section_id, value) {
+    if (!value || !String(value).trim()) {
+      return true;
+    }
+    let obj = null;
+    try {
+      obj = JSON.parse(value);
+    } catch (e) {
+      return _("Override patch is not valid JSON: %s").format(e.message);
+    }
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
+      return _("Override patch must be a JSON object");
+    }
+    if (Object.prototype.hasOwnProperty.call(obj, "type")) {
+      return _("Override patch must not contain the top-level key type");
+    }
+    if (Object.prototype.hasOwnProperty.call(obj, "detour")) {
+      return _("Override patch must not contain the top-level key detour");
+    }
+    return true;
+  };
+  keptWhilePasting(o);
+
   // links
   o = section.option(
     form.DynamicList,
     "link",
     _("Server links"),
     _(
-      "Share links: vless, ss, trojan, socks, http(s), hysteria2, tuic, and vmess, anytls, hysteria, naive where the engine has them",
+      "Share links: vless, ss, trojan, socks, http(s), hysteria2, tuic, tt, mierus, and vmess, anytls, hysteria, naive, mieru where the engine has them",
     ),
   );
   o.modalonly = true;
