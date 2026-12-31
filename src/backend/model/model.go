@@ -1,7 +1,8 @@
 // Package model holds the settings of the backend as its UCI file of the format 2 states them
 // (podkop-exp 0.8.8; podkop migrate converts the older ones): one "settings" section, the
-// sources of servers ("source": a subscription, links, an outbound JSON or a network
-// interface), the rules ("section": lists and where their traffic goes) and the rows of the
+// sources of servers ("source": a subscription, links, an outbound JSON, a network
+// interface or a WireGuard/AmneziaWG tunnel profile), the rules ("section": lists and where
+// their traffic goes) and the rows of the
 // rules ("member": a source with a filter of server names and protocols, as a server or a
 // fallback). Values are kept the way the shell backend read the options it had, defaults included.
 package model
@@ -34,10 +35,10 @@ type Config struct {
 	UnreadCures int
 }
 
-// Source is a "config source" block: where servers come from.
+// Source is a "config source" block: where servers (or a tunnel) come from.
 type Source struct {
 	Name string
-	// Type is subscription, links, json or interface; "" is a source not filled yet.
+	// Type is subscription, links, json, interface or tunnel; "" is a source not filled yet.
 	Type string
 	// Label is what the page shows; "" lets it name the source itself.
 	Label string
@@ -61,6 +62,11 @@ type Source struct {
 
 	OutboundJSON string
 
+	// TunnelConf is the .conf (INI) text of a WireGuard or AmneziaWG tunnel source; TunnelDetour
+	// is the section name of another source the tunnel's own sockets connect through ("" direct).
+	TunnelConf   string
+	TunnelDetour string
+
 	// Interface is the network interface the traffic leaves through; "" is the main route.
 	Interface               string
 	RoutingMark             string
@@ -81,7 +87,7 @@ type Source struct {
 // Filled tells whether the source names servers: a source the page added and the user has
 // not filled yet names none.
 // SourceTypes are the types of a source; a source without one is not filled yet.
-var SourceTypes = []string{"subscription", "links", "json", "interface"}
+var SourceTypes = []string{"subscription", "links", "json", "interface", "tunnel"}
 
 func (s *Source) Filled() bool {
 	switch s.Type {
@@ -93,6 +99,8 @@ func (s *Source) Filled() bool {
 		return strings.TrimSpace(s.OutboundJSON) != ""
 	case "interface":
 		return true
+	case "tunnel":
+		return strings.TrimSpace(s.TunnelConf) != ""
 	}
 	return false
 }
@@ -552,6 +560,8 @@ func Load(parsed *uci.Package) (*Config, error) {
 			Links:                   nonEmpty(links(section, "link")),
 			UDPOverTCP:              section.Get("udp_over_tcp") == "1",
 			OutboundJSON:            section.Get("outbound_json"),
+			TunnelConf:              section.Get("tunnel_conf"),
+			TunnelDetour:            strings.TrimSpace(section.Get("tunnel_detour")),
 			Interface:               section.Get("interface"),
 			RoutingMark:             section.Get("routing_mark"),
 			DomainResolverEnabled:   uci.IsOne(section.Get("domain_resolver_enabled")),

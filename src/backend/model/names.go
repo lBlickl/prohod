@@ -131,6 +131,8 @@ func (s *Source) autoName() string {
 				}
 			}
 		}
+	case "tunnel":
+		return "Tunnel"
 	case "interface":
 		if s.Interface != "" {
 			return s.Interface

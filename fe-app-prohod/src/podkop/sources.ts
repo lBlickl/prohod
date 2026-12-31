@@ -11,6 +11,7 @@ export const SOURCE_KINDS = [
   'links',
   'json',
   'interface',
+  'tunnel',
 ] as const;
 
 export type SourceKind = (typeof SOURCE_KINDS)[number];
@@ -51,6 +52,8 @@ export function sourceFilled(source?: Prohod.ConfigSource | null): boolean {
       return !!String(source?.outbound_json ?? '').trim();
     case 'interface':
       return true;
+    case 'tunnel':
+      return String(source?.tunnel_conf ?? '').trim().length > 0;
   }
   return false;
 }
@@ -198,11 +201,11 @@ export function takesProtocol(protocol: string, protocols: string[]): boolean {
   return !protocols.length || protocols.includes(protocolName(protocol));
 }
 
-// choosesProtocols tells whether a row of the source chooses its servers by their protocols: an
-// interface has none
+// choosesProtocols tells whether a row of the source chooses its servers by their protocols:
+// an interface or a tunnel has none
 export function choosesProtocols(source?: Prohod.ConfigSource | null): boolean {
   const kind = sourceKind(source);
-  return kind !== '' && kind !== 'interface';
+  return kind !== '' && kind !== 'interface' && kind !== 'tunnel';
 }
 
 function decoded(text: string): string {
@@ -253,7 +256,7 @@ function parseOutbound(text: string): Record<string, unknown> | null {
 }
 
 // sourceAutoLabel is the name the page gives a source without a label of its own: the host
-// of a subscription, the name of the one link, the tag of the outbound, the interface
+// of a subscription, the name of the one link, the tag of the outbound, the interface, Tunnel
 export function sourceAutoLabel(source: Prohod.ConfigSource): string {
   const name = source['.name'];
   switch (sourceKind(source)) {
@@ -279,6 +282,8 @@ export function sourceAutoLabel(source: Prohod.ConfigSource): string {
     }
     case 'interface':
       return source.interface || _('Main route');
+    case 'tunnel':
+      return _('Tunnel');
   }
   return name;
 }

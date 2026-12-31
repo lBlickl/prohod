@@ -226,8 +226,8 @@ func (b *builder) lostWays() map[string]lostWay {
 	if len(b.jsonOutbounds) == 0 {
 		return nil
 	}
-	present := make(map[string]bool, len(b.outbounds))
-	for _, item := range b.outbounds {
+	present := make(map[string]bool, len(b.outbounds)+len(b.endpoints))
+	for _, item := range append(append([]any{}, b.outbounds...), b.endpoints...) {
 		if outbound, isObject := item.(*object); isObject {
 			if tag, _ := outbound.get("tag"); tag != nil {
 				present[textOf(tag)] = true
