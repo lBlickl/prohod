@@ -15,7 +15,7 @@ import (
 )
 
 var testObject = Object{
-	Name: "podkop-ubustest",
+	Name: "prohod-ubustest",
 	Methods: map[string]Method{
 		"echo": {
 			Arguments: map[string]int{"text": TypeString, "number": TypeInt32},
@@ -82,7 +82,7 @@ func TestServeWithStandIn(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, messageAddObject, add.kind)
 	name, _ := add.string(attributeObjPath)
-	require.Equal(t, "podkop-ubustest", name)
+	require.Equal(t, "prohod-ubustest", name)
 	signature, err := readTable(add.attrs[attributeSignature].payload)
 	require.NoError(t, err)
 	require.Equal(t, map[string]any{"text": int64(TypeString), "number": int64(TypeInt32)}, signature["echo"])
@@ -203,24 +203,24 @@ func TestServeWithUbusd(t *testing.T) {
 		return strings.TrimSpace(string(output)), err
 	}
 	require.Eventually(t, func() bool {
-		_, err := ubus("list", "podkop-ubustest")
+		_, err := ubus("list", "prohod-ubustest")
 		return err == nil
 	}, 5*time.Second, 50*time.Millisecond)
 
-	listed, err := ubus("-v", "list", "podkop-ubustest")
+	listed, err := ubus("-v", "list", "prohod-ubustest")
 	require.NoError(t, err)
 	t.Log(listed)
 	require.Contains(t, listed, `"echo":{"number":"Integer","text":"String"}`)
 
-	output, err := ubus("call", "podkop-ubustest", "echo", `{"text":"hi","number":5,"yes":true,"big":5000000000,"f":1.5,"t":{"k":[1,"two",false]}}`)
+	output, err := ubus("call", "prohod-ubustest", "echo", `{"text":"hi","number":5,"yes":true,"big":5000000000,"f":1.5,"t":{"k":[1,"two",false]}}`)
 	require.NoError(t, err, output)
 	require.JSONEq(t, `{"got":{"text":"hi","number":5,"yes":true,"big":5000000000,"f":1.5,"t":{"k":[1,"two",false]}},
 		"kinds":["a",1,2.5,true,5000000000]}`, output)
 
-	output, err = ubus("call", "podkop-ubustest", "missing")
+	output, err = ubus("call", "prohod-ubustest", "missing")
 	require.Error(t, err)
 	require.Contains(t, output, "Not found")
-	output, err = ubus("call", "podkop-ubustest", "nothing")
+	output, err = ubus("call", "prohod-ubustest", "nothing")
 	require.Error(t, err)
 	require.Contains(t, output, "Method not found")
 
@@ -232,7 +232,7 @@ func TestServeWithUbusd(t *testing.T) {
 		group.Add(1)
 		go func() {
 			defer group.Done()
-			if output, err := ubus("call", "podkop-ubustest", "slow"); err != nil || !strings.Contains(output, `"done": true`) {
+			if output, err := ubus("call", "prohod-ubustest", "slow"); err != nil || !strings.Contains(output, `"done": true`) {
 				failures <- output
 			}
 		}()

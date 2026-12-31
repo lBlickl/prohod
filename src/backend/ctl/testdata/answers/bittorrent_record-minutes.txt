@@ -1,4 +1,4 @@
-$ podkop bittorrent_record 0
+$ prohod bittorrent_record 0
 # no number of minutes
 exit 2
 --- stdout

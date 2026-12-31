@@ -1,4 +1,4 @@
-$ podkop rules
+$ prohod rules
 # the backend runs: how each rule is, with the status
 exit 0
 --- stdout

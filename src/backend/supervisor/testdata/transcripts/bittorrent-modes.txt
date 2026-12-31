@@ -1,11 +1,11 @@
-# bittorrent-modes: the modes of the BitTorrent detector: the firewall plan follows them, and the connections past podkop a new mode takes otherwise are ended
+# bittorrent-modes: the modes of the BitTorrent detector: the firewall plan follows them, and the connections past prohod a new mode takes otherwise are ended
 # (supervisor/transcript_test.go; go test -run TestTranscripts -update ./supervisor/ writes it anew)
 
-== write the settings: BitTorrent past podkop
+== write the settings: BitTorrent past prohod
 state: none, running false
 
 == Boot
-log warn: the settings were converted to the format 2: the old file is $DIR/podkop.pre-0.8.8
+log warn: the settings were converted to the format 2: the old file is $DIR/prohod.pre-0.8.8
 system LANAddress -> "192.168.1.1"
 system Devices [] -> none
 system NTPServerNames -> []
@@ -40,7 +40,7 @@ state: running, running true
 state: running, running true
 
 == Apply
-log warn: the settings were converted to the format 2: the old file is $DIR/podkop.pre-0.8.8
+log warn: the settings were converted to the format 2: the old file is $DIR/prohod.pre-0.8.8
 system LANAddress -> "192.168.1.1"
 system Devices [] -> none
 system NTPServerNames -> []
@@ -64,7 +64,7 @@ system UpdateFirewall P1 to P2 -> ok
     P2 = interfaces br-lan
       bittorrent "block" lan false devices [] fan {Burst:0 Rate:0 Unit:0 Pair:0s Suspect:0s} router users []
 system ForgetBitTorrentFlows intercepted
-log info: BitTorrent went from the mode bypass to block: its connections past podkop were ended, and the mode block takes them when they go on
+log info: BitTorrent went from the mode bypass to block: its connections past prohod were ended, and the mode block takes them when they go on
 system FirewallCount -> the table
 system TakeOverDNS -> changed false
 log info: the settings are applied in N ms, sing-box runs the new configuration (it did not answer for N ms, of which the previous one took N ms to close)
@@ -75,7 +75,7 @@ state: running, running true
 state: running, running true
 
 == Apply
-log warn: the settings were converted to the format 2: the old file is $DIR/podkop.pre-0.8.8
+log warn: the settings were converted to the format 2: the old file is $DIR/prohod.pre-0.8.8
 system LANAddress -> "192.168.1.1"
 system Devices [] -> none
 system NTPServerNames -> []
@@ -88,7 +88,7 @@ system UpdateFirewall P2 to P3 -> ok
     P3 = interfaces br-lan
       bittorrent "block" lan true devices [] fan {Burst:0 Rate:0 Unit:0 Pair:0s Suspect:0s} router users []
 system ForgetBitTorrentFlows all
-log info: BitTorrent went from the mode block to block of the whole LAN: its connections past podkop were ended, and the mode block of the whole LAN takes them when they go on
+log info: BitTorrent went from the mode block to block of the whole LAN: its connections past prohod were ended, and the mode block of the whole LAN takes them when they go on
 system FirewallCount -> the table
 system TakeOverDNS -> changed false
 log info: the settings are applied in N ms, sing-box keeps running
@@ -99,7 +99,7 @@ state: running, running true
 state: running, running true
 
 == Apply
-log warn: the settings were converted to the format 2: the old file is $DIR/podkop.pre-0.8.8
+log warn: the settings were converted to the format 2: the old file is $DIR/prohod.pre-0.8.8
 system LANAddress -> "192.168.1.1"
 system Devices [] -> none
 system NTPServerNames -> []

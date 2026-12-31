@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/dataplane"
 	"golang.org/x/sys/unix"
 )
 
@@ -54,7 +54,7 @@ var (
 )
 
 func voice(ipv6 bool) Group {
-	group := Group{Set: "podkop_discord_subnets", Protocol: unix.IPPROTO_UDP, Ports: []PortRange{{19000, 20000}, {50000, 65535}}, Ranges: RangesOf(prefixes(discord...))}
+	group := Group{Set: "prohod_discord_subnets", Protocol: unix.IPPROTO_UDP, Ports: []PortRange{{19000, 20000}, {50000, 65535}}, Ranges: RangesOf(prefixes(discord...))}
 	if ipv6 {
 		group.Ranges6 = Merge6(ranges6(discord6...))
 	}
@@ -63,7 +63,7 @@ func voice(ipv6 bool) Group {
 
 // web is a group of TCP to the ports of the web (a list of a section with its own ports).
 func web() Group {
-	return Group{Set: "podkop_web_subnets", Protocol: unix.IPPROTO_TCP, Ports: []PortRange{{80, 80}, {443, 443}, {8443, 8443}}, Ranges: RangesOf(prefixes("185.199.108.0/22", "140.82.112.0/20"))}
+	return Group{Set: "prohod_web_subnets", Protocol: unix.IPPROTO_TCP, Ports: []PortRange{{80, 80}, {443, 443}, {8443, 8443}}, Ranges: RangesOf(prefixes("185.199.108.0/22", "140.82.112.0/20"))}
 }
 
 // goldenPlans covers the kinds of tables the settings make. Some differ from another only by what
@@ -92,11 +92,11 @@ func goldenPlans() []goldenPlan {
 			return &Plan{Intent: dataplane.Intent{Interfaces: []string{"br-lan"}, Sources: devices}, Subnets: RangesOf(prefixes(telegram...))}
 		}},
 		// IPv6 through podkop: the sets and the rules of IPv6, of the groups too
-		{"ipv6-podkop", func() *Plan {
+		{"ipv6-prohod", func() *Plan {
 			return &Plan{Intent: dataplane.Intent{Interfaces: []string{"br-lan"}, IPv6: true}, Subnets: RangesOf(prefixes(telegram...)), Subnets6: Merge6(ranges6(telegram6...)),
 				Groups: []Group{voice(true)}}
 		}},
-		{"ipv6-podkop-changed", func() *Plan {
+		{"ipv6-prohod-changed", func() *Plan {
 			group := voice(false)
 			group.Ranges6 = Merge6(ranges6(discord6[1:]...))
 			return &Plan{Intent: dataplane.Intent{Interfaces: []string{"br-lan"}, IPv6: true}, Subnets: RangesOf(prefixes(telegram...)), Subnets6: Merge6(ranges6(slices.Concat(telegram6[:2], []string{"2001:db8:1::/48", "2a03:2880::/32"})...)),

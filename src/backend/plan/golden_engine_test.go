@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
-	"github.com/podkop-net/podkop-experimental/src/backend/render"
+	"github.com/prohod/prohod/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/render"
 )
 
 func init() {

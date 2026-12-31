@@ -38,24 +38,24 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/btstats"
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/detect"
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
-	"github.com/podkop-net/podkop-experimental/src/backend/firewall"
-	"github.com/podkop-net/podkop-experimental/src/backend/lists"
-	"github.com/podkop-net/podkop-experimental/src/backend/migrate"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/notice"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
-	"github.com/podkop-net/podkop-experimental/src/backend/probe"
-	"github.com/podkop-net/podkop-experimental/src/backend/render"
-	"github.com/podkop-net/podkop-experimental/src/backend/sockets"
-	"github.com/podkop-net/podkop-experimental/src/backend/subscription"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
-	"github.com/podkop-net/podkop-experimental/src/backend/yacd"
-	"github.com/podkop-net/podkop-experimental/src/backend/zone"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/btstats"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/detect"
+	"github.com/prohod/prohod/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/firewall"
+	"github.com/prohod/prohod/src/backend/lists"
+	"github.com/prohod/prohod/src/backend/migrate"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/notice"
+	"github.com/prohod/prohod/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/probe"
+	"github.com/prohod/prohod/src/backend/render"
+	"github.com/prohod/prohod/src/backend/sockets"
+	"github.com/prohod/prohod/src/backend/subscription"
+	"github.com/prohod/prohod/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/yacd"
+	"github.com/prohod/prohod/src/backend/zone"
 	E "github.com/sagernet/sing/common/exceptions"
 )
 
@@ -600,7 +600,7 @@ func New(options Options) *Supervisor {
 		options.RuleSetDir = plan.DefaultRuleSetDir
 	}
 	if options.StagingDir == "" {
-		options.StagingDir = "/tmp/podkop/candidate"
+		options.StagingDir = "/tmp/prohod/candidate"
 	}
 	if options.ReadyTimeout == 0 {
 		options.ReadyTimeout = 15 * time.Second
@@ -705,7 +705,7 @@ func factsOf(current *running) api.Facts {
 func (s *Supervisor) done(outcome api.Outcome, replaced bool, message ...any) Result {
 	if outcome == api.OutcomeApplied && s.current != nil && s.current.missing() != nil {
 		outcome = api.OutcomeIncomplete
-		message = []any{"sing-box runs the settings, but podkop could not ", s.current.missing(), "; it is tried again by itself"}
+		message = []any{"sing-box runs the settings, but prohod could not ", s.current.missing(), "; it is tried again by itself"}
 	}
 	ok := outcome.OK()
 	left := s.leftOut()
@@ -1260,7 +1260,7 @@ func (s *Supervisor) finish(asked bool) bool {
 	err := current.missing()
 	if err == nil {
 		s.finishFailures = 0
-		s.log("info", "what podkop could not do before is done: ", before)
+		s.log("info", "what prohod could not do before is done: ", before)
 		s.tellAgain("what could not be set up before is set up: the settings are applied")
 		return true
 	}
@@ -1269,7 +1269,7 @@ func (s *Supervisor) finish(asked bool) bool {
 	if err.Error() != before {
 		level = "error"
 	}
-	s.log(level, "podkop could not ", err, " (tried again ", s.finishFailures, " times in a row), the next try at ", again.In(zone.Local()).Format(time.TimeOnly))
+	s.log(level, "prohod could not ", err, " (tried again ", s.finishFailures, " times in a row), the next try at ", again.In(zone.Local()).Format(time.TimeOnly))
 	return false
 }
 
@@ -2259,7 +2259,7 @@ func (s *Supervisor) surround(previousFirewall *firewall.Plan) error {
 	if err != nil && current.ipv6() {
 		// what fails of IPv6 alone (a kernel without rules of IPv6, a module of nftables
 		// missing) does not take IPv4 with it: IPv6 goes past podkop
-		s.log("warn", "the routing of IPv6 failed (", err, "): IPv6 goes past podkop")
+		s.log("warn", "the routing of IPv6 failed (", err, "): IPv6 goes past prohod")
 		current.noIPv6 = true
 		err = s.options.System.ApplyRouting(false)
 	}
@@ -2272,7 +2272,7 @@ func (s *Supervisor) surround(previousFirewall *firewall.Plan) error {
 	plan := s.firewallPlan(current)
 	err = s.updateFirewall(previousFirewall, plan)
 	if err != nil && plan.IPv6 {
-		s.log("warn", "the firewall of IPv6 failed (", err, "): IPv6 goes past podkop")
+		s.log("warn", "the firewall of IPv6 failed (", err, "): IPv6 goes past prohod")
 		current.noIPv6 = true
 		if routingErr := s.options.System.ApplyRouting(false); routingErr != nil {
 			s.log("error", "remove the routing of IPv6: ", routingErr)
@@ -2875,7 +2875,7 @@ func (s *Supervisor) handOverDNS(told bool) {
 		s.log("info", "the DNS of the LAN is as it was before the backend")
 		s.kickDnsmasq(dnsmasqAfterChange)
 	} else if told {
-		s.log("info", "a restart: the DNS of the LAN goes on asking podkop, where the next backend answers")
+		s.log("info", "a restart: the DNS of the LAN goes on asking prohod, where the next backend answers")
 	}
 }
 
@@ -2907,7 +2907,7 @@ func (s *Supervisor) clashKey(settings *model.Config, tell bool) {
 		return
 	}
 	if made {
-		s.log("info", "the Clash API has a key now (podkop.settings.yacd_secret_key): a device of the LAN without it is refused")
+		s.log("info", "the Clash API has a key now (prohod.settings.yacd_secret_key): a device of the LAN without it is refused")
 	}
 }
 

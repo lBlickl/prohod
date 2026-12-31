@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/clock"
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/clock"
+	"github.com/prohod/prohod/src/backend/dataplane"
 )
 
 // clockFacts are what the lines of the clock read of the router; a test has its own.

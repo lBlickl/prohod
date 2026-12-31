@@ -16,8 +16,8 @@ import (
 	"time"
 
 	"github.com/mdlayher/netlink"
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/firewall"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/firewall"
 	E "github.com/sagernet/sing/common/exceptions"
 	"golang.org/x/sys/unix"
 )
@@ -530,10 +530,10 @@ func packetsOfTrace(lines []string, hooks map[string]string) []*tracedPacket {
 				}
 			case ours && strings.Contains(event.text, markOfPodkop) && !packet.marked:
 				packet.marked = true
-				packet.steps = append(packet.steps, "marked by podkop")
+				packet.steps = append(packet.steps, "marked by prohod")
 			case ours && strings.Contains(event.text, " tproxy ") && !packet.proxied:
 				packet.proxied = true
-				packet.steps = append(packet.steps, "taken by podkop's transparent proxy")
+				packet.steps = append(packet.steps, "taken by prohod's transparent proxy")
 			case !ours && strings.Contains(event.text, " tproxy "):
 				// a mark it sets is told with it
 				packet.otherProxy = event.chain + ": " + event.text
@@ -614,13 +614,13 @@ func (p *tracedPacket) story() string {
 	if p.question {
 		steps = append(steps, p.steps...)
 	} else if !p.marked {
-		steps = append(steps, "not marked by podkop")
+		steps = append(steps, "not marked by prohod")
 	}
 	if !p.question {
 		steps = append(steps, p.steps...)
 	}
 	if p.marked && !p.proxied {
-		steps = append(steps, "not taken by podkop's transparent proxy")
+		steps = append(steps, "not taken by prohod's transparent proxy")
 	}
 	steps = append(steps, p.outcome())
 	return strings.Join(steps, " → ")
@@ -745,9 +745,9 @@ func (q Questions) verdict() string {
 		if q.Out != "" {
 			out = " (out on " + q.Out + ")"
 		}
-		return "the device " + q.Device.String() + " asks the DNS server " + q.Server.String() + ", not the router: the router passes its questions on to that server" + out + ", and podkop never sees them"
+		return "the device " + q.Device.String() + " asks the DNS server " + q.Server.String() + ", not the router: the router passes its questions on to that server" + out + ", and prohod never sees them"
 	case QuestionsAtRouter:
-		return "they reach the router (" + q.Server.String() + "), but its DNS server does not pass them to podkop: see the lines 'DNS on' above; a DNS filter on the router (AdGuard Home) needs 127.0.0.42 as its only upstream server"
+		return "they reach the router (" + q.Server.String() + "), but its DNS server does not pass them to prohod: see the lines 'DNS on' above; a DNS filter on the router (AdGuard Home) needs 127.0.0.42 as its only upstream server"
 	case QuestionsLost:
 		return "the kernel loses them after the routing"
 	}
@@ -780,21 +780,21 @@ func TraceVerdict(lines []string, hooks map[string]string, questions bool, sourc
 		return "another transparent proxy takes them (" + p.otherProxy + ")"
 	}
 	if p := first(func(p *tracedPacket) bool { return p.markReplaced != "" }); p != nil {
-		return "a rule of another table replaces podkop's mark on them (" + p.markReplaced + ")"
+		return "a rule of another table replaces prohod's mark on them (" + p.markReplaced + ")"
 	}
 	if p := first(func(p *tracedPacket) bool { return !p.marked }); p != nil {
 		if p.iif != "" && len(sources) > 0 && !slices.Contains(sources, p.iif) {
-			return "they come in on " + p.iif + ", which is not one of the interfaces podkop takes traffic from (" + strings.Join(sources, ", ") + ")"
+			return "they come in on " + p.iif + ", which is not one of the interfaces prohod takes traffic from (" + strings.Join(sources, ", ") + ")"
 		}
-		return "podkop's rules do not mark them"
+		return "prohod's rules do not mark them"
 	}
 	if p := first(func(p *tracedPacket) bool { return p.proxied && !p.forwarded() && !p.delivered() }); p != nil {
-		return "podkop's transparent proxy takes them, but the routing does not deliver them to the router: see the line 'Marked packets' above"
+		return "prohod's transparent proxy takes them, but the routing does not deliver them to the router: see the line 'Marked packets' above"
 	}
 	if p := first((*tracedPacket).forwarded); p != nil {
-		return "they pass through the router without podkop"
+		return "they pass through the router without prohod"
 	}
-	return "they reach the router, but not podkop"
+	return "they reach the router, but not prohod"
 }
 
 // TraceStories tells what became of the packets of a trace, those of the connection of a

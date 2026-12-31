@@ -18,7 +18,7 @@ import (
 	"time"
 
 	"github.com/mdlayher/netlink"
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/dataplane"
 	"github.com/sagernet/nftables"
 	"github.com/sagernet/nftables/binaryutil"
 	"github.com/sagernet/nftables/expr"
@@ -31,7 +31,7 @@ import (
 const (
 	tableName     = dataplane.FirewallTable
 	SetLocal      = "localv4"
-	SetSubnets    = "podkop_subnets"
+	SetSubnets    = "prohod_subnets"
 	SetInterfaces = "interfaces"
 	// SetOthers are the devices of the networks fw4 forwards to an uplink (Plan.Others): the
 	// FakeIP traffic of those that are no source goes out directly (F26)
@@ -39,7 +39,7 @@ const (
 	// the sets of IPv6, there while IPv6 goes through podkop (Plan.IPv6); the set of IPv6 of a
 	// group is named as the group's with suffix6
 	SetLocal6   = "localv6"
-	SetSubnets6 = "podkop_subnets_v6"
+	SetSubnets6 = "prohod_subnets_v6"
 	suffix6     = "_v6"
 
 	markProxy    = dataplane.ProxyMark

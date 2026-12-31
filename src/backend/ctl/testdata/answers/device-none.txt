@@ -1,6 +1,6 @@
-$ podkop device
+$ prohod device
 # no address
 exit 1
 --- stdout
 --- stderr
-the address of the device is missing: podkop device <address>
+the address of the device is missing: prohod device <address>

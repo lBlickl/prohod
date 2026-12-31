@@ -10,4 +10,4 @@ type Paths struct {
 }
 
 // RouterPaths are the files of an OpenWrt router.
-var RouterPaths = Paths{Settings: "/etc/config/podkop", DHCP: "/etc/config/dhcp", Network: "/etc/config/network", Root: "/"}
+var RouterPaths = Paths{Settings: "/etc/config/prohod", DHCP: "/etc/config/dhcp", Network: "/etc/config/network", Root: "/"}

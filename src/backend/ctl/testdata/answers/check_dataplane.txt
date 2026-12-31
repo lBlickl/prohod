@@ -1,4 +1,4 @@
-$ podkop check_dataplane
+$ prohod check_dataplane
 # the check asked for
 exit 0
 --- stdout

@@ -1,4 +1,4 @@
-package podkop
+package prohod
 
 // compatItem is a thing the backend does only because the shell backend of podkop 0.7,
 // or the page of podkop 0.7, is or may be there.
@@ -17,7 +17,7 @@ type compatItem struct {
 var compat = []compatItem{
 	{
 		Name:  "clean-shutdown",
-		Why:   "podkop.settings.shutdown_correctly is set back to 1 when dnsmasq is given back: the shell backend sets dnsmasq up at its start only after a clean stop",
+		Why:   "prohod.settings.shutdown_correctly is set back to 1 when dnsmasq is given back: the shell backend sets dnsmasq up at its start only after a clean stop",
 		Until: "the shell backend cannot be installed in place of this one",
 	},
 	{
@@ -27,17 +27,17 @@ var compat = []compatItem{
 	},
 	{
 		Name:  "dnsmasq-backup-keys",
-		Why:   "the podkop_* keys the shell backend left on dnsmasq mark a dnsmasq it took, which the backend gives back",
+		Why:   "the prohod_* keys the shell backend left on dnsmasq mark a dnsmasq it took, which the backend gives back",
 		Until: "no router has a dnsmasq taken by the shell backend",
 	},
 	{
 		Name:  "page-answers",
-		Why:   "the commands print the JSON and the text of the shell backend: the page of podkop 0.7 reads them",
+		Why:   "the commands print the JSON and the text of the shell backend: the page of prohod 0.7 reads them",
 		Until: "the page asks a typed API",
 	},
 	{
 		Name:  "page-features",
-		Why:   "get_sing_box_features names what the page of podkop 0.7.24 asks for before it shows an option",
+		Why:   "get_sing_box_features names what the page of prohod 0.7.24 asks for before it shows an option",
 		Until: "the page asks a typed API",
 	},
 }

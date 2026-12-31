@@ -1,4 +1,4 @@
-$ podkop reload
+$ prohod reload
 # no backend answers
 exit 1
 --- stdout

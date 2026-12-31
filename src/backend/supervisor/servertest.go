@@ -4,9 +4,9 @@ import (
 	"slices"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/detect"
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/detect"
+	"github.com/prohod/prohod/src/backend/engine"
 )
 
 // The tests of one server (engine.TestServer): for who asks for one, and after a probe of the block

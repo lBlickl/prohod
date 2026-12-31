@@ -17,11 +17,11 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend"
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend"
+	"github.com/prohod/prohod/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/uci"
 )
 
 // testdata/cases.tar.gz holds settings files with what the shell backend of podkop wrote
@@ -122,7 +122,7 @@ func placeCase(t *testing.T, name string, root string) Request {
 		t.Fatal(err)
 	}
 	settings := filepath.Join(t.TempDir(), "podkop")
-	err = os.WriteFile(settings, files["podkop.uci"], 0o644)
+	err = os.WriteFile(settings, files["prohod.uci"], 0o644)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -204,7 +204,7 @@ func TestCases(t *testing.T) {
 			}
 			// what the shell backend wrote, with the differences the generator has on
 			// purpose (plan/ledger.go)
-			parsed, err := uci.Parse(cases(t)[name]["podkop.uci"])
+			parsed, err := uci.Parse(cases(t)[name]["prohod.uci"])
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -389,16 +389,16 @@ func TestLeftOutLinkNamesTheFullPackage(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, err = Run(Request{UCIPath: settings, Root: root, OutputPath: outputPath})
-	if podkop.Build != "slim" {
+	if prohod.Build != "slim" {
 		if err != nil {
-			t.Fatalf("the %s build refused the VMess link: %v", podkop.Build, err)
+			t.Fatalf("the %s build refused the VMess link: %v", prohod.Build, err)
 		}
 		return
 	}
 	if err == nil {
 		t.Fatal("the slim build took the VMess link")
 	}
-	if !strings.HasSuffix(err.Error(), ": vmess outbound is not included in this build: podkop-exp-full has it") || strings.Contains(err.Error(), "podkop-engine-full") {
+	if !strings.HasSuffix(err.Error(), ": vmess outbound is not included in this build: prohod has it") || strings.Contains(err.Error(), "prohod-engine-full") {
 		t.Fatalf("refused with %q", err)
 	}
 }
@@ -421,16 +421,16 @@ func TestLeftOutJSONOutboundIsNamed(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, err = Run(Request{UCIPath: settings, Root: root, OutputPath: outputPath})
-	if podkop.Build != "slim" {
+	if prohod.Build != "slim" {
 		if err != nil {
-			t.Fatalf("the %s build refused the SSH outbound: %v", podkop.Build, err)
+			t.Fatalf("the %s build refused the SSH outbound: %v", prohod.Build, err)
 		}
 		return
 	}
 	if err == nil {
 		t.Fatal("the slim build took the SSH outbound")
 	}
-	if err.Error() != "section main: cannot use the outbound JSON of SSH box: ssh outbound is not included in this build: podkop-exp-full has it" {
+	if err.Error() != "section main: cannot use the outbound JSON of SSH box: ssh outbound is not included in this build: prohod has it" {
 		t.Fatalf("refused with %q", err)
 	}
 }
@@ -438,7 +438,7 @@ func TestLeftOutJSONOutboundIsNamed(t *testing.T) {
 // A Tor outbound of an outbound JSON that sing-box does not permit is left out with a warning, as the
 // backend leaves it out: sing-box takes a configuration with it, and only keeps it closed.
 func TestRestrictedTorIsLeftOut(t *testing.T) {
-	if podkop.Build == "slim" {
+	if prohod.Build == "slim" {
 		t.Skip("this build has no Tor")
 	}
 	root := t.TempDir()
@@ -506,7 +506,7 @@ func TestRefusedServers(t *testing.T) {
 	}
 	// a Tor outbound the settings permit is not refused for the bad link beside it
 	const tor = `{"type":"tor","tag":"json","extra_args":["--quiet"]}`
-	if podkop.Build != "slim" {
+	if prohod.Build != "slim" {
 		_, err = Check(config(socks, vless, tor), uses)
 		if got := named(err); got != "own true, json true" {
 			t.Fatalf("not permitted: refused are %s (%v)", got, err)

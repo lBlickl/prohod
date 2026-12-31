@@ -1,4 +1,4 @@
-module github.com/podkop-net/podkop-experimental/src/backend
+module github.com/prohod/prohod/src/backend
 
 go 1.26.0
 

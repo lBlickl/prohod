@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/plan"
 	"github.com/stretchr/testify/require"
 )
 

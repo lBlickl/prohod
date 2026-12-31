@@ -6,8 +6,8 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
-	"github.com/podkop-net/podkop-experimental/src/backend/firewall"
+	"github.com/prohod/prohod/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/firewall"
 	"github.com/sagernet/sing-box/common/srs"
 	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing-box/option"
@@ -90,13 +90,13 @@ func TestDerive(t *testing.T) {
 			byPorts[group.Set] = group
 		}
 		// the same ports in two rule sets are one group
-		require.Equal(t, firewall.Group{Set: "podkop_subnets_udp_1", Protocol: 17, Ports: []firewall.PortRange{{From: 19000, To: 20000}}, Ranges: byPorts["podkop_subnets_udp_1"].Ranges}, byPorts["podkop_subnets_udp_1"])
-		require.Equal(t, []string{"104.16.0.0/12"}, texts(byPorts["podkop_subnets_udp_1"].Ranges))
-		require.Equal(t, []firewall.PortRange{{From: 50000, To: 65535}}, byPorts["podkop_subnets_udp_2"].Ports)
-		require.Equal(t, []string{"192.0.2.0/24", "34.0.0.0/14", "5.200.14.128/25", "66.22.192.0/18"}, texts(byPorts["podkop_subnets_udp_2"].Ranges))
-		require.Equal(t, byte(6), byPorts["podkop_subnets_tcp_3"].Protocol)
+		require.Equal(t, firewall.Group{Set: "prohod_subnets_udp_1", Protocol: 17, Ports: []firewall.PortRange{{From: 19000, To: 20000}}, Ranges: byPorts["prohod_subnets_udp_1"].Ranges}, byPorts["prohod_subnets_udp_1"])
+		require.Equal(t, []string{"104.16.0.0/12"}, texts(byPorts["prohod_subnets_udp_1"].Ranges))
+		require.Equal(t, []firewall.PortRange{{From: 50000, To: 65535}}, byPorts["prohod_subnets_udp_2"].Ports)
+		require.Equal(t, []string{"192.0.2.0/24", "34.0.0.0/14", "5.200.14.128/25", "66.22.192.0/18"}, texts(byPorts["prohod_subnets_udp_2"].Ranges))
+		require.Equal(t, byte(6), byPorts["prohod_subnets_tcp_3"].Protocol)
 		// 443 is within 0-1023: one range, as the interval set of nftables takes them
-		require.Equal(t, []firewall.PortRange{{From: 0, To: 1023}, {From: 8443, To: 8443}, {From: 9000, To: 65535}}, byPorts["podkop_subnets_tcp_3"].Ports)
+		require.Equal(t, []firewall.PortRange{{From: 0, To: 1023}, {From: 8443, To: 8443}, {From: 9000, To: 65535}}, byPorts["prohod_subnets_tcp_3"].Ports)
 	}
 
 	// a list written as text: its IPv4 addresses go to the common set, its IPv6 ones to theirs

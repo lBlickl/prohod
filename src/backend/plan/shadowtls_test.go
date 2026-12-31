@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/notice"
+	"github.com/prohod/prohod/src/backend/notice"
 
 	"github.com/stretchr/testify/require"
 )

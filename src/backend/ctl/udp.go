@@ -1,6 +1,6 @@
 package ctl
 
-import "github.com/podkop-net/podkop-experimental/src/backend/api"
+import "github.com/prohod/prohod/src/backend/api"
 
 // udpLines are the lines of the global check on the UDP of the rules (api.RuleUDP): where it goes
 // when the servers of a rule do not carry it. ⚠️ for UDP that leaves past the proxy or is lost, ℹ️

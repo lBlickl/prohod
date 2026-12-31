@@ -54,15 +54,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
-	"github.com/podkop-net/podkop-experimental/src/backend/migrate"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/notice"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
-	"github.com/podkop-net/podkop-experimental/src/backend/probe"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
-	"github.com/podkop-net/podkop-experimental/src/backend/yacd"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/migrate"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/notice"
+	"github.com/prohod/prohod/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/probe"
+	"github.com/prohod/prohod/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/yacd"
 )
 
 var update = flag.Bool("update", false, "TestGolden: record what is built now as the output of every case")
@@ -80,7 +80,7 @@ const (
 
 // The files of a case: its inputs, and what is built of them.
 const (
-	inSettings   = "podkop.uci"
+	inSettings   = "prohod.uci"
 	inFacts      = "facts.json"
 	inServers    = "servers.json"
 	inFiles      = "files/"
@@ -554,7 +554,7 @@ func runGolden(t *testing.T, c *goldenCase, curated bool, summary *goldenSummary
 		case refused && !shellRefused:
 			summary.refusedNow = append(summary.refusedNow, c.name)
 			if !named {
-				t.Errorf("refused, the shell backend of podkop 0.7 took these settings: name the reason in shellRefusedNow (%s)", bytes.TrimSpace(built[outError]))
+				t.Errorf("refused, the shell backend of prohod 0.7 took these settings: name the reason in shellRefusedNow (%s)", bytes.TrimSpace(built[outError]))
 			}
 		case !refused && shellRefused:
 			summary.takenNow = append(summary.takenNow, c.name)

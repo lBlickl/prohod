@@ -1,4 +1,4 @@
-$ podkop show_sing_box_config
+$ prohod show_sing_box_config
 # nothing runs: the configuration that ran last, masked
 exit 0
 --- stdout

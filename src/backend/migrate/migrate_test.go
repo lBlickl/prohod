@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/notice"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/notice"
+	"github.com/prohod/prohod/src/backend/uci"
 	"github.com/stretchr/testify/require"
 )
 
@@ -408,7 +408,7 @@ func TestNeeded(t *testing.T) {
 func TestFile(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
-	path := dir + "/podkop"
+	path := dir + "/prohod"
 	old := "config settings 'settings'\n\nconfig section 'main'\n\toption connection_type 'exclusion'\n"
 	require.NoError(t, os.WriteFile(path, []byte(old), 0o600))
 	notes, err := File(path)
@@ -439,7 +439,7 @@ func TestFile(t *testing.T) {
 // are as it wrote them: a save of the user's ends it, what the backend writes itself does not.
 func TestChanges(t *testing.T) {
 	t.Parallel()
-	path := t.TempDir() + "/podkop"
+	path := t.TempDir() + "/prohod"
 	current := func() *uci.Package {
 		parsed, err := uci.ReadFile(path)
 		require.NoError(t, err)

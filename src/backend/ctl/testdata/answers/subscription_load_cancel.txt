@@ -1,4 +1,4 @@
-$ podkop subscription_load_cancel job1
+$ prohod subscription_load_cancel job1
 # the job stopped
 exit 0
 --- stdout

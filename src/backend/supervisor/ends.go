@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/zone"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/zone"
 )
 
 // A backend that ends without its stop (a panic, the kernel's OOM-killer, a SIGKILL) leaves

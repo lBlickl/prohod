@@ -12,25 +12,25 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend"
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/clock"
-	"github.com/podkop-net/podkop-experimental/src/backend/ctl"
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/dnsmasq"
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
-	"github.com/podkop-net/podkop-experimental/src/backend/engine/bittorrent"
-	"github.com/podkop-net/podkop-experimental/src/backend/firewall"
-	"github.com/podkop-net/podkop-experimental/src/backend/lists"
-	"github.com/podkop-net/podkop-experimental/src/backend/logbuf"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/netcfg"
-	"github.com/podkop-net/podkop-experimental/src/backend/probe"
-	"github.com/podkop-net/podkop-experimental/src/backend/subscription"
-	"github.com/podkop-net/podkop-experimental/src/backend/supervisor"
-	"github.com/podkop-net/podkop-experimental/src/backend/ubus"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
-	"github.com/podkop-net/podkop-experimental/src/backend/yacd"
+	"github.com/prohod/prohod/src/backend"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/clock"
+	"github.com/prohod/prohod/src/backend/ctl"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/dnsmasq"
+	"github.com/prohod/prohod/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/engine/bittorrent"
+	"github.com/prohod/prohod/src/backend/firewall"
+	"github.com/prohod/prohod/src/backend/lists"
+	"github.com/prohod/prohod/src/backend/logbuf"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/netcfg"
+	"github.com/prohod/prohod/src/backend/probe"
+	"github.com/prohod/prohod/src/backend/subscription"
+	"github.com/prohod/prohod/src/backend/supervisor"
+	"github.com/prohod/prohod/src/backend/ubus"
+	"github.com/prohod/prohod/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/yacd"
 	C "github.com/sagernet/sing-box/constant"
 
 	"github.com/spf13/cobra"
@@ -52,7 +52,7 @@ var commandDaemon = &cobra.Command{
 		// started would be no service of procd: rpcd kills it at its exec timeout, and nothing
 		// gives the router back its DNS, its firewall and its routing.
 		if parentName() == "rpcd" {
-			os.Stderr.WriteString("error: the backend runs as the service (/etc/init.d/podkop start), not as a command of the page\n")
+			os.Stderr.WriteString("error: the backend runs as the service (/etc/init.d/prohod start), not as a command of the page\n")
 			os.Exit(1)
 		}
 		// one backend at a time, and a way for the release command to know this one is gone
@@ -182,9 +182,9 @@ func daemonOptions(say func(level string, message string), logs *logbuf.Buffer, 
 		// reboot too: a list the release added stays offered and taken
 		CommunityListsPath: dataplane.DataDir + "/" + lists.CommunityFile,
 		Device:             subscription.ReadDevice("/"),
-		Version:            podkop.Version,
+		Version:            prohod.Version,
 		SingBoxVersion:     C.Version,
-		EngineBuild:        podkop.Engine(C.Version),
+		EngineBuild:        prohod.Engine(C.Version),
 		Log:                say,
 		EngineLog: func(level string, message string) {
 			logs.Write("sing-box", level, message)
@@ -288,7 +288,7 @@ func clockServers(path string) []string {
 }
 
 // lockPath is the file a running backend holds locked.
-const lockPath = "/var/run/podkop.lock"
+const lockPath = "/var/run/prohod.lock"
 
 // How long the lock of the backend is waited for.
 const (
@@ -325,7 +325,7 @@ func lockFile(path string, patience time.Duration) (*os.File, error) {
 }
 
 func init() {
-	commandDaemon.Flags().StringVar(&commandDaemonFlagUCI, "uci", "/etc/config/podkop", "The settings file")
+	commandDaemon.Flags().StringVar(&commandDaemonFlagUCI, "uci", "/etc/config/prohod", "The settings file")
 	mainCommand.AddCommand(commandDaemon, commandRelease)
 }
 

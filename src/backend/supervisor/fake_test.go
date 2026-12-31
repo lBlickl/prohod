@@ -15,15 +15,15 @@ import (
 	"testing"
 	"time"
 
-	podkop "github.com/podkop-net/podkop-experimental/src/backend"
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/detect"
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
-	"github.com/podkop-net/podkop-experimental/src/backend/firewall"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
-	"github.com/podkop-net/podkop-experimental/src/backend/sockets"
-	"github.com/podkop-net/podkop-experimental/src/backend/subscription"
-	"github.com/podkop-net/podkop-experimental/src/backend/yacd"
+	prohod "github.com/prohod/prohod/src/backend"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/detect"
+	"github.com/prohod/prohod/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/firewall"
+	"github.com/prohod/prohod/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/sockets"
+	"github.com/prohod/prohod/src/backend/subscription"
+	"github.com/prohod/prohod/src/backend/yacd"
 	E "github.com/sagernet/sing/common/exceptions"
 
 	"github.com/stretchr/testify/require"
@@ -633,7 +633,7 @@ func TestFakeTorWithoutItsProgram(t *testing.T) {
 	booted := s.Boot().OK
 	require.NotEmpty(t, fake.built, "the configuration was built: %v", warnings)
 	config := string(fake.built[len(fake.built)-1].config)
-	if podkop.Build == "slim" {
+	if prohod.Build == "slim" {
 		require.False(t, booted)
 		require.Contains(t, config, tor, "kept for the check of the configuration")
 		return

@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dnsmasq/dnsmasqtest"
+	"github.com/prohod/prohod/src/backend/dnsmasq/dnsmasqtest"
 	"github.com/stretchr/testify/require"
 )
 
@@ -36,7 +36,7 @@ func TestBootDNS(t *testing.T) {
 	require.Equal(t, 0, bootDNS(&output, settings, router, free))
 	require.Len(t, router.Scripts, 1)
 	require.Contains(t, router.Scripts[0], "add_list dhcp.@dnsmasq[0].server='127.0.0.42'")
-	require.Contains(t, router.Scripts[0], "add_list dhcp.@dnsmasq[0].podkop_server='8.8.8.8'")
+	require.Contains(t, router.Scripts[0], "add_list dhcp.@dnsmasq[0].prohod_server='8.8.8.8'")
 	require.Zero(t, router.Applies)
 	require.Contains(t, output.String(), "dnsmasq starts asking the backend")
 
@@ -64,7 +64,7 @@ func TestBootDNS(t *testing.T) {
 func TestBootGiveBack(t *testing.T) {
 	free := func() (io.Closer, error) { return nothingHeld{}, nil }
 	taken := "config dnsmasq\n\tlist server '127.0.0.42'\n\toption noresolv '1'\n\toption cachesize '0'\n" +
-		"\tlist podkop_server '8.8.8.8'\n\toption podkop_cachesize '1000'\n\toption podkop_taken '1'\n"
+		"\tlist prohod_server '8.8.8.8'\n\toption prohod_cachesize '1000'\n\toption prohod_taken '1'\n"
 	router := &bootRouter{ResolvFile: true, File: taken}
 	var output bytes.Buffer
 	require.Equal(t, 0, bootGiveBack(&output, router, free))
@@ -72,7 +72,7 @@ func TestBootGiveBack(t *testing.T) {
 	// dhcp"): it is written out of the file
 	require.Equal(t, 1, router.Edits)
 	require.Contains(t, router.File, "list server '8.8.8.8'")
-	require.NotContains(t, router.File, "podkop_taken")
+	require.NotContains(t, router.File, "prohod_taken")
 	require.Empty(t, router.Staged)
 	require.Zero(t, router.Applies)
 	require.Contains(t, output.String(), "starts with the router's servers")

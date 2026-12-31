@@ -1,4 +1,4 @@
-$ podkop list_status
+$ prohod list_status
 # no backend answers
 exit 1
 --- stdout

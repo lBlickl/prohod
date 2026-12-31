@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"syscall"
 
 	E "github.com/sagernet/sing/common/exceptions"
@@ -83,7 +84,11 @@ func editOnce(path string, edit func(parsed *Package) error) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	temporary, err := writeBeside(target, after, info)
+	mode := info.Mode().Perm()
+	if filepath.Base(target) == "prohod" {
+		mode = 0o600
+	}
+	temporary, err := writeBeside(target, after, info, mode)
 	if err != nil {
 		return false, err
 	}
@@ -105,7 +110,11 @@ func Copy(from string, to string) error {
 	if err != nil {
 		return err
 	}
-	temporary, err := writeBeside(to, content, info)
+	mode := info.Mode().Perm()
+	if base := filepath.Base(to); base == "prohod" || strings.HasPrefix(base, "prohod.") {
+		mode = 0o600
+	}
+	temporary, err := writeBeside(to, content, info, mode)
 	if err != nil {
 		return err
 	}
@@ -131,7 +140,7 @@ func isAt(path string, info os.FileInfo) bool {
 // writeBeside writes content to a temporary file in the directory of the path, with the mode and
 // (when this process may give it) the owner of like, to the disk, and returns its name. Nothing is
 // left behind when it fails.
-func writeBeside(path string, content []byte, like os.FileInfo) (name string, err error) {
+func writeBeside(path string, content []byte, like os.FileInfo, mode os.FileMode) (name string, err error) {
 	temporary, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".edit-*")
 	if err != nil {
 		return "", err
@@ -150,7 +159,7 @@ func writeBeside(path string, content []byte, like os.FileInfo) (name string, er
 	if owner, known := like.Sys().(*syscall.Stat_t); known {
 		_ = temporary.Chown(int(owner.Uid), int(owner.Gid))
 	}
-	if err := temporary.Chmod(like.Mode().Perm()); err != nil {
+	if err := temporary.Chmod(mode.Perm()); err != nil {
 		return "", err
 	}
 	if err := temporary.Sync(); err != nil {
@@ -166,4 +175,41 @@ func put(temporary string, path string) error {
 		os.Remove(temporary)
 	}
 	return err
+}
+
+// WriteAtomic writes content to a new or replaced file at path in one rename, with exactly
+// mode regardless of the umask or of a mode an earlier file at path had. The temporary file is
+// created 0600 by os.CreateTemp and written only in the target directory, so a reader never
+// sees a half-written settings file. Used for the import of settings from another file.
+func WriteAtomic(path string, content []byte, mode os.FileMode) (err error) {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	temporary, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".import-*")
+	if err != nil {
+		return err
+	}
+	closed := false
+	defer func() {
+		if !closed {
+			_ = temporary.Close()
+		}
+		if err != nil {
+			os.Remove(temporary.Name())
+		}
+	}()
+	if _, err := temporary.Write(content); err != nil {
+		return err
+	}
+	if err := temporary.Chmod(mode.Perm()); err != nil {
+		return err
+	}
+	if err := temporary.Sync(); err != nil {
+		return err
+	}
+	if err := temporary.Close(); err != nil {
+		return err
+	}
+	closed = true
+	return put(temporary.Name(), path)
 }

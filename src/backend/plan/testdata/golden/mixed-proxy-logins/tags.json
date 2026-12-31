@@ -59,17 +59,17 @@
   "rule_sets": [
     {
       "tag": "main-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/main-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/main-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "login-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/login-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/login-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "half-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/half-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/half-user-domains-ruleset.json",
       "format": "source"
     }
   ],
@@ -82,8 +82,8 @@
     }
   ],
   "file_order": [
-    "/var/run/podkop/rulesets/main-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/login-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/half-user-domains-ruleset.json"
+    "/var/run/prohod/rulesets/main-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/login-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/half-user-domains-ruleset.json"
   ]
 }

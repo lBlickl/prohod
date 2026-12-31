@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/subscription"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/subscription"
 	E "github.com/sagernet/sing/common/exceptions"
 )
 
@@ -97,7 +97,7 @@ func (t *subscriptionRuntime) startLoad(ctx context.Context, address string, req
 			t.access.Lock()
 			defer t.access.Unlock()
 			job.state, job.finished = loadFailed, time.Now()
-			job.preview = &SubscriptionPreview{Servers: []api.PreviewServer{}, Error: "the download stopped on a fault of podkop: see the log", ErrorCode: "fault"}
+			job.preview = &SubscriptionPreview{Servers: []api.PreviewServer{}, Error: "the download stopped on a fault of prohod: see the log", ErrorCode: "fault"}
 		})
 		preview = t.loadPreview(jobContext, address, custom, func(tries []subscription.Try) {
 			t.access.Lock()

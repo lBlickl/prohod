@@ -7,8 +7,8 @@ import (
 	"runtime/debug"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/btstats"
-	"github.com/podkop-net/podkop-experimental/src/backend/logbuf"
+	"github.com/prohod/prohod/src/backend/btstats"
+	"github.com/prohod/prohod/src/backend/logbuf"
 	E "github.com/sagernet/sing/common/exceptions"
 )
 

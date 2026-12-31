@@ -10,15 +10,15 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/dnsmasq"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/netcfg"
-	"github.com/podkop-net/podkop-experimental/src/backend/sockets"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/dnsmasq"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/netcfg"
+	"github.com/prohod/prohod/src/backend/sockets"
 )
 
 // ownProgram is the name the backend's process has (/proc/<pid>/comm).
-const ownProgram = "podkop"
+const ownProgram = "prohod"
 
 // procRoot is where /proc is looked for; a test may point it elsewhere.
 var procRoot = "/"
@@ -53,10 +53,10 @@ func BackendPorts(listeners []sockets.Listener, yacd bool) []string {
 	if holders := clashAPIHolders(listeners, yacd); len(holders) > 0 {
 		if yacd {
 			lines = append(lines, "❌ TCP port "+strconv.Itoa(dataplane.ClashAPIPort)+" is taken: "+sockets.Describe(holders)+
-				": YACD does not open; the traffic and podkop's page work without it")
+				": YACD does not open; the traffic and prohod's page work without it")
 		} else {
 			lines = append(lines, "ℹ️ 127.0.0.1:"+strconv.Itoa(dataplane.ClashAPIPort)+" is taken: "+sockets.Describe(holders)+
-				": the traffic and podkop's page work without it, YACD would not")
+				": the traffic and prohod's page work without it, YACD would not")
 		}
 	}
 	return lines

@@ -1,8 +1,8 @@
 package supervisor
 
 import (
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/plan"
 )
 
 // The UDP of a rule. The engine chooses for it apart from TCP: a server that carries only TCP (an

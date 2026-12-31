@@ -1,4 +1,4 @@
-$ podkop device 192.168.2.70
+$ prohod device 192.168.2.70
 # in Routing Excluded IPs, and in the subnets of TV and lan
 exit 0
 --- stdout

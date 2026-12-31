@@ -1,6 +1,6 @@
 package plan
 
-import "github.com/podkop-net/podkop-experimental/src/backend/model"
+import "github.com/prohod/prohod/src/backend/model"
 
 // What the configuration makes of each rule, for the state of the rules (supervisor/rules.go): the
 // servers its URL test chooses among, its fallbacks in their order, and whether it takes any

@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/mdlayher/netlink"
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/dataplane"
 	"github.com/sagernet/nftables"
 	"golang.org/x/sys/unix"
 )
@@ -311,7 +311,7 @@ func TestParseUndecided(t *testing.T) {
 		{"inspected", entry(device, unix.IPPROTO_TCP, 51413, ctInspect), false},
 		{"a suspect's", entry(device, unix.IPPROTO_TCP, 51413, ctSuspect), false},
 		{"BitTorrent", entry(device, unix.IPPROTO_TCP, 51413, ctBitTorrent), false},
-		{"taken by podkop", entry(device, unix.IPPROTO_TCP, 51413, ctIntercepted|ctNot), false},
+		{"taken by prohod", entry(device, unix.IPPROTO_TCP, 51413, ctIntercepted|ctNot), false},
 	} {
 		parsed, ok := parseUndecided(test.data)
 		if !ok {

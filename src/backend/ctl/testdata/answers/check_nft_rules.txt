@@ -1,4 +1,4 @@
-$ podkop check_nft_rules
+$ prohod check_nft_rules
 # the answer to fixed findings (answerFirewall): the command reads the firewall of the kernel over netlink
 exit 0
 --- stdout

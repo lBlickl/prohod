@@ -111,27 +111,27 @@
   "rule_sets": [
     {
       "tag": "mixed-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/mixed-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/mixed-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "single-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/single-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/single-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "json-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/json-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/json-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "others-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/others-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/others-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "device-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/device-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/device-user-domains-ruleset.json",
       "format": "source"
     }
   ],
@@ -168,10 +168,10 @@
     }
   ],
   "file_order": [
-    "/var/run/podkop/rulesets/mixed-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/single-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/json-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/others-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/device-user-domains-ruleset.json"
+    "/var/run/prohod/rulesets/mixed-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/single-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/json-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/others-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/device-user-domains-ruleset.json"
   ]
 }

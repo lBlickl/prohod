@@ -1,4 +1,4 @@
-$ podkop bittorrent_reset
+$ prohod bittorrent_reset
 # no backend answers
 exit 1
 --- stdout

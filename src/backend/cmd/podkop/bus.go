@@ -12,12 +12,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/ctl"
-	"github.com/podkop-net/podkop-experimental/src/backend/detect"
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
-	"github.com/podkop-net/podkop-experimental/src/backend/supervisor"
-	"github.com/podkop-net/podkop-experimental/src/backend/ubus"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/ctl"
+	"github.com/prohod/prohod/src/backend/detect"
+	"github.com/prohod/prohod/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/supervisor"
+	"github.com/prohod/prohod/src/backend/ubus"
 )
 
 // Stats is what the dashboard of the page shows of the backend, asked every few seconds
@@ -59,7 +59,7 @@ type busBackend interface {
 
 var processStart = time.Now()
 
-// busObject is the object "podkop" of the backend on ubus. The commands it answers ask the backend
+// busObject is the object "prohod" of the backend on ubus. The commands it answers ask the backend
 // by direct.
 func busObject(env ctl.Environment, direct api.Direct, backend busBackend) ubus.Object {
 	return ctl.BusObject(env, direct, methods(backend))

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/firewall"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/firewall"
 	E "github.com/sagernet/sing/common/exceptions"
 
 	"github.com/spf13/cobra"

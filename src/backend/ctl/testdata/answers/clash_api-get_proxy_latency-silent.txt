@@ -1,4 +1,4 @@
-$ podkop clash_api get_proxy_latency own-2-out 5000
+$ prohod clash_api get_proxy_latency own-2-out 5000
 # a server that does not answer; a round of its rule was begun
 exit 0
 --- stdout

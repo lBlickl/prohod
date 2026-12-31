@@ -1,4 +1,4 @@
-$ podkop device ::ffff:192.168.1.10
+$ prohod device ::ffff:192.168.1.10
 # the same device by its IPv4-mapped IPv6 address
 exit 0
 --- stdout

@@ -60,14 +60,14 @@
         "server": "fakeip-server",
         "rewrite_ttl": 60,
         "domain": [
-          "ready.fakeipchecker.podkop.net"
+          "ready.fakeipchecker.prohod.invalid"
         ]
       },
       {
         "action": "route",
         "server": "fakeip-server",
         "rewrite_ttl": 60,
-        "domain_suffix": "fakeipchecker.podkop.net"
+        "domain_suffix": "fakeipchecker.prohod.invalid"
       },
       {
         "action": "predefined",
@@ -180,7 +180,7 @@
       },
       {
         "action": "route-options",
-        "domain_suffix": "fakeipchecker.podkop.net",
+        "domain_suffix": "fakeipchecker.prohod.invalid",
         "override_address": "127.0.0.1",
         "override_port": 1603
       },
@@ -209,37 +209,37 @@
         "type": "local",
         "tag": "main-work-local-domains-ruleset",
         "format": "text",
-        "path": "/etc/podkop/lists/work.lst"
+        "path": "/etc/prohod/lists/work.lst"
       },
       {
         "type": "local",
         "tag": "main-work-2-local-domains-ruleset",
         "format": "source",
-        "path": "/etc/podkop/lists/work.json"
+        "path": "/etc/prohod/lists/work.json"
       },
       {
         "type": "local",
         "tag": "main-work-3-local-domains-ruleset",
         "format": "text",
-        "path": "/etc/podkop/other/work.lst"
+        "path": "/etc/prohod/other/work.lst"
       },
       {
         "type": "local",
         "tag": "main-missing-local-domains-ruleset",
         "format": "source",
-        "path": "/var/run/podkop/rulesets/main-missing-local-domains-ruleset.json"
+        "path": "/var/run/prohod/rulesets/main-missing-local-domains-ruleset.json"
       },
       {
         "type": "local",
         "tag": "main-nets-local-subnets-ruleset",
         "format": "text",
-        "path": "/etc/podkop/lists/nets.lst"
+        "path": "/etc/prohod/lists/nets.lst"
       },
       {
         "type": "local",
         "tag": "main-broken-local-subnets-ruleset",
         "format": "source",
-        "path": "/var/run/podkop/rulesets/main-broken-local-subnets-ruleset.json"
+        "path": "/var/run/prohod/rulesets/main-broken-local-subnets-ruleset.json"
       }
     ],
     "final": "direct-out",
@@ -251,7 +251,7 @@
   "experimental": {
     "cache_file": {
       "enabled": true,
-      "path": "/usr/share/podkop/cache.db",
+      "path": "/usr/share/prohod/cache.db",
       "store_fakeip": true
     },
     "clash_api": {

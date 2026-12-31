@@ -31,7 +31,7 @@ const (
 	// ProxyMark is the mark the firewall gives the traffic of the LAN that goes to the
 	// proxy; the rule of the routing table sends what has it to the table. fw4 accepts what
 	// has it at the top of its input chain, before its SYN-flood limit and the rules of the
-	// zones (F24; the package's /usr/share/nftables.d/chain-pre/input/30-podkop.nft): it is
+	// zones (F24; the package's /usr/share/nftables.d/chain-pre/input/30-prohod.nft): it is
 	// the router's input only because the proxy takes it there.
 	ProxyMark = 0x00100000
 
@@ -71,7 +71,7 @@ const (
 	// /etc/iproute2/rt_tables (the prerm script of the package removes that line by the
 	// number and the name), RulePriority the priority of its rule.
 	RoutingTable     = 105
-	RoutingTableName = "podkop"
+	RoutingTableName = "prohod"
 	RulePriority     = 105
 
 	// ReverseRulePriority is the priority of the rule that sends the check of the source of
@@ -83,7 +83,7 @@ const (
 	UplinkRulePriority = 106
 
 	// FirewallTable is the nftables table of the backend, of the family inet.
-	FirewallTable = "PodkopTable"
+	FirewallTable = "ProhodTable"
 
 	// ClashAPIPort is the port of the Clash API; the page of podkop has it too
 	// (getClashApiUrl.ts).
@@ -139,15 +139,15 @@ const (
 	// "does not answer" and the LAN would be given back its own DNS. It is under the
 	// domain of the check names (probe.Suffix), which the backend answers from FakeIP as
 	// well, and it never leaves the router.
-	ReadinessName = "ready.fakeipchecker.podkop.net"
+	ReadinessName = "ready.fakeipchecker.prohod.invalid"
 
 	// RunDir keeps what the backend has while it runs, in RAM (/var/run is /tmp/run on
 	// OpenWrt): its state, the configuration that runs and the rule-set files. DataDir
 	// keeps what stays over a reboot. Neither is a directory of a sing-box package: the
 	// backend has sing-box inside and touches nothing of a sing-box installed beside it
 	// (/etc/sing-box, /usr/share/sing-box, /etc/config/sing-box).
-	RunDir  = "/var/run/podkop"
-	DataDir = "/usr/share/podkop"
+	RunDir  = "/var/run/prohod"
+	DataDir = "/usr/share/prohod"
 )
 
 // BitTorrentLearnedSet is the set of the firewall's table that podkop's BitTorrent module writes:

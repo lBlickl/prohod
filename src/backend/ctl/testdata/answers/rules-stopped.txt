@@ -1,4 +1,4 @@
-$ podkop rules
+$ prohod rules
 # no backend answers: the status alone
 exit 0
 --- stdout

@@ -1,4 +1,4 @@
-$ podkop clash_api set_group_proxy main-out other-1-out
+$ prohod clash_api set_group_proxy main-out other-1-out
 # a server the group does not have
 exit 1
 --- stdout

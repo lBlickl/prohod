@@ -201,7 +201,7 @@ var partialNames = []string{"range", "if-range", "if-match", "if-none-match", "i
 func deniedName(lower string) (code string, text string) {
 	switch {
 	case deviceName(lower):
-		return "device", "podkop sends the device identifier itself"
+		return "device", "prohod sends the device identifier itself"
 	case clientName(lower):
 		return "client", "the address of the client is the router's own"
 	case lower == "user-agent":
@@ -209,7 +209,7 @@ func deniedName(lower string) (code string, text string) {
 	case slices.Contains(connectionNames, lower):
 		return "connection", "it belongs to the connection"
 	case slices.Contains(partialNames, lower):
-		return "partial", "podkop needs the whole list"
+		return "partial", "prohod needs the whole list"
 	case strings.HasPrefix(lower, "proxy-"):
 		// Proxy-Authorization: the ways of podkop have no proxy of HTTP, the secret would go to
 		// the provider
@@ -272,7 +272,7 @@ func ParseRequest(preset string, agent string, lines []string, singBox string) (
 		sent, known := presetAgent(preset, singBox)
 		switch {
 		case !known:
-			problems = append(problems, Problem{Code: "preset", Text: "the preset is not one podkop knows"})
+			problems = append(problems, Problem{Code: "preset", Text: "the preset is not one prohod knows"})
 		case sent != "":
 			custom.Preset, custom.UserAgent = preset, sent
 		}
@@ -424,7 +424,7 @@ func ForAgent(err error, c Custom, address string) error {
 	case "json":
 		return fail("json-agent", true, "the provider sent JSON that is not a configuration of Xray or sing-box to "+to)
 	case "clash":
-		return fail("clash-agent", true, "the provider sent a configuration of Clash (YAML) to "+to+", which podkop does not read")
+		return fail("clash-agent", true, "the provider sent a configuration of Clash (YAML) to "+to+", which prohod does not read")
 	case "happ-crypt":
 		return fail("happ-crypt-agent", true, "the provider sent "+to+" only links encrypted for Happ (happ://crypt…), which only Happ reads")
 	case "page":

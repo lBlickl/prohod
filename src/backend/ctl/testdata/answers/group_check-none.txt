@@ -1,4 +1,4 @@
-$ podkop group_check
+$ prohod group_check
 # no group
 exit 1
 --- stdout

@@ -5,7 +5,7 @@
 state: none, running false
 
 == Boot
-log warn: the settings were converted to the format 2: the old file is $DIR/podkop.pre-0.8.8
+log warn: the settings were converted to the format 2: the old file is $DIR/prohod.pre-0.8.8
 system LANAddress -> "192.168.1.1"
 system Devices [] -> none
 system NTPServerNames -> []
@@ -53,7 +53,7 @@ subscriptions: prov1 busy; prov2 busy; prov3 0 servers, due
 state: running, running true
 
 == Apply
-log warn: the settings were converted to the format 2: the old file is $DIR/podkop.pre-0.8.8
+log warn: the settings were converted to the format 2: the old file is $DIR/prohod.pre-0.8.8
 log info: subscription prov1: the User-Agent or the headers changed during a download: its answer is not taken, the list is downloaded again as soon as it ends, the one in use stays until then
 system LANAddress -> "192.168.1.1"
 system Devices [] -> none

@@ -1,4 +1,4 @@
-$ podkop clash_api get_proxy_latency gone-out 5000
+$ prohod clash_api get_proxy_latency gone-out 5000
 # a server that is not there any more
 exit 0
 --- stdout

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/plan"
 )
 
 // choiceProxy is an outbound as the Clash API lists it, with what the server choice of the
@@ -84,7 +84,7 @@ func choiceLinesBy(caller *engineCaller, config *model.Config, deadline time.Tim
 		if time.Until(deadline) <= 0 {
 			return []string{"⏳ The server choice was not read in time"}
 		}
-		return []string{"❌ The server choice could not be read: podkop does not tell its servers"}
+		return []string{"❌ The server choice could not be read: prohod does not tell its servers"}
 	}
 	tags := caller.tags()
 	var lines []string

@@ -197,7 +197,7 @@ func (c *singBoxConversion) link(content json.RawMessage, kind string, name stri
 		if optionName(kind) {
 			c.refuse("a server of type " + kind + " is not taken from a subscription")
 		} else {
-			c.refuse("a server of a type podkop does not know is not taken from a subscription")
+			c.refuse("a server of a type prohod does not know is not taken from a subscription")
 		}
 		return nil, nil
 	}
@@ -212,11 +212,11 @@ func (c *singBoxConversion) link(content json.RawMessage, kind string, name stri
 		relay, known := kinds[detour]
 		switch {
 		case !known:
-			c.note("the provider connects it through " + shownName(detour) + ", which its configuration does not have; podkop connects it directly")
+			c.note("the provider connects it through " + shownName(detour) + ", which its configuration does not have; prohod connects it directly")
 		case relay == "direct":
 			// connected directly: as podkop connects it
 		default:
-			c.note("the provider connects it through " + shownName(detour) + "; podkop connects it directly")
+			c.note("the provider connects it through " + shownName(detour) + "; prohod connects it directly")
 		}
 	}
 	delete(fields, "detour")

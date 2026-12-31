@@ -1,4 +1,4 @@
-$ podkop reload
+$ prohod reload
 # the settings refused
 exit 1
 --- stdout

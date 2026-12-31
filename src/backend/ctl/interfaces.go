@@ -4,8 +4,8 @@ import (
 	"net/netip"
 	"slices"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/netcfg"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/netcfg"
 )
 
 // interfaceUse is a name of an interface in the settings and what it is for.
@@ -79,7 +79,7 @@ func interfaceLines(uses []interfaceUse, devices map[string]string, addresses fu
 		case use.role == "Output":
 			lines = append(lines, "❌ "+head+": "+problem+": sing-box cannot go out through it")
 		case use.role == "Source":
-			lines = append(lines, "⚠️ "+head+": "+problem+": podkop sees no traffic from it")
+			lines = append(lines, "⚠️ "+head+": "+problem+": prohod sees no traffic from it")
 		default:
 			lines = append(lines, "⚠️ "+head+": "+problem)
 		}

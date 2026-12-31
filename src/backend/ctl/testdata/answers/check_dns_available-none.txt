@@ -1,4 +1,4 @@
-$ podkop check_dns_available
+$ prohod check_dns_available
 # the answer to fixed findings (AnswerDNS): nothing answers, no server in the settings
 exit 0
 --- stdout

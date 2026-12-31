@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/diag"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/diag"
+	"github.com/prohod/prohod/src/backend/model"
 	"github.com/stretchr/testify/require"
 )
 
@@ -162,7 +162,7 @@ func TestDNSStateLines(t *testing.T) {
 // words of diag.DNSState in checks/dnsState.ts.
 func TestDNSStateTexts(t *testing.T) {
 	t.Parallel()
-	source, err := os.ReadFile(filepath.Join("..", "..", "..", "fe-app-podkop", "src", "podkop", "tabs", "diagnostic", "checks", "dnsState.ts"))
+	source, err := os.ReadFile(filepath.Join("..", "..", "..", "fe-app-prohod", "src", "podkop", "tabs", "diagnostic", "checks", "dnsState.ts"))
 	require.NoError(t, err)
 	page := make(map[diag.DNSState]string)
 	colours := make(map[diag.DNSState]string)

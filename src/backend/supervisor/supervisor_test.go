@@ -22,14 +22,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/btstats"
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/firewall"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
-	"github.com/podkop-net/podkop-experimental/src/backend/probe"
-	"github.com/podkop-net/podkop-experimental/src/backend/sockets"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/btstats"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/firewall"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/probe"
+	"github.com/prohod/prohod/src/backend/sockets"
 
 	mDNS "github.com/miekg/dns"
 	"github.com/stretchr/testify/require"
@@ -626,7 +626,7 @@ func TestBitTorrentModeChangeForgets(t *testing.T) {
 	f.settings("\toption bittorrent 'block'\n", oneName)
 	s.Apply()
 	require.Equal(t, []string{"routing", "firewall update", "forget bittorrent intercepted", "dns"}, f.system.take())
-	require.True(t, f.logged("BitTorrent went from the mode bypass to block: its connections past podkop were ended, and the mode block takes them"), "%v", f.lines())
+	require.True(t, f.logged("BitTorrent went from the mode bypass to block: its connections past prohod were ended, and the mode block takes them"), "%v", f.lines())
 	f.settings("\toption bittorrent 'block'\n\toption bittorrent_block_scope 'lan'\n", oneName)
 	s.Apply()
 	require.Equal(t, []string{"routing", "firewall update", "forget bittorrent all", "dns"}, f.system.take())
@@ -1155,6 +1155,6 @@ func TestProbe(t *testing.T) {
 	require.Equal(t, ProbeResult{}, s.Probe(ctx, "NO SUCH", time.Second))
 	// the configuration that runs has the rules of the check names, after the service ones
 	config := f.kept(RunningConfig)
-	require.Contains(t, config, `"domain_suffix": "fakeipchecker.podkop.net"`)
+	require.Contains(t, config, `"domain_suffix": "fakeipchecker.prohod.invalid"`)
 	require.Contains(t, config, `"override_address": "127.0.0.1"`)
 }

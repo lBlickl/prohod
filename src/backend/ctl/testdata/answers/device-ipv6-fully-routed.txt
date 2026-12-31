@@ -1,4 +1,4 @@
-$ podkop device 2001:db8:3::60
+$ prohod device 2001:db8:3::60
 # an IPv6 address in Fully Routed IPs of pc
 exit 0
 --- stdout

@@ -24,7 +24,7 @@ import (
 	"sync"
 	"syscall"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/dataplane"
 	E "github.com/sagernet/sing/common/exceptions"
 )
 
@@ -38,7 +38,7 @@ var (
 )
 
 // Marker is the file of BuiltinDir that names the build of the package.
-const Marker = ".podkop-builtin"
+const Marker = ".prohod-builtin"
 
 // record is the file beside the served directory: the build copied there, and the hash of
 // its index.html.

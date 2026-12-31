@@ -1,4 +1,4 @@
-$ podkop get_status
+$ prohod get_status
 # no backend answers, the service does not start at boot
 exit 0
 --- stdout

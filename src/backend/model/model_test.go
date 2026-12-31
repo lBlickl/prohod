@@ -3,7 +3,7 @@ package model
 import (
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/uci"
 
 	"github.com/stretchr/testify/require"
 )
@@ -21,7 +21,7 @@ func TestLoadDefaults(t *testing.T) {
 	require.Equal(t, "60", config.Settings.DNSRewriteTTL)
 	require.Equal(t, "1d", config.Settings.UpdateInterval)
 	require.Equal(t, "warn", config.Settings.LogLevel)
-	require.Equal(t, "/usr/share/podkop/cache.db", config.Settings.CachePath)
+	require.Equal(t, "/usr/share/prohod/cache.db", config.Settings.CachePath)
 	require.False(t, config.Settings.Hysteria2OldMode)
 	require.Equal(t, Check{Interval: "1m", Tolerance: "50", TestingURLs: DefaultTestingURLs, DownloadCheck: "default", LossURL: DefaultLossURL}, config.Settings.Check)
 	require.Len(t, config.Sections, 1)
@@ -79,9 +79,9 @@ func TestValues(t *testing.T) {
 func TestCachePathMoved(t *testing.T) {
 	t.Parallel()
 	for path, want := range map[string]string{
-		"/tmp/sing-box/cache.db":       "/usr/share/podkop/cache.db",
-		"/tmp/sing-box/mine.db":        "/var/run/podkop/mine.db",
-		"/usr/share/sing-box/cache.db": "/usr/share/podkop/cache.db",
+		"/tmp/sing-box/cache.db":       "/usr/share/prohod/cache.db",
+		"/tmp/sing-box/mine.db":        "/var/run/prohod/mine.db",
+		"/usr/share/sing-box/cache.db": "/usr/share/prohod/cache.db",
 		"/mnt/usb/cache.db":            "/mnt/usb/cache.db",
 	} {
 		parsed, err := uci.Parse([]byte("config settings 'settings'\n\toption cache_path '" + path + "'\n\nconfig section 'main'\n\toption connection_type 'proxy'\n\toption proxy_string 'socks5://203.0.113.15:1080'\n"))

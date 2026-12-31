@@ -1,4 +1,4 @@
-$ podkop device 2001:db8:1::70
+$ prohod device 2001:db8:1::70
 # an IPv6 address in Routing Excluded IPs
 exit 0
 --- stdout

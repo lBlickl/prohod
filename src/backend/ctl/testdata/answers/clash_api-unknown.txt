@@ -1,4 +1,4 @@
-$ podkop clash_api get_rules
+$ prohod clash_api get_rules
 # an action that is none
 exit 1
 --- stdout

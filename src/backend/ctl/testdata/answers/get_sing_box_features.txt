@@ -1,4 +1,4 @@
-$ podkop get_sing_box_features
+$ prohod get_sing_box_features
 # the names of the page's features (PageFeatures)
 exit 0
 --- stdout

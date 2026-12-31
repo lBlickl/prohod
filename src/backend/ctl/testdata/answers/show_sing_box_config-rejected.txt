@@ -1,4 +1,4 @@
-$ podkop show_sing_box_config --rejected
+$ prohod show_sing_box_config --rejected
 # the configuration sing-box refused last, masked
 exit 0
 --- stdout

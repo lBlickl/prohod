@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
+	"github.com/prohod/prohod/src/backend/model"
 
 	mDNS "github.com/miekg/dns"
 	"github.com/stretchr/testify/require"
@@ -39,7 +39,7 @@ func (r *recorder) asked() []string {
 // any other name as handler does.
 func asPodkop(handler mDNS.HandlerFunc) mDNS.HandlerFunc {
 	return func(writer mDNS.ResponseWriter, request *mDNS.Msg) {
-		if strings.HasSuffix(request.Question[0].Name, ".fakeipchecker.podkop.net.") {
+		if strings.HasSuffix(request.Question[0].Name, ".fakeipchecker.prohod.invalid.") {
 			replying(mDNS.RcodeSuccess, []string{"198.19.0.7"}, nil)(writer, request)
 			return
 		}
@@ -197,7 +197,7 @@ func TestCheckDNSAsksFreshNames(t *testing.T) {
 		seen[name] = true
 		// the resolver of the router alone is asked for a check name of podkop, and only because no server
 		// of the list answers
-		if strings.HasSuffix(name, ".fakeipchecker.podkop.net.") {
+		if strings.HasSuffix(name, ".fakeipchecker.prohod.invalid.") {
 			ofPodkop++
 			continue
 		}

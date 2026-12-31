@@ -24,15 +24,15 @@ import (
 // A known difference is listed below with its reason; a listed difference that is gone fails as
 // well, so that the lists stay what is there.
 
-// pagePrograms are the commands the page runs with /usr/bin/podkop that the backend does not
+// pagePrograms are the commands the page runs with /usr/bin/prohod that the backend does not
 // answer itself (Method.InProcess): the call to ubus is refused, and the page starts the program.
 var pagePrograms = map[string]string{
 	"global_check":      "rare and long: in a program of its own a mistake in it cannot take the backend down (Method.InProcess)",
-	"check_browser_dns": "asked only when a browser does not use podkop's DNS; it traces packets as global_check does, in a program of its own for the same reason",
+	"check_browser_dns": "asked only when a browser does not use prohod's DNS; it traces packets as global_check does, in a program of its own for the same reason",
 }
 
-// runWrites are the commands of the class Write the backend answers itself: the ACL grants "run"
-// under read, whatever the command it is asked for, as it grants the program.
+// runWrites are the commands of class Write the backend answers itself (InProcess): the page
+// asks ubus run_write for them (granted under write), never ubus run (granted under read).
 var runWrites = map[string]string{
 	"clash_api":                 "the dashboard: the choice of a selector, the upgrade of YACD",
 	"subscription_load":         "the list of a subscription shown in its form before a save: nothing is taken",
@@ -67,14 +67,14 @@ var rcCommonActions = []string{"start", "stop", "restart", "reload", "enable", "
 
 const (
 	repository  = "../../.."
-	pageSources = "fe-app-podkop/src"
-	pageViews   = "luci-app-podkop/htdocs/luci-static/resources/view/podkop"
+	pageSources = "fe-app-prohod/src"
+	pageViews   = "luci-app-prohod/htdocs/luci-static/resources/view/prohod"
 	pageBundle  = pageViews + "/main.js"
-	pageACL     = "luci-app-podkop/root/usr/share/rpcd/acl.d/luci-app-podkop.json"
-	initScript  = "podkop/files/etc/init.d/podkop"
-	packageMake = "podkop/Makefile"
-	program     = "/usr/bin/podkop"
-	service     = "/etc/init.d/podkop"
+	pageACL     = "luci-app-prohod/root/usr/share/rpcd/acl.d/luci-app-prohod.json"
+	initScript  = "prohod/files/etc/init.d/prohod"
+	packageMake = "prohod/Makefile"
+	program     = "/usr/bin/prohod"
+	service     = "/etc/init.d/prohod"
 )
 
 func TestCommandLists(t *testing.T) {
@@ -91,7 +91,7 @@ func TestCommandLists(t *testing.T) {
 		_, listed := runWrites[name]
 		switch acts := method.InProcess && method.Class == Write; {
 		case acts && !listed:
-			t.Errorf("the backend answers %s itself, which acts, by a method the ACL grants under read: list it in runWrites with why", name)
+			t.Errorf("the backend answers %s itself, which acts, so the page must ask run_write for it: list it in runWrites with why", name)
 		case listed && !acts:
 			t.Errorf("%s does not act, or the backend does not answer it itself: take it out of runWrites", name)
 		}
@@ -128,7 +128,7 @@ func TestCommandLists(t *testing.T) {
 	}
 	for method := range used {
 		if !defined[method] {
-			t.Errorf("the page calls PodkopShellMethods.%s, which methods/shell does not define", method)
+			t.Errorf("the page calls ProhodShellMethods.%s, which methods/shell does not define", method)
 		}
 	}
 	for method := range pageUncalled {
@@ -145,10 +145,10 @@ func TestCommandLists(t *testing.T) {
 		switch call.program {
 		case program:
 			if !slices.Contains(commands, call.command) {
-				t.Errorf("the page runs podkop %s (%s), which is no command", call.command, call.method)
+				t.Errorf("the page runs prohod %s (%s), which is no command", call.command, call.method)
 			}
 			if call.command == "clash_api" && !slices.Contains(actions, call.action) {
-				t.Errorf("the page runs podkop clash_api %s (%s), which clash_api does not handle", call.action, call.method)
+				t.Errorf("the page runs prohod clash_api %s (%s), which clash_api does not handle", call.action, call.method)
 			}
 			if method := find(Methods, call.command); method != nil && !method.InProcess {
 				asProgram[call.command] = true
@@ -163,12 +163,12 @@ func TestCommandLists(t *testing.T) {
 	}
 	for command := range asProgram {
 		if _, listed := pagePrograms[command]; !listed {
-			t.Errorf("the page runs podkop %s, which the backend does not answer itself (InProcess): each call starts the program; let the backend answer it, or list it in pagePrograms with why", command)
+			t.Errorf("the page runs prohod %s, which the backend does not answer itself (InProcess): each call starts the program; let the backend answer it, or list it in pagePrograms with why", command)
 		}
 	}
 	for command := range pagePrograms {
 		if !asProgram[command] {
-			t.Errorf("podkop %s is answered inside the backend now, or the page no longer runs it: take it out of pagePrograms", command)
+			t.Errorf("prohod %s is answered inside the backend now, or the page no longer runs it: take it out of pagePrograms", command)
 		}
 	}
 
@@ -186,8 +186,11 @@ func TestCommandLists(t *testing.T) {
 			programs[call.program] = true
 		}
 	}
-	if programs[program] && !slices.Contains(declared, "podkop run") {
-		t.Errorf("the page runs %s without asking the backend first (podkop run)", program)
+	if programs[program] && !slices.Contains(declared, "prohod run") {
+		t.Errorf("the page runs %s without asking the backend first (prohod run)", program)
+	}
+	if programs[program] && !slices.Contains(declared, "prohod run_write") {
+		t.Errorf("the page runs %s without asking run_write for write commands (prohod run_write)", program)
 	}
 	for _, call := range declared {
 		if call == "file exec" {
@@ -207,7 +210,7 @@ func TestCommandLists(t *testing.T) {
 		_, uncalled := aclUncalled[grant]
 		object, _, _ := strings.Cut(grant, " ")
 		switch {
-		case object == "podkop":
+		case object == "prohod":
 			// the methods of the backend: TestBusMethodsInACL holds them to those it has; the page
 			// calls them by rpc.declare
 			_, coming := aclAhead[grant]
@@ -221,6 +224,17 @@ func TestCommandLists(t *testing.T) {
 		case !slices.Contains(declared, grant) && !uncalled:
 			t.Errorf("the ACL grants %s, which no call of the page names: take it out of the ACL, or list it in aclUncalled with why", grant)
 		}
+	}
+	for path, rights := range acl.readFile {
+		if slices.Contains(rights, "exec") {
+			t.Errorf("read ACL grants exec on %s: CLI fallback must not be granted by read", path)
+		}
+	}
+	if !acl.readUbus["prohod run"] || acl.readUbus["prohod run_write"] {
+		t.Errorf("read ACL must grant prohod run and not prohod run_write")
+	}
+	if !acl.wrUbus["prohod run_write"] {
+		t.Errorf("write ACL must grant prohod run_write")
 	}
 	for grant := range aclUncalled {
 		if !acl.ubus[grant] {
@@ -283,19 +297,19 @@ var (
 	enumMember     = regexp.MustCompile(`(\w+)\s*=\s*'([^']*)'`)
 	bundleEnum     = regexp.MustCompile(`\b(\w+?)\d*\["(\w+)"\]\s*=\s*"([^"]*)"`)
 	asyncProperty  = regexp.MustCompile(`(\w+):\s*async\b`)
-	enumReference  = regexp.MustCompile(`^Podkop\.(\w+)\.(\w+)$`)
+	enumReference  = regexp.MustCompile(`^Prohod\.(\w+)\.(\w+)$`)
 	quoted         = regexp.MustCompile(`^['"]([^'"]*)['"]$`)
-	declaration    = regexp.MustCompile(`rpc\.declare(?:<[^(]*>)?\(\{\s*object:\s*['"]([\w-]+)['"],\s*method:\s*(?:['"](\w+)['"]|Podkop\.(\w+)\.(\w+))`)
+	declaration    = regexp.MustCompile(`rpc\.declare(?:<[^(]*>)?\(\{\s*object:\s*['"]([\w-]+)['"],\s*method:\s*(?:['"](\w+)['"]|Prohod\.(\w+)\.(\w+))`)
 	defaultCommand = regexp.MustCompile(`function callBaseMethod(?:<\w+>)?\([^)]*?command(?::\s*string)?\s*=\s*['"]([^'"]+)['"]`)
 	// a method that runs a program itself (its answer is a text, not the JSON callBaseMethod reads),
 	// and the call of callBaseMethod, whose program and command are its arguments
 	shellCall   = regexp.MustCompile(`await executeShellCommand\(\{\s*([^}]*?),?\s*\}\)`)
-	literalCall = regexp.MustCompile(`^command:\s*['"]([^'"]+)['"],\s*args:\s*\[(Podkop\.\w+\.\w+)\]$`)
+	literalCall = regexp.MustCompile(`^command:\s*['"]([^'"]+)['"],\s*args:\s*\[(Prohod\.\w+\.\w+)\]$`)
 	baseCall    = regexp.MustCompile(`^command,\s*args:`)
-	shellUse    = regexp.MustCompile(`PodkopShellMethods\.(\w+)`)
+	shellUse    = regexp.MustCompile(`ProhodShellMethods\.(\w+)`)
 )
 
-// readPage reads what the page runs and calls: from the sources (fe-app-podkop/src: the enums of
+// readPage reads what the page runs and calls: from the sources (fe-app-prohod/src: the enums of
 // types.ts, the methods of methods/shell, every rpc.declare) or from the bundle main.js.
 func readPage(t *testing.T, fromBundle bool) page {
 	var texts []string
@@ -413,7 +427,7 @@ func readPage(t *testing.T, fromBundle bool) page {
 	for _, found := range declaration.FindAllStringSubmatch(whole, -1) {
 		method := found[2]
 		if method == "" {
-			_, value, known := resolve("Podkop." + found[3] + "." + found[4])
+			_, value, known := resolve("Prohod." + found[3] + "." + found[4])
 			if !known {
 				continue
 			}
@@ -597,8 +611,11 @@ func initActions(t *testing.T) []string {
 // acl is what the ACL of the page grants: the methods of ubus as "object method", read or
 // write, and the files with what may be done with them.
 type acl struct {
-	ubus  map[string]bool
-	files map[string][]string
+	ubus     map[string]bool
+	files    map[string][]string
+	readFile map[string][]string
+	readUbus map[string]bool
+	wrUbus   map[string]bool
 }
 
 func readACL(t *testing.T) acl {
@@ -618,19 +635,26 @@ func readACL(t *testing.T) acl {
 	if len(groups) != 1 {
 		t.Fatalf("the ACL has %d groups, the test knows one", len(groups))
 	}
-	result := acl{ubus: make(map[string]bool), files: make(map[string][]string)}
+	result := acl{ubus: make(map[string]bool), files: make(map[string][]string), readFile: make(map[string][]string), readUbus: make(map[string]bool), wrUbus: make(map[string]bool)}
 	for _, group := range groups {
-		for _, ubus := range []map[string][]string{group.Read.Ubus, group.Write.Ubus} {
-			for object, methods := range ubus {
-				for _, method := range methods {
-					result.ubus[object+" "+method] = true
-				}
+		for object, methods := range group.Read.Ubus {
+			for _, method := range methods {
+				result.ubus[object+" "+method] = true
+				result.readUbus[object+" "+method] = true
 			}
 		}
-		for _, files := range []map[string][]string{group.Read.File, group.Write.File} {
-			for path, rights := range files {
-				result.files[path] = append(result.files[path], rights...)
+		for object, methods := range group.Write.Ubus {
+			for _, method := range methods {
+				result.ubus[object+" "+method] = true
+				result.wrUbus[object+" "+method] = true
 			}
+		}
+		for path, rights := range group.Read.File {
+			result.readFile[path] = rights
+			result.files[path] = append(result.files[path], rights...)
+		}
+		for path, rights := range group.Write.File {
+			result.files[path] = append(result.files[path], rights...)
 		}
 	}
 	return result

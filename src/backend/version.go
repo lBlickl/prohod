@@ -1,18 +1,18 @@
 // Package podkop is the backend of podkop: the settings of podkop (UCI) made into a running
 // sing-box, with the firewall, the routing and the DNS of the LAN around it. sing-box runs
 // inside this process: podkop-engine, the sing-box of podkop, is a module it builds with.
-package podkop
+package prohod
 
 import "strings"
 
 // Version is the version of the backend, which the user interface shows as the version of
 // podkop; the version of sing-box is apart (constant.Version). A build sets it with
-// -X github.com/podkop-net/podkop-experimental/src/backend.Version=...
+// -X github.com/prohod/prohod/src/backend.Version=...
 var Version = "0.8.0-dev"
 
 // EngineRelease is the release of podkop-engine whose sing-box is built in (r17): the
 // commit go.mod takes podkop-engine at is that release's. A build sets it with
-// -X github.com/podkop-net/podkop-experimental/src/backend.EngineRelease=...
+// -X github.com/prohod/prohod/src/backend.EngineRelease=...
 var EngineRelease = ""
 
 // Engine tells what the sing-box inside is, for a person: its version, the release of
@@ -25,7 +25,7 @@ func Engine(singBoxVersion string) string {
 	base, commit, _ := strings.Cut(singBoxVersion, "-pdk-")
 	text := "sing-box " + base
 	if EngineRelease != "" {
-		text += ", podkop-engine " + EngineRelease
+		text += ", prohod-engine " + EngineRelease
 	}
 	text += ", " + Build
 	if Naive {

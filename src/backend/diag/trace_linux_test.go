@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/firewall"
+	"github.com/prohod/prohod/src/backend/firewall"
 	"github.com/stretchr/testify/require"
 )
 
@@ -55,7 +55,7 @@ func TestTraceOfQuestions(t *testing.T) {
 	require.NoError(t, err)
 	defer conn.Close()
 	server := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 53}
-	for _, name := range []string{label + ".fakeipchecker.podkop.net", "0123456789abcdef.fakeipchecker.podkop.net", label + ".fakeipchecker.podkop.net"} {
+	for _, name := range []string{label + ".fakeipchecker.prohod.invalid", "0123456789abcdef.fakeipchecker.prohod.invalid", label + ".fakeipchecker.prohod.invalid"} {
 		_, err = conn.WriteTo(questionOf(name), server)
 		require.NoError(t, err)
 	}

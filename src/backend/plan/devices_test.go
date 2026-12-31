@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/uci"
 
 	"github.com/stretchr/testify/require"
 )
@@ -305,7 +305,7 @@ func TestOnlyDevicesNotLimited(t *testing.T) {
 // matching is engine/devices_test.go).
 func TestOnlyDevicesListsOfSeveralRules(t *testing.T) {
 	t.Parallel()
-	more := "\tlist only_devices '192.168.78.10'\n\tlist local_domain_lists '/etc/podkop-test/two.json'\n\tlist remote_domain_lists 'https://lists.example/text.lst'\n"
+	more := "\tlist only_devices '192.168.78.10'\n\tlist local_domain_lists '/etc/prohod-test/two.json'\n\tlist remote_domain_lists 'https://lists.example/text.lst'\n"
 	parsed, err := uci.Parse([]byte(exitHead + devicesSource + limited("tv", row("server", "own"), more)))
 	require.NoError(t, err)
 	config, err := model.Load(parsed)

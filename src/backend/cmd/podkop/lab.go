@@ -11,13 +11,13 @@ import (
 	"io"
 	"os"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/ctl"
-	"github.com/podkop-net/podkop-experimental/src/backend/diag"
-	"github.com/podkop-net/podkop-experimental/src/backend/dnsmasq"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
-	"github.com/podkop-net/podkop-experimental/src/backend/render"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/ctl"
+	"github.com/prohod/prohod/src/backend/diag"
+	"github.com/prohod/prohod/src/backend/dnsmasq"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/render"
+	"github.com/prohod/prohod/src/backend/uci"
 	"github.com/sagernet/sing-box/common/sharelink"
 	E "github.com/sagernet/sing/common/exceptions"
 
@@ -51,8 +51,8 @@ var commandRender = &cobra.Command{
 }
 
 func init() {
-	commandRender.Flags().StringVar(&commandRenderFlagUCI, "uci", "/etc/config/podkop", "The settings file")
-	commandRender.Flags().StringVar(&commandRenderFlagOutput, "output", "/tmp/podkop-render/config.json", "Where the configuration goes")
+	commandRender.Flags().StringVar(&commandRenderFlagUCI, "uci", "/etc/config/prohod", "The settings file")
+	commandRender.Flags().StringVar(&commandRenderFlagOutput, "output", "/tmp/prohod-render/config.json", "Where the configuration goes")
 	commandRender.Flags().StringVar(&commandRenderFlagRuleSetDir, "rule-set-dir", "", "Where the rule-set files go (default "+plan.DefaultRuleSetDir+")")
 	commandRender.Flags().StringVar(&commandRenderFlagRoot, "root", "", "A directory put before every path read or written, the settings file excepted")
 	commandRender.Flags().StringVar(&commandRenderFlagLANAddress, "lan-address", "", "The IPv4 address of the LAN, for the services that listen there")
@@ -71,8 +71,8 @@ var commandCheckDNS = &cobra.Command{
 	Long: "Ask the DNS servers of the settings and the resolver of the router for a name, and\n" +
 		"the servers that resolve the names of the DNS servers for those, from the router\n" +
 		"itself, and tell whether dnsmasq is set up to ask the backend. The answer is the JSON\n" +
-		"object the check_dns_available command of podkop prints; the servers of the provider\n" +
-		"are not asked here (the command of podkop asks netifd for them).",
+		"object the check_dns_available command of prohod prints; the servers of the provider\n" +
+		"are not asked here (the command of prohod asks netifd for them).",
 	Args: cobra.NoArgs,
 	Run: func(cmd *cobra.Command, args []string) {
 		os.Exit(checkDNS(os.Stdout, os.Stderr))
@@ -80,7 +80,7 @@ var commandCheckDNS = &cobra.Command{
 }
 
 func init() {
-	commandCheckDNS.Flags().StringVar(&commandCheckDNSFlagUCI, "uci", "/etc/config/podkop", "The settings file")
+	commandCheckDNS.Flags().StringVar(&commandCheckDNSFlagUCI, "uci", "/etc/config/prohod", "The settings file")
 	commandCheckDNS.Flags().StringVar(&commandCheckDNSFlagDHCP, "dhcp", "/etc/config/dhcp", "The settings file of dnsmasq")
 	mainCommand.AddCommand(commandCheckDNS)
 }

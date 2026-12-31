@@ -1,4 +1,4 @@
-$ podkop subscription_update_start prov1
+$ prohod subscription_update_start prov1
 # Update now of a subscription: the states at once
 exit 0
 --- stdout

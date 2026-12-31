@@ -1,4 +1,4 @@
-$ podkop clash_api get_proxies
+$ prohod clash_api get_proxies
 # the outbounds of sing-box with podkop_tags and podkop_tests of the backend
 exit 0
 --- stdout

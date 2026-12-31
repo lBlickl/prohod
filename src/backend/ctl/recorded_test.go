@@ -18,16 +18,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/btstats"
-	"github.com/podkop-net/podkop-experimental/src/backend/diag"
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
-	"github.com/podkop-net/podkop-experimental/src/backend/logbuf"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
-	"github.com/podkop-net/podkop-experimental/src/backend/subscription"
-	"github.com/podkop-net/podkop-experimental/src/backend/ubus"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/btstats"
+	"github.com/prohod/prohod/src/backend/diag"
+	"github.com/prohod/prohod/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/logbuf"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/subscription"
+	"github.com/prohod/prohod/src/backend/ubus"
+	"github.com/prohod/prohod/src/backend/uci"
 
 	"github.com/stretchr/testify/require"
 )
@@ -93,7 +93,7 @@ func (r *recorder) recordWith(name string, about string, normalize func(string) 
 		stdout, stderr = normalize(stdout), normalize(stderr)
 	}
 	stdout, stderr = strings.ReplaceAll(stdout, r.temporary, "<tmp>"), strings.ReplaceAll(stderr, r.temporary, "<tmp>")
-	r.keep(name, "$ podkop "+strings.Join(arguments, " "), about, code, stdout, stderr)
+	r.keep(name, "$ prohod "+strings.Join(arguments, " "), about, code, stdout, stderr)
 	return stdout
 }
 
@@ -110,14 +110,23 @@ func (r *recorder) compareInside(env Environment, arguments []string, program Ex
 	for _, argument := range arguments[1:] {
 		params = append(params, argument)
 	}
-	answer, status := BusObject(env, r.direct, Methods).Methods["run"].Call(r.t.Context(), map[string]any{"command": arguments[0], "params": params})
 	method := find(Methods, arguments[0])
 	if method == nil || !method.InProcess {
-		require.Equal(r.t, ubus.StatusNotSupported, status, "podkop %v inside the backend", arguments)
+		_, statusRun := BusObject(env, r.direct, Methods).Methods["run"].Call(r.t.Context(), map[string]any{"command": arguments[0], "params": params})
+		_, statusWrite := BusObject(env, r.direct, Methods).Methods["run_write"].Call(r.t.Context(), map[string]any{"command": arguments[0], "params": params})
+		require.Equal(r.t, ubus.StatusNotSupported, statusRun, "prohod %v on ubus run", arguments)
+		require.Equal(r.t, ubus.StatusNotSupported, statusWrite, "prohod %v on ubus run_write", arguments)
 		return
 	}
-	require.Equal(r.t, ubus.StatusOK, status, "podkop %v inside the backend", arguments)
-	require.Equal(r.t, program, answer, "podkop %v inside the backend", arguments)
+	// The page asks read commands through run and write commands through run_write; each
+	// answers exactly what the program prints for the same arguments.
+	busMethod := "run"
+	if method.Class == Write {
+		busMethod = "run_write"
+	}
+	answer, status := BusObject(env, r.direct, Methods).Methods[busMethod].Call(r.t.Context(), map[string]any{"command": arguments[0], "params": params})
+	require.Equal(r.t, ubus.StatusOK, status, "prohod %v inside the backend", arguments)
+	require.Equal(r.t, program, answer, "prohod %v inside the backend", arguments)
 	r.answered++
 }
 
@@ -170,7 +179,7 @@ func (r *recorder) finish() {
 	}
 	for _, command := range commandNames(r.t) {
 		if _, listed := unrecorded[command]; listed == recorded[command] {
-			r.t.Errorf("podkop %s: recorded %v, in unrecorded %v", command, recorded[command], listed)
+			r.t.Errorf("prohod %s: recorded %v, in unrecorded %v", command, recorded[command], listed)
 		}
 	}
 	entries, err := os.ReadDir(answersDir)
@@ -208,7 +217,7 @@ var (
 func TestRecordedAnswers(t *testing.T) {
 	directory := t.TempDir()
 	r := &recorder{t: t, written: make(map[string]bool), temporary: filepath.Dir(directory)}
-	autostart := filepath.Join(directory, "S99podkop")
+	autostart := filepath.Join(directory, "S99prohod")
 	require.NoError(t, os.WriteFile(autostart, []byte("#!/bin/sh\n"), 0o755))
 	msk := time.FixedZone("MSK", 3*60*60)
 	at := func(hour, minute int) *time.Time {
@@ -270,7 +279,7 @@ func TestRecordedAnswers(t *testing.T) {
 
 	// the backend: the answers of its socket
 	logs := logbuf.New(1 << 16)
-	logs.Write("backend", "info", "podkop 0.8.22-test: the settings applied in 40 ms, sing-box runs the new configuration")
+	logs.Write("backend", "info", "prohod 0.8.22-test: the settings applied in 40 ms, sing-box runs the new configuration")
 	logs.Write("backend", "warn", "rule main: the server own-2-out does not answer its delay test")
 	logs.Write("sing-box", "error", "outbound/vless[own-2-out]: dial tcp 203.0.113.11:443: i/o timeout")
 	ago := func(seconds int) *int { return &seconds }
@@ -285,7 +294,7 @@ func TestRecordedAnswers(t *testing.T) {
 				`"outbounds":{"main-out":{"rule":"main"},"main-urltest-out":{"rule":"main"},"own-1-out":{"source":"own","server":"NL 1"},"own-2-out":{"source":"own","server":"DE 2"}}}`)},
 		states: []api.ListState{
 			{Tag: "main-youtube-community-ruleset", Kind: "remote", URL: "https://github.com/itdoginfo/allow-domains/releases/latest/download/youtube.srs", Format: "binary", LastUpdated: at(11, 0)},
-			{Tag: "main-user-domains-ruleset", Kind: "local", Path: "/tmp/podkop/rulesets/main-user-domains-ruleset.json", Format: "source"},
+			{Tag: "main-user-domains-ruleset", Kind: "local", Path: "/tmp/prohod/rulesets/main-user-domains-ruleset.json", Format: "source"},
 		},
 		probe: api.ProbeResult{DNS: true, Connection: true, Client: "192.168.1.23", Address: "198.18.0.9"},
 		subscriptions: []api.SubscriptionState{
@@ -305,7 +314,7 @@ func TestRecordedAnswers(t *testing.T) {
 		group: api.GroupPreview{Chosen: []string{"NL 1", "NL 2"}, Total: 12, Missing: []string{"prov3"}},
 	}
 	running := Environment{
-		Version: "0.8.22-test", SingBoxVersion: "1.14.4-test", Engine: "podkop-engine r28 (test)", Features: PageFeatures,
+		Version: "0.8.22-test", SingBoxVersion: "1.14.4-test", Engine: "prohod-engine r28 (test)", Features: PageFeatures,
 		Socket:        serve(t, fake, logs),
 		Paths:         diag.Paths{Settings: filepath.Join(inputsDir, "podkop"), DHCP: filepath.Join(inputsDir, "dhcp"), Network: filepath.Join(inputsDir, "network")},
 		ConfigDir:     filepath.Join(inputsDir, "run"),
@@ -372,7 +381,7 @@ func TestRecordedAnswers(t *testing.T) {
 	fake.status.Running = false
 	r.record("check_browser_dns-idle", "the backend runs and sing-box in it does not", running, "check_browser_dns", "0a1b2c3d4e5f", "40001")
 	fake.status.Running = true
-	r.keep("check_dns_available", "$ podkop check_dns_available", "the answer to fixed findings (AnswerDNS): the command asks the DNS servers of the settings over the network",
+	r.keep("check_dns_available", "$ prohod check_dns_available", "the answer to fixed findings (AnswerDNS): the command asks the DNS servers of the settings over the network",
 		0, encodeAnswer(t, AnswerDNS(&diag.DNS{Type: "doh", Server: "dns.example", Mode: "fastest", ServerAnswers: true, RouterAnswers: true,
 			BootstrapAnswers: true, DHCPAsksBackend: true, State: diag.DNSNextServer, Upstreams: []diag.DNSUpstreamReport{{Type: "doh", Server: "dns.example", Answers: true, Slow: 2600 * time.Millisecond},
 				{Type: "udp", Server: "192.0.2.53", Refusal: "REFUSED"}, {Type: "provider", Server: "", Providers: []string{"192.0.2.1", "192.0.2.2"}, Answers: true},
@@ -382,15 +391,15 @@ func TestRecordedAnswers(t *testing.T) {
 				{Type: "provider", Server: "", Providers: []string{"192.0.2.1", "192.0.2.2"}, Answers: true}, {Type: "udp", Server: "77.88.8.8"}},
 			Names:       []diag.DNSNameReport{{Name: "dns.example", By: 1, Addresses: []string{"192.0.2.10"}}},
 			DHCPWriters: []string{"adblock-fast"}})), "")
-	r.keep("check_dns_available-none", "$ podkop check_dns_available", "the answer to fixed findings (AnswerDNS): nothing answers, no server in the settings",
+	r.keep("check_dns_available-none", "$ prohod check_dns_available", "the answer to fixed findings (AnswerDNS): nothing answers, no server in the settings",
 		0, encodeAnswer(t, AnswerDNS(&diag.DNS{})), "")
-	r.keep("check_nft_rules", "$ podkop check_nft_rules", "the answer to fixed findings (answerFirewall): the command reads the firewall of the kernel over netlink",
+	r.keep("check_nft_rules", "$ prohod check_nft_rules", "the answer to fixed findings (answerFirewall): the command reads the firewall of the kernel over netlink",
 		0, encodeAnswer(t, answerFirewall(&diag.Firewall{Table: true, Mangle: true, MangleCounted: true, MangleOutput: true, Proxy: true, ProxyCounted: true, ForeignMarks: []string{"0x100"}})), "")
-	r.keep("check_nft_rules-none", "$ podkop check_nft_rules", "the answer to fixed findings (answerFirewall): no table",
+	r.keep("check_nft_rules-none", "$ prohod check_nft_rules", "the answer to fixed findings (answerFirewall): no table",
 		0, encodeAnswer(t, answerFirewall(&diag.Firewall{})), "")
-	r.keep("get_system_info", "$ podkop get_system_info", "the answer to fixed findings (answerSystem): the command reads the router's own files (/etc/os-release, /tmp/sysinfo/model, the page)",
+	r.keep("get_system_info", "$ prohod get_system_info", "the answer to fixed findings (answerSystem): the command reads the router's own files (/etc/os-release, /tmp/sysinfo/model, the page)",
 		0, encodeAnswer(t, answerSystem(&diag.System{PodkopVersion: "0.8.22-test", PodkopLatestVersion: "unknown", LuCIAppVersion: "0.8.22-test", SingBoxVersion: "1.14.4-test",
-			OpenWrtVersion: "OpenWrt 24.10.4 r28959-29397011cc", DeviceModel: "Routerich AX3000"}, "podkop-engine r28 (test)")), "")
+			OpenWrtVersion: "OpenWrt 24.10.4 r28959-29397011cc", DeviceModel: "Routerich AX3000"}, "prohod-engine r28 (test)")), "")
 	fake.probe = api.ProbeResult{DNS: true, Connection: true, Client: "192.168.1.23", Address: "198.18.0.9"}
 	r.record("check_fakeip", "the router's name is answered from FakeIP and its connection reaches sing-box", running, "check_fakeip")
 	r.record("check_fakeip_client", "what the backend saw of the check name a device opened a connection to", running, "check_fakeip_client", "0a1b2c3d4e5f", "1500")
@@ -399,7 +408,7 @@ func TestRecordedAnswers(t *testing.T) {
 	r.record("check_fakeip_client-no-connection", "the device asked the name, its connection did not come", running, "check_fakeip_client", "0a1b2c3d4e5f")
 	r.record("check_fakeip-stopped", "no backend answers", stopped, "check_fakeip")
 	r.record("check_fakeip_client-bad-label", "a label that is no label", running, "check_fakeip_client", "UPPER")
-	r.keep("check_browser_dns", "$ podkop check_browser_dns 0a1b2c3d4e5f 40001", "the answer to fixed findings (browserAnswer): the command traces the packets of the browser in the kernel",
+	r.keep("check_browser_dns", "$ prohod check_browser_dns 0a1b2c3d4e5f 40001", "the answer to fixed findings (browserAnswer): the command traces the packets of the browser in the kernel",
 		0, encodeAnswer(t, browserAnswer{Reason: string(diag.QuestionsElsewhere), Device: "192.168.1.40", Server: "8.8.8.8"}), "")
 	r.recordWith("check_logs", "the log of the backend and of sing-box (the times of the lines made fixed)", func(text string) string {
 		return logTimes.ReplaceAllString(text, "<time> ")
@@ -545,12 +554,12 @@ func recordActions(t *testing.T, r *recorder, fake *backend, running Environment
 	r.record("check_dataplane-stopped", "no backend answers", stopped, "check_dataplane")
 	service := running
 	service.ServicePath = filepath.Join(filepath.Dir(stopped.Socket), "service")
-	require.NoError(t, os.WriteFile(service.ServicePath, []byte("#!/bin/sh\necho \"asked to $1 ($PODKOP_SERVICE_ACTION)\"\necho failing >&2\n[ $1 != stop ]\n"), 0o755))
+	require.NoError(t, os.WriteFile(service.ServicePath, []byte("#!/bin/sh\necho \"asked to $1 ($PROHOD_SERVICE_ACTION)\"\necho failing >&2\n[ $1 != stop ]\n"), 0o755))
 	for _, action := range []string{"start", "stop", "restart"} {
 		r.record(action, "the script of the service (here one that tells what it was asked, and fails to stop)", service, action)
 	}
 	t.Setenv(serviceActionVariable, "restart")
-	r.record("start-called-back", "the script of the service calls podkop back", service, "start")
+	r.record("start-called-back", "the script of the service calls prohod back", service, "start")
 }
 
 // deviceCase is a case of "podkop device": the address, what the case is, the settings it reads,
@@ -584,8 +593,8 @@ func recordDevices(t *testing.T, r *recorder) {
 		{"device-ipv6-fully-routed", "2001:db8:3::60", "an IPv6 address in Fully Routed IPs of pc", "devices", routerIPv6, ""},
 		{"device-ipv6-excluded", "2001:db8:1::70", "an IPv6 address in Routing Excluded IPs", "devices", routerIPv6, ""},
 		{"device-ipv6-no-rule", "2001:db8:9::9", "an IPv6 address no rule takes", "devices", routerIPv6, ""},
-		{"device-ipv6-bypass", "2001:db8:1::50", "IPv6 traffic past podkop in the settings", "devices-bypass", routerIPv6, ""},
-		{"device-ipv6-no-router-ipv6", "2001:db8:1::50", "IPv6 through podkop in the settings, on a router without IPv6 (no ::1)", "devices", plan.Facts{}, ""},
+		{"device-ipv6-bypass", "2001:db8:1::50", "IPv6 traffic past prohod in the settings", "devices-bypass", routerIPv6, ""},
+		{"device-ipv6-no-router-ipv6", "2001:db8:1::50", "IPv6 through prohod in the settings, on a router without IPv6 (no ::1)", "devices", plan.Facts{}, ""},
 		{"device-not-an-address", "tv.lan", "no address", "devices", routerIPv6, ""},
 		{"device-ipv6-every-device", "2001:db8:5::5", "an IPv6 address, and a rule of every device (Main)", "podkop", routerIPv6, ""},
 	}
@@ -622,11 +631,11 @@ func compareWithPlan(t *testing.T, test deviceCase, output string) {
 	agree := slices.Equal(planned, reported)
 	switch {
 	case !agree && test.differs == "":
-		t.Errorf("podkop device %s (%s): the report says %v take it, the plan's route rules %v", test.address, test.name, reported, planned)
+		t.Errorf("prohod device %s (%s): the report says %v take it, the plan's route rules %v", test.address, test.name, reported, planned)
 	case agree && test.differs != "":
-		t.Errorf("podkop device %s (%s): the report and the plan agree now (%v): take the difference out (%s)", test.address, test.name, planned, test.differs)
+		t.Errorf("prohod device %s (%s): the report and the plan agree now (%v): take the difference out (%s)", test.address, test.name, planned, test.differs)
 	case !agree:
-		t.Logf("podkop device %s, a known difference (%s): the report %v, the plan %v", test.address, test.differs, reported, planned)
+		t.Logf("prohod device %s, a known difference (%s): the report %v, the plan %v", test.address, test.differs, reported, planned)
 	}
 }
 
@@ -708,7 +717,7 @@ func reportTakes(t *testing.T, output string) []string {
 	takes := []string{}
 	for _, line := range strings.Split(strings.TrimSpace(output), "\n") {
 		switch {
-		case strings.Contains(line, "IPv6 traffic goes past podkop"):
+		case strings.Contains(line, "IPv6 traffic goes past prohod"):
 			return []string{"past"}
 		case strings.HasPrefix(line, "↪️ It is among the Routing Excluded IPs"):
 			takes = append(takes, "excluded")

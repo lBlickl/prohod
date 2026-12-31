@@ -6,8 +6,8 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
-	"github.com/podkop-net/podkop-experimental/src/backend/subscription"
+	"github.com/prohod/prohod/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/subscription"
 )
 
 // The ways the backend's own downloads take to a host: the lists of the subscriptions

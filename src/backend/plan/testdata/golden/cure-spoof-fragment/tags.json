@@ -82,12 +82,12 @@
   "rule_sets": [
     {
       "tag": "main-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/main-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/main-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "far-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/far-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/far-user-domains-ruleset.json",
       "format": "source"
     }
   ],
@@ -130,7 +130,7 @@
     }
   ],
   "file_order": [
-    "/var/run/podkop/rulesets/main-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/far-user-domains-ruleset.json"
+    "/var/run/prohod/rulesets/main-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/far-user-domains-ruleset.json"
   ]
 }

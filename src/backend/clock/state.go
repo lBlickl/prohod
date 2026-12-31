@@ -13,13 +13,13 @@ import (
 const (
 	// EventPath holds the last event: "<unix time> <action> <offset> <stratum>", "-" for
 	// what sysntpd did not tell.
-	EventPath = "/var/state/podkop-ntp"
+	EventPath = "/var/state/prohod-ntp"
 	// SyncedPath is touched whenever sysntpd tells the clock is set (an event with a
 	// stratum below 16, or a step).
-	SyncedPath = "/var/state/podkop-ntp-synced"
+	SyncedPath = "/var/state/prohod-ntp-synced"
 	// MarkPath is a file of /etc the hook keeps as new as the last time the clock was set,
 	// at most an hour behind: sysfixtime sets the clock at boot to the newest file of /etc.
-	MarkPath = "/etc/podkop-time"
+	MarkPath = "/etc/prohod-time"
 	// dnsmasqSyncedPath is made by the hook of dnsmasq at the first time sysntpd tells the
 	// clock is set after the boot: the sign before the hook of the package was there.
 	dnsmasqSyncedPath = "/var/state/dnsmasqsec"

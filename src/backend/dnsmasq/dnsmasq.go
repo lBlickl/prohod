@@ -34,8 +34,8 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/uci"
 	E "github.com/sagernet/sing/common/exceptions"
 )
 
@@ -47,7 +47,7 @@ const (
 	section    = "dhcp.@dnsmasq[0]"
 	// marker is the option the backend leaves on a dnsmasq it took over: what Restore
 	// gives back is the backend's own doing, never a setting made by hand
-	marker = "podkop_taken"
+	marker = "prohod_taken"
 	// SettingsFile is the settings file of dnsmasq on a router.
 	SettingsFile = "/etc/config/dhcp"
 	// forwardMax is how many questions dnsmasq keeps waiting for an answer while it asks the
@@ -62,7 +62,7 @@ const (
 // staged are the options of the first dnsmasq the take-over changes: what is staged for them
 // is the backend's, and the give-back drops it.
 var staged = []string{"server", "noresolv", "cachesize", "dnsforwardmax", "resolvfile",
-	"podkop_server", "podkop_noresolv", "podkop_cachesize", "podkop_dnsforwardmax", marker}
+	"prohod_server", "prohod_noresolv", "prohod_cachesize", "prohod_dnsforwardmax", marker}
 
 // System is the router as this package touches it; a test has its own.
 type System interface {
@@ -232,6 +232,9 @@ type state struct {
 	keptForwardMax string
 	// marked tells that the backend took it over
 	marked bool
+	// legacy is set when the kept values and marker are the podkop_* options of an older
+	// Podkop install left on dnsmasq, rather than our prohod_* options.
+	legacy bool
 }
 
 // read reads the settings as dnsmasq gets them (System.ReadSettings).
@@ -257,19 +260,28 @@ func parse(content func() ([]byte, error)) (*state, error) {
 	if first == nil {
 		return nil, E.New("the settings have no dnsmasq")
 	}
+	// compat: dnsmasq-backup-keys
+	// Own backups are prohod_*; a leftover Podkop take-over (podkop_taken with no prohod_taken)
+	// is read from its podkop_* backup options so it can be given back or adopted without
+	// clobbering them. Our own backups never write podkop_*.
+	legacy := first.Get(marker) != "1" && first.Get("podkop_taken") == "1"
+	prefix := "prohod_"
+	if legacy {
+		prefix = "podkop_"
+	}
 	return &state{
-		section:    first,
-		servers:    strings.Fields(first.Get("server")),
-		noResolv:   first.Get("noresolv"),
-		cacheSize:  first.Get("cachesize"),
-		resolvFile: first.Get("resolvfile"),
-		forwardMax: first.Get("dnsforwardmax"),
-		// compat: dnsmasq-backup-keys
-		keptServers:    strings.Fields(first.Get("podkop_server")),
-		keptNoResolv:   first.Get("podkop_noresolv"),
-		keptCacheSize:  first.Get("podkop_cachesize"),
-		keptForwardMax: first.Get("podkop_dnsforwardmax"),
-		marked:         first.Get(marker) == "1",
+		section:        first,
+		servers:        strings.Fields(first.Get("server")),
+		noResolv:       first.Get("noresolv"),
+		cacheSize:      first.Get("cachesize"),
+		resolvFile:     first.Get("resolvfile"),
+		forwardMax:     first.Get("dnsforwardmax"),
+		keptServers:    strings.Fields(first.Get(prefix + "server")),
+		keptNoResolv:   first.Get(prefix + "noresolv"),
+		keptCacheSize:  first.Get(prefix + "cachesize"),
+		keptForwardMax: first.Get(prefix + "dnsforwardmax"),
+		marked:         first.Get(marker) == "1" || legacy,
+		legacy:         legacy,
 	}, nil
 }
 
@@ -304,6 +316,15 @@ func firstDnsmasq(parsed *uci.Package) *uci.Section {
 // taken tells whether a backend took this dnsmasq over: this one leaves its marker, the
 // shell backend and earlier releases of this one leave what they kept (the cache size,
 // which OpenWrt sets by default, among it).
+// keepOption names the backup option for option (server, noresolv, cachesize, dnsforwardmax, taken)
+// this state keeps its values under.
+func (s *state) keepOption(option string) string {
+	if s.legacy {
+		return "podkop_" + option
+	}
+	return "prohod_" + option
+}
+
 func (s *state) taken() bool {
 	return s.marked || len(s.keptServers) > 0 || s.keptNoResolv != "" || s.keptCacheSize != "" || s.keptForwardMax != ""
 }
@@ -420,15 +441,37 @@ func TakeOver(system System) (bool, error) {
 		}
 	}
 	if len(back) > 0 {
-		write("delete " + section + ".podkop_server")
+		write("delete " + section + ".prohod_server")
 		for _, server := range kept {
 			if ForEveryName(server) {
-				write("add_list " + section + ".podkop_server=" + Quote(server))
+				write("add_list " + section + ".prohod_server=" + Quote(server))
 			}
 		}
 		for _, server := range back {
 			write("add_list " + section + ".server=" + Quote(server))
 		}
+	}
+	if current.legacy && !stale {
+		// A leftover Podkop take-over whose backup keys are still valid: copy them to our own
+		// prohod_* options once and remove the old keys, so later give-backs read prohod_*.
+		for _, server := range current.keptServers {
+			write("add_list " + section + ".prohod_server=" + Quote(server))
+		}
+		if current.keptNoResolv != "" {
+			write("set " + section + ".prohod_noresolv=" + Quote(current.keptNoResolv))
+		}
+		if current.keptCacheSize != "" {
+			write("set " + section + ".prohod_cachesize=" + Quote(current.keptCacheSize))
+		}
+		if current.keptForwardMax != "" {
+			write("set " + section + ".prohod_dnsforwardmax=" + Quote(current.keptForwardMax))
+		}
+		write("delete " + section + ".podkop_server")
+		write("delete " + section + ".podkop_noresolv")
+		write("delete " + section + ".podkop_cachesize")
+		write("delete " + section + ".podkop_dnsforwardmax")
+		write("delete " + section + ".podkop_taken")
+		current.legacy = false
 	}
 	// dnsmasq keeps more questions waiting while it asks the backend (forwardMax); a number
 	// of the user's own is kept as the others are
@@ -437,7 +480,7 @@ func TakeOver(system System) (bool, error) {
 			return
 		}
 		if current.forwardMax != "" && current.keptForwardMax == "" {
-			write("set " + section + ".podkop_dnsforwardmax=" + Quote(current.forwardMax))
+			write("set " + section + ".prohod_dnsforwardmax=" + Quote(current.forwardMax))
 		}
 		write("set " + section + ".dnsforwardmax='" + strconv.Itoa(forwardMax) + "'")
 	}
@@ -463,10 +506,18 @@ func TakeOver(system System) (bool, error) {
 		return true, system.Apply()
 	}
 	if stale {
-		write("delete " + section + ".podkop_server")
-		write("delete " + section + ".podkop_noresolv")
-		write("delete " + section + ".podkop_cachesize")
-		write("delete " + section + ".podkop_dnsforwardmax")
+		write("delete " + section + ".prohod_server")
+		write("delete " + section + ".prohod_noresolv")
+		write("delete " + section + ".prohod_cachesize")
+		write("delete " + section + ".prohod_dnsforwardmax")
+		if current.legacy {
+			write("delete " + section + ".podkop_server")
+			write("delete " + section + ".podkop_noresolv")
+			write("delete " + section + ".podkop_cachesize")
+			write("delete " + section + ".podkop_dnsforwardmax")
+			write("delete " + section + ".podkop_taken")
+			current.legacy = false
+		}
 		current.keptForwardMax = ""
 	}
 	// the backend first: a /tmp that fills in the middle leaves dnsmasq asking it beside the
@@ -481,17 +532,17 @@ func TakeOver(system System) (bool, error) {
 		}
 		moved = append(moved, server)
 		if !slices.Contains(kept, server) {
-			write("add_list " + section + ".podkop_server=" + Quote(server))
+			write("add_list " + section + ".prohod_server=" + Quote(server))
 		}
 		write("del_list " + section + ".server=" + Quote(server))
 	}
 	// taken over before and still asking the backend: what was kept is the original
 	again := current.taken() && !stale
 	if current.noResolv != "" && !again {
-		write("set " + section + ".podkop_noresolv=" + Quote(current.noResolv))
+		write("set " + section + ".prohod_noresolv=" + Quote(current.noResolv))
 	}
 	if current.cacheSize != "" && !again {
-		write("set " + section + ".podkop_cachesize=" + Quote(current.cacheSize))
+		write("set " + section + ".prohod_cachesize=" + Quote(current.cacheSize))
 	}
 	write("set " + section + ".noresolv='1'")
 	write("set " + section + ".cachesize='0'")
@@ -594,7 +645,11 @@ func restore(system System, but ...line) (bool, error) {
 	if !current.taken() && !fileTaken {
 		return false, nil
 	}
-	err = system.Revert(staged)
+	revert := staged
+	if current.legacy || file.legacy {
+		revert = append(slices.Clone(staged), "podkop_server", "podkop_noresolv", "podkop_cachesize", "podkop_dnsforwardmax", "podkop_taken")
+	}
+	err = system.Revert(revert)
 	if err != nil {
 		return false, err
 	}
@@ -671,7 +726,7 @@ func HandOver(system System) (givenBack bool, err error) {
 	err = system.EditFile(onFirst(giveBack(file, system.Exists(resolvFile))))
 	if err != nil {
 		// it stays in the file, and the next give-back tries it again
-		return false, E.Cause(err, "take podkop's settings out of ", SettingsFile)
+		return false, E.Cause(err, "take prohod's settings out of ", SettingsFile)
 	}
 	err = system.Revert(staged)
 	if err == nil {
@@ -725,25 +780,25 @@ func giveBack(current *state, resolvExists bool) []change {
 		changes = append(changes, change{command, option, value})
 	}
 	if current.marked {
-		add("delete", marker, "")
+		add("delete", current.keepOption("taken"), "")
 	}
 	if current.keptCacheSize == "" {
 		add("set", "cachesize", "150")
 	} else {
 		add("set", "cachesize", current.keptCacheSize)
-		add("delete", "podkop_cachesize", "")
+		add("delete", current.keepOption("cachesize"), "")
 	}
 	if current.keptNoResolv == "" {
 		add("set", "noresolv", "0")
 	} else {
 		add("set", "noresolv", current.keptNoResolv)
-		add("delete", "podkop_noresolv", "")
+		add("delete", current.keepOption("noresolv"), "")
 	}
 	// the number of the user's own back; the backend's own goes (a user's own of exactly
 	// forwardMax, which nothing tells apart from it, goes too: dnsmasq's 150 again)
 	if current.keptForwardMax != "" {
 		add("set", "dnsforwardmax", current.keptForwardMax)
-		add("delete", "podkop_dnsforwardmax", "")
+		add("delete", current.keepOption("dnsforwardmax"), "")
 	} else if current.forwardMax == strconv.Itoa(forwardMax) {
 		add("delete", "dnsforwardmax", "")
 	}
@@ -765,7 +820,7 @@ func giveBack(current *state, resolvExists bool) []change {
 		}
 	}
 	if len(current.keptServers) > 0 {
-		add("delete", "podkop_server", "")
+		add("delete", current.keepOption("server"), "")
 	}
 	if !general(servers) && resolvExists {
 		// a resolv file set by hand stays

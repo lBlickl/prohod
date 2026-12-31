@@ -1,4 +1,4 @@
-$ podkop check_fakeip_client UPPER
+$ prohod check_fakeip_client UPPER
 # a label that is no label
 exit 1
 --- stdout

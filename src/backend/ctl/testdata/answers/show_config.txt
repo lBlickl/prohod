@@ -1,4 +1,4 @@
-$ podkop show_config
+$ prohod show_config
 # the settings, masked
 exit 0
 --- stdout

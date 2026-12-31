@@ -15,8 +15,8 @@ import (
 // The lines are those nft monitor trace wrote on the stand (rs-lab/pk08/diag) for each way a
 // packet of a device check was lost, cut to what the reading needs.
 var traceHooks = map[string]string{
-	"inet PodkopTrace trace": "prerouting", "inet fw4 raw_prerouting": "prerouting", "inet PodkopTable mangle": "prerouting",
-	"inet fw4 mangle_prerouting": "prerouting", "inet PodkopTable proxy": "prerouting", "inet fw4 dstnat": "prerouting",
+	"inet ProhodTrace trace": "prerouting", "inet fw4 raw_prerouting": "prerouting", "inet ProhodTable mangle": "prerouting",
+	"inet fw4 mangle_prerouting": "prerouting", "inet ProhodTable proxy": "prerouting", "inet fw4 dstnat": "prerouting",
 	"inet fw4 prerouting": "prerouting", "inet foreign pre": "prerouting", "inet fw4 mangle_input": "input",
 	"inet fw4 input": "input", "inet fw4 forward": "forward", "inet fw4 mangle_forward": "forward",
 	"inet fw4 mangle_postrouting": "postrouting", "inet fw4 srcnat": "postrouting",
@@ -43,15 +43,15 @@ func traceLines(id string, entries ...string) []string {
 // the start of every traced packet: the chain of the trace table and the rules of podkop
 func start(id string, packet string, proxied bool) []string {
 	lines := traceLines(id,
-		"inet PodkopTrace trace packet: "+packet,
-		"inet PodkopTrace trace rule ip daddr 198.18.0.0/15 tcp dport 40001 meta nftrace set 1 (verdict continue)",
-		"inet PodkopTrace trace policy accept ",
+		"inet ProhodTrace trace packet: "+packet,
+		"inet ProhodTrace trace rule ip daddr 198.18.0.0/15 tcp dport 40001 meta nftrace set 1 (verdict continue)",
+		"inet ProhodTrace trace policy accept ",
 		"inet fw4 raw_prerouting packet: "+packet, "inet fw4 raw_prerouting policy accept ",
-		"inet PodkopTable mangle packet: "+packet, "inet PodkopTable mangle rule "+ourMark,
-		"inet PodkopTable mangle policy accept meta mark 0x00100000 ")
+		"inet ProhodTable mangle packet: "+packet, "inet ProhodTable mangle rule "+ourMark,
+		"inet ProhodTable mangle policy accept meta mark 0x00100000 ")
 	if proxied {
-		lines = append(lines, traceLines(id, "inet PodkopTable proxy packet: "+packet, "inet PodkopTable proxy rule "+ourProxy,
-			"inet PodkopTable proxy policy accept meta mark 0x00100000 ")...)
+		lines = append(lines, traceLines(id, "inet ProhodTable proxy packet: "+packet, "inet ProhodTable proxy rule "+ourProxy,
+			"inet ProhodTable proxy policy accept meta mark 0x00100000 ")...)
 	}
 	return lines
 }
@@ -73,56 +73,56 @@ func TestTraceStories(t *testing.T) {
 		"to the router",
 		join(start("a1", packetSYN, true), traceLines("a1", "inet fw4 input packet: "+packetSYN,
 			`inet fw4 accept_from_lan rule iifname "eth1" accept comment "!fw4: accept lan IPv4/IPv6 traffic" (verdict accept)`)),
-		[]string{"SYN (1): marked by podkop → taken by podkop's transparent proxy → delivered to the router"},
+		[]string{"SYN (1): marked by prohod → taken by prohod's transparent proxy → delivered to the router"},
 	}, {
 		"a mark of another table between the marking and the transparent proxy",
 		join(start("b1", packetSYN, false), traceLines("b1", "inet foreign pre packet: "+packetSYN,
 			"inet foreign pre rule ip daddr 198.18.0.0/15 meta mark set 0x00000001 (verdict continue)",
-			"inet PodkopTable proxy packet: "+packetSYN, "inet PodkopTable proxy policy accept meta mark 0x00000001 ",
+			"inet ProhodTable proxy packet: "+packetSYN, "inet ProhodTable proxy policy accept meta mark 0x00000001 ",
 			"inet fw4 forward packet: "+packetSYN,
 			`inet fw4 accept_to_wan rule oifname "eth2" accept comment "!fw4: accept wan IPv4/IPv6 traffic" (verdict accept)`)),
-		[]string{"SYN (1): marked by podkop → its mark replaced by a rule of another table (inet foreign pre: ip daddr 198.18.0.0/15 meta mark set 0x00000001) → not taken by podkop's transparent proxy → forwarded through the router"},
+		[]string{"SYN (1): marked by prohod → its mark replaced by a rule of another table (inet foreign pre: ip daddr 198.18.0.0/15 meta mark set 0x00000001) → not taken by prohod's transparent proxy → forwarded through the router"},
 	}, {
-		"a mark of another table set before the one of podkop is no matter",
-		join(traceLines("c1", "inet PodkopTrace trace packet: "+packetSYN, "inet foreign pre packet: "+packetSYN,
+		"a mark of another table set before the one of prohod is no matter",
+		join(traceLines("c1", "inet ProhodTrace trace packet: "+packetSYN, "inet foreign pre packet: "+packetSYN,
 			"inet foreign pre rule ip daddr 198.18.0.0/15 meta mark set 0x00200000 (verdict continue)",
-			"inet PodkopTable mangle packet: "+packetSYN, "inet PodkopTable mangle rule "+ourMark,
-			"inet PodkopTable proxy packet: "+packetSYN, "inet PodkopTable proxy rule "+ourProxy, "inet fw4 input packet: "+packetSYN)),
-		[]string{"SYN (1): marked by podkop → taken by podkop's transparent proxy → delivered to the router"},
+			"inet ProhodTable mangle packet: "+packetSYN, "inet ProhodTable mangle rule "+ourMark,
+			"inet ProhodTable proxy packet: "+packetSYN, "inet ProhodTable proxy rule "+ourProxy, "inet fw4 input packet: "+packetSYN)),
+		[]string{"SYN (1): marked by prohod → taken by prohod's transparent proxy → delivered to the router"},
 	}, {
 		"a mark replaced after the transparent proxy: lost after the routing",
 		join(start("d1", packetSYN, true), traceLines("d1", "inet fw4 prerouting packet: "+packetSYN, "inet foreign pre packet: "+packetSYN,
 			"inet foreign pre rule ip daddr 198.18.0.0/15 meta mark set 0x00000001 (verdict continue)")),
-		[]string{"SYN (1): marked by podkop → taken by podkop's transparent proxy → its mark replaced by a rule of another table (inet foreign pre: ip daddr 198.18.0.0/15 meta mark set 0x00000001) → lost after the routing: neither delivered to the router nor forwarded"},
+		[]string{"SYN (1): marked by prohod → taken by prohod's transparent proxy → its mark replaced by a rule of another table (inet foreign pre: ip daddr 198.18.0.0/15 meta mark set 0x00000001) → lost after the routing: neither delivered to the router nor forwarded"},
 	}, {
 		"dropped by another table",
-		join(traceLines("e1", "inet PodkopTrace trace packet: "+packetSYN, "inet foreign pre packet: "+packetSYN,
+		join(traceLines("e1", "inet ProhodTrace trace packet: "+packetSYN, "inet foreign pre packet: "+packetSYN,
 			"inet foreign pre rule ip daddr 198.18.0.0/15 drop (verdict drop)")),
-		[]string{"SYN (1): not marked by podkop → dropped by inet foreign pre: ip daddr 198.18.0.0/15 drop"},
+		[]string{"SYN (1): not marked by prohod → dropped by inet foreign pre: ip daddr 198.18.0.0/15 drop"},
 	}, {
 		"a zone of fw4 that rejects input",
 		join(start("f1", packetSYN, true), traceLines("f1", "inet fw4 input packet: "+packetSYN,
 			"inet fw4 input_lan rule jump reject_from_lan (verdict jump reject_from_lan)",
 			`inet fw4 handle_reject rule meta l4proto tcp reject with tcp reset comment "!fw4: Reject TCP traffic" (verdict drop)`)),
-		[]string{`SYN (1): marked by podkop → taken by podkop's transparent proxy → dropped by inet fw4 handle_reject: meta l4proto tcp reject with tcp reset comment "!fw4: Reject TCP traffic"`},
+		[]string{`SYN (1): marked by prohod → taken by prohod's transparent proxy → dropped by inet fw4 handle_reject: meta l4proto tcp reject with tcp reset comment "!fw4: Reject TCP traffic"`},
 	}, {
 		// the SYN came to sing-box; the ACK was taken by another transparent proxy, which
 		// set its own mark: the connection never came up. Two packets with one trace id.
 		"another transparent proxy takes a later packet",
 		join(start("g1", packetSYN, true), traceLines("g1", "inet fw4 input packet: "+packetSYN),
-			traceLines("g1", "inet PodkopTrace trace packet: "+packetACK, "inet PodkopTable mangle packet: "+packetACK, "inet PodkopTable mangle rule "+ourMark,
+			traceLines("g1", "inet ProhodTrace trace packet: "+packetACK, "inet ProhodTable mangle packet: "+packetACK, "inet ProhodTable mangle rule "+ourMark,
 				"inet foreign pre packet: "+packetACK,
 				"inet foreign pre rule ip daddr 198.18.0.0/15 meta l4proto tcp tproxy ip to 127.0.0.1:7777 meta mark set 0x00000077 accept (verdict accept)",
 				"inet fw4 prerouting packet: "+packetACK)),
 		[]string{
-			"SYN (1): marked by podkop → taken by podkop's transparent proxy → delivered to the router",
-			"ACK (1): marked by podkop → taken by another transparent proxy (inet foreign pre: ip daddr 198.18.0.0/15 meta l4proto tcp tproxy ip to 127.0.0.1:7777 meta mark set 0x00000077 accept) → not taken by podkop's transparent proxy → lost after the routing: neither delivered to the router nor forwarded",
+			"SYN (1): marked by prohod → taken by prohod's transparent proxy → delivered to the router",
+			"ACK (1): marked by prohod → taken by another transparent proxy (inet foreign pre: ip daddr 198.18.0.0/15 meta l4proto tcp tproxy ip to 127.0.0.1:7777 meta mark set 0x00000077 accept) → not taken by prohod's transparent proxy → lost after the routing: neither delivered to the router nor forwarded",
 		},
 	}, {
 		"what is no line of a trace is passed over; the same story of two packets is told once",
 		join([]string{"", "garbage", "trace id x"}, start("h1", packetSYN, true), traceLines("h1", "inet fw4 input packet: "+packetSYN),
 			start("h2", packetSYN, true), traceLines("h2", "inet fw4 input packet: "+packetSYN)),
-		[]string{"SYN (2): marked by podkop → taken by podkop's transparent proxy → delivered to the router"},
+		[]string{"SYN (2): marked by prohod → taken by prohod's transparent proxy → delivered to the router"},
 	}} {
 		t.Run(test.name, func(t *testing.T) {
 			require.Equal(t, test.want, TraceStories(test.lines, traceHooks, false))
@@ -134,9 +134,9 @@ func TestTraceStories(t *testing.T) {
 // became of them, and the addresses they were sent to.
 func TestTraceQuestions(t *testing.T) {
 	question := func(id string, packet string, entries ...string) []string {
-		return traceLines(id, append([]string{"inet PodkopTrace trace packet: " + packet,
-			"inet PodkopTrace trace rule udp dport 53 @th,160,128 0x14366530 meta nftrace set 1 (verdict continue)",
-			"inet fw4 raw_prerouting packet: " + packet, "inet PodkopTable mangle packet: " + packet}, entries...)...)
+		return traceLines(id, append([]string{"inet ProhodTrace trace packet: " + packet,
+			"inet ProhodTrace trace rule udp dport 53 @th,160,128 0x14366530 meta nftrace set 1 (verdict continue)",
+			"inet fw4 raw_prerouting packet: " + packet, "inet ProhodTable mangle packet: " + packet}, entries...)...)
 	}
 	for _, test := range []struct {
 		name  string
@@ -167,7 +167,7 @@ func TestTraceQuestions(t *testing.T) {
 		join(question("q9", questionRouter, "inet fw4 dstnat packet: "+questionRouter,
 			`inet fw4 dstnat_lan rule meta nfproto ipv4 udp dport 53 redirect to :5353 comment "!fw4: Intercept-DNS" (verdict accept)`,
 			"inet fw4 input packet: "+questionRouter, `inet fw4 input_lan rule ct status dnat accept comment "!fw4: Accept port redirections" (verdict accept)`),
-			question("q10", questionRouter, "inet PodkopTable mangle rule ct status dnat return (verdict return)",
+			question("q10", questionRouter, "inet ProhodTable mangle rule ct status dnat return (verdict return)",
 				"inet fw4 input packet: "+questionRouter, `inet fw4 input_lan rule ct status dnat accept comment "!fw4: Accept port redirections" (verdict accept)`)),
 		[]string{
 			`to 192.168.78.1 (1): sent elsewhere by inet fw4 dstnat_lan: meta nfproto ipv4 udp dport 53 redirect to :5353 comment "!fw4: Intercept-DNS" → delivered to the router`,
@@ -205,28 +205,28 @@ func TestRedirects(t *testing.T) {
 // The sentence that leads what the kernel did to the packets of a check.
 func TestTraceVerdict(t *testing.T) {
 	sources := []string{"eth1"}
-	dropped := join(traceLines("v1", "inet PodkopTrace trace packet: "+packetSYN, "inet foreign pre packet: "+packetSYN,
+	dropped := join(traceLines("v1", "inet ProhodTrace trace packet: "+packetSYN, "inet foreign pre packet: "+packetSYN,
 		"inet foreign pre rule ip daddr 198.18.0.0/15 drop (verdict drop)"))
 	require.Equal(t, "a rule of the firewall drops them (inet foreign pre: ip daddr 198.18.0.0/15 drop)", TraceVerdict(dropped, traceHooks, false, sources))
 	replaced := join(start("v2", packetSYN, false), traceLines("v2", "inet foreign pre packet: "+packetSYN,
 		"inet foreign pre rule ip daddr 198.18.0.0/15 meta mark set 0x00000001 (verdict continue)", "inet fw4 forward packet: "+packetSYN))
-	require.Equal(t, "a rule of another table replaces podkop's mark on them (inet foreign pre: ip daddr 198.18.0.0/15 meta mark set 0x00000001)",
+	require.Equal(t, "a rule of another table replaces prohod's mark on them (inet foreign pre: ip daddr 198.18.0.0/15 meta mark set 0x00000001)",
 		TraceVerdict(replaced, traceHooks, false, sources))
 	// not marked: the interface it came in on is not one podkop takes traffic from
-	unmarked := join(traceLines("v3", "inet PodkopTrace trace packet: "+packetSYN, "inet fw4 forward packet: "+packetSYN))
-	require.Equal(t, "they come in on eth1, which is not one of the interfaces podkop takes traffic from (br-lan)", TraceVerdict(unmarked, traceHooks, false, []string{"br-lan"}))
-	require.Equal(t, "podkop's rules do not mark them", TraceVerdict(unmarked, traceHooks, false, sources))
+	unmarked := join(traceLines("v3", "inet ProhodTrace trace packet: "+packetSYN, "inet fw4 forward packet: "+packetSYN))
+	require.Equal(t, "they come in on eth1, which is not one of the interfaces prohod takes traffic from (br-lan)", TraceVerdict(unmarked, traceHooks, false, []string{"br-lan"}))
+	require.Equal(t, "prohod's rules do not mark them", TraceVerdict(unmarked, traceHooks, false, sources))
 	lost := join(start("v4", packetSYN, true))
-	require.Equal(t, "podkop's transparent proxy takes them, but the routing does not deliver them to the router: see the line 'Marked packets' above", TraceVerdict(lost, traceHooks, false, sources))
+	require.Equal(t, "prohod's transparent proxy takes them, but the routing does not deliver them to the router: see the line 'Marked packets' above", TraceVerdict(lost, traceHooks, false, sources))
 	// DNS questions to a server past the router, or to the router
-	past := traceLines("v5", "inet PodkopTrace trace packet: "+questionPast, "inet fw4 forward packet: "+questionPast)
-	require.Equal(t, "the device 192.168.78.10 asks the DNS server 8.8.8.8, not the router: the router passes its questions on to that server, and podkop never sees them", TraceVerdict(past, traceHooks, true, sources))
+	past := traceLines("v5", "inet ProhodTrace trace packet: "+questionPast, "inet fw4 forward packet: "+questionPast)
+	require.Equal(t, "the device 192.168.78.10 asks the DNS server 8.8.8.8, not the router: the router passes its questions on to that server, and prohod never sees them", TraceVerdict(past, traceHooks, true, sources))
 	// the interface the router sends them out by, as the kernel tells it in the hook forward
-	pastOut := traceLines("v7", "inet PodkopTrace trace packet: "+questionPast, "inet fw4 forward packet: "+questionPast+` oif "wan"`)
-	require.Equal(t, "the device 192.168.78.10 asks the DNS server 8.8.8.8, not the router: the router passes its questions on to that server (out on wan), and podkop never sees them", TraceVerdict(pastOut, traceHooks, true, sources))
+	pastOut := traceLines("v7", "inet ProhodTrace trace packet: "+questionPast, "inet fw4 forward packet: "+questionPast+` oif "wan"`)
+	require.Equal(t, "the device 192.168.78.10 asks the DNS server 8.8.8.8, not the router: the router passes its questions on to that server (out on wan), and prohod never sees them", TraceVerdict(pastOut, traceHooks, true, sources))
 	require.Equal(t, []string{"to 8.8.8.8 (1): forwarded through the router, out on wan"}, TraceStories(pastOut, traceHooks, true))
-	router := traceLines("v6", "inet PodkopTrace trace packet: "+questionRouter, "inet fw4 input packet: "+questionRouter)
-	require.Equal(t, "they reach the router (192.168.78.1), but its DNS server does not pass them to podkop: see the lines 'DNS on' above; a DNS filter on the router (AdGuard Home) needs 127.0.0.42 as its only upstream server", TraceVerdict(router, traceHooks, true, sources))
+	router := traceLines("v6", "inet ProhodTrace trace packet: "+questionRouter, "inet fw4 input packet: "+questionRouter)
+	require.Equal(t, "they reach the router (192.168.78.1), but its DNS server does not pass them to prohod: see the lines 'DNS on' above; a DNS filter on the router (AdGuard Home) needs 127.0.0.42 as its only upstream server", TraceVerdict(router, traceHooks, true, sources))
 	require.Empty(t, TraceVerdict(nil, traceHooks, true, sources))
 }
 
@@ -234,16 +234,16 @@ func TestTraceVerdict(t *testing.T) {
 // makes its sentence of. The most telling fate is told: a drop before a redirect before another server.
 func TestQuestionFate(t *testing.T) {
 	device, router, server := netip.MustParseAddr("192.168.78.10"), netip.MustParseAddr("192.168.78.1"), netip.MustParseAddr("8.8.8.8")
-	past := traceLines("q1", "inet PodkopTrace trace packet: "+questionPast, "inet fw4 forward packet: "+questionPast+` oif "wan"`)
-	dropped := traceLines("q2", "inet PodkopTrace trace packet: "+questionPast, "inet foreign pre packet: "+questionPast, "inet foreign pre rule udp dport 53 drop (verdict drop)")
-	redirected := traceLines("q3", "inet PodkopTrace trace packet: "+questionRouter, "inet fw4 dstnat packet: "+questionRouter,
+	past := traceLines("q1", "inet ProhodTrace trace packet: "+questionPast, "inet fw4 forward packet: "+questionPast+` oif "wan"`)
+	dropped := traceLines("q2", "inet ProhodTrace trace packet: "+questionPast, "inet foreign pre packet: "+questionPast, "inet foreign pre rule udp dport 53 drop (verdict drop)")
+	redirected := traceLines("q3", "inet ProhodTrace trace packet: "+questionRouter, "inet fw4 dstnat packet: "+questionRouter,
 		"inet fw4 dstnat rule udp dport 53 dnat ip to 192.168.78.5 (verdict accept)", "inet fw4 forward packet: "+questionRouter)
-	atRouter := traceLines("q4", "inet PodkopTrace trace packet: "+questionRouter, "inet fw4 input packet: "+questionRouter)
-	lost := traceLines("q5", "inet PodkopTrace trace packet: "+questionPast)
+	atRouter := traceLines("q4", "inet ProhodTrace trace packet: "+questionRouter, "inet fw4 input packet: "+questionRouter)
+	lost := traceLines("q5", "inet ProhodTrace trace packet: "+questionPast)
 	// the usual rule "Intercept DNS": every question comes to port 53 of the router, whose DNS server is the
 	// one that does not pass it on; the packet has its new destination in the chains after the rule
 	reached := func(id string, rule string, packet string) []string {
-		return traceLines(id, "inet PodkopTrace trace packet: "+questionPast, "inet fw4 dstnat packet: "+questionPast,
+		return traceLines(id, "inet ProhodTrace trace packet: "+questionPast, "inet fw4 dstnat packet: "+questionPast,
 			"inet fw4 dstnat_lan rule "+rule+" (verdict accept)", "inet fw4 input packet: "+packet)
 	}
 	intercepted := reached("q7", `meta nfproto ipv4 udp dport 53 redirect to :53 comment "!fw4: Intercept-DNS"`, questionRouter)
@@ -318,9 +318,9 @@ func TestTraceText(t *testing.T) {
 	tcp[13] = 0x02
 	var events []traceEvent
 	for _, message := range []netlink.Message{
-		traceMessage(t, "PodkopTrace40001", traceTypeRule, 3, -1, ipv4, tcp),
-		traceMessage(t, "PodkopTrace40001", traceTypePolicy, 0, 1, nil, nil),
-		traceMessage(t, "PodkopTrace40002", traceTypeRule, 3, -1, ipv4, tcp),
+		traceMessage(t, "ProhodTrace40001", traceTypeRule, 3, -1, ipv4, tcp),
+		traceMessage(t, "ProhodTrace40001", traceTypePolicy, 0, 1, nil, nil),
+		traceMessage(t, "ProhodTrace40002", traceTypeRule, 3, -1, ipv4, tcp),
 		{Header: netlink.Header{Type: 0x0a0e}, Data: []byte{1, 0, 0, 0}},
 	} {
 		event, ok := decodeTraceMessage(message)
@@ -329,15 +329,15 @@ func TestTraceText(t *testing.T) {
 		}
 	}
 	require.Len(t, events, 3)
-	texts := map[string]map[uint64]string{"inet PodkopTrace40001 trace": {3: "ip daddr 198.18.0.0/15 tcp dport 40001 meta nftrace set 1"}}
+	texts := map[string]map[uint64]string{"inet ProhodTrace40001 trace": {3: "ip daddr 198.18.0.0/15 tcp dport 40001 meta nftrace set 1"}}
 	require.Equal(t, []string{
-		"trace id 1234abcd inet PodkopTrace trace packet: ip saddr 192.168.78.10 ip daddr 198.18.0.4 ip protocol tcp tcp sport 50000 tcp dport 40001 tcp flags == syn",
-		"trace id 1234abcd inet PodkopTrace trace rule ip daddr 198.18.0.0/15 tcp dport 40001 meta nftrace set 1 (verdict continue)",
-		"trace id 1234abcd inet PodkopTrace trace policy accept",
-	}, traceText(events, "PodkopTrace40001", texts))
-	lines := traceText(events[:1], "PodkopTrace40001", nil)
-	require.Equal(t, "trace id 1234abcd inet PodkopTrace trace rule handle 3 (verdict continue)", lines[1])
-	require.Equal(t, "syn", tcpFlags(strings.TrimPrefix(lines[0], "trace id 1234abcd inet PodkopTrace trace packet: ")))
+		"trace id 1234abcd inet ProhodTrace trace packet: ip saddr 192.168.78.10 ip daddr 198.18.0.4 ip protocol tcp tcp sport 50000 tcp dport 40001 tcp flags == syn",
+		"trace id 1234abcd inet ProhodTrace trace rule ip daddr 198.18.0.0/15 tcp dport 40001 meta nftrace set 1 (verdict continue)",
+		"trace id 1234abcd inet ProhodTrace trace policy accept",
+	}, traceText(events, "ProhodTrace40001", texts))
+	lines := traceText(events[:1], "ProhodTrace40001", nil)
+	require.Equal(t, "trace id 1234abcd inet ProhodTrace trace rule handle 3 (verdict continue)", lines[1])
+	require.Equal(t, "syn", tcpFlags(strings.TrimPrefix(lines[0], "trace id 1234abcd inet ProhodTrace trace packet: ")))
 	require.Equal(t, "jump input_lan", verdictName(-3, "input_lan"))
 	require.Equal(t, "drop", verdictName(0, ""))
 }

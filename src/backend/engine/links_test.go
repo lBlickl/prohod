@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
+	"github.com/prohod/prohod/src/backend"
+	"github.com/prohod/prohod/src/backend/model"
 
 	"github.com/sagernet/sing-box/common/sharelink"
 	"github.com/stretchr/testify/require"
@@ -84,11 +84,11 @@ func TestRefusalWords(t *testing.T) {
 		message, advice := refusalOf(text, naiveInFull)
 		return message + advice
 	}
-	const slimStub = " (podkop_slim), install podkop-engine-full or rebuild with -tags podkop_full"
+	const slimStub = " (podkop_slim), install prohod-engine-full or rebuild with -tags podkop_full"
 	for _, naiveInFull := range []bool{true, false} {
 		vmess := "vmess outbound is not included in this build" + slimStub
-		require.Equal(t, "vmess outbound is not included in this build: podkop-exp-full has it", words(vmess, naiveInFull))
-		require.Equal(t, "initialize outbound[7]: vmess outbound is not included in this build: podkop-exp-full has it",
+		require.Equal(t, "vmess outbound is not included in this build: prohod has it", words(vmess, naiveInFull))
+		require.Equal(t, "initialize outbound[7]: vmess outbound is not included in this build: prohod has it",
 			words("initialize outbound[7]: "+vmess, naiveInFull))
 		other := "the mKCP transport is not supported"
 		require.Equal(t, other, words(other, naiveInFull))
@@ -96,10 +96,10 @@ func TestRefusalWords(t *testing.T) {
 	}
 	slimNaive := "naive outbound is not included in this build" + slimStub
 	fullNaive := "naive outbound is not included in this build, rebuild with -tags with_naive_outbound"
-	require.Equal(t, "naive outbound is not included in this build: podkop-exp-full has it", words(slimNaive, true))
-	require.Equal(t, "initialize outbound[2]: naive outbound is not included in this build: podkop-exp-full has it", words("initialize outbound[2]: "+slimNaive, true))
+	require.Equal(t, "naive outbound is not included in this build: prohod has it", words(slimNaive, true))
+	require.Equal(t, "initialize outbound[2]: naive outbound is not included in this build: prohod has it", words("initialize outbound[2]: "+slimNaive, true))
 	require.Equal(t, "naive outbound is not included in this build", words(fullNaive, true), "a lab's build: podkop_full without cronet")
-	const nowhere = "naive outbound is not included in this build: no podkop-exp package has it for this router's architecture"
+	const nowhere = "naive outbound is not included in this build: no prohod package has it for this router's architecture"
 	require.Equal(t, nowhere, words(slimNaive, false))
 	require.Equal(t, nowhere, words(fullNaive, false))
 	require.Equal(t, "initialize outbound[2]: "+nowhere, words("initialize outbound[2]: "+fullNaive, false))
@@ -112,15 +112,15 @@ func TestRefusalWords(t *testing.T) {
 // "full", a user "engine") leaves the advice whole: it is put after the secrets are masked.
 func TestCheckLinkWordsTheBuild(t *testing.T) {
 	const leftOut = " outbound is not included in this build"
-	const inFull = ": podkop-exp-full has it"
-	const nowhere = ": no podkop-exp package has it for this router's architecture"
+	const inFull = ": prohod has it"
+	const nowhere = ": no prohod package has it for this router's architecture"
 	for _, link := range []string{
 		"vmess://b831381d-6324-4d53-ad4f-8cda48b30811@192.0.2.1:443?type=ws",
 		"hysteria://example.org:443?auth=full&peer=example.org&upmbps=10&downmbps=50",
 		"anytls://full@example.org:443?sni=example.org",
 	} {
 		err := CheckLink(link, false)
-		if podkop.Build != "slim" {
+		if prohod.Build != "slim" {
 			require.NoError(t, err, link)
 			continue
 		}
@@ -129,9 +129,9 @@ func TestCheckLinkWordsTheBuild(t *testing.T) {
 	for _, link := range []string{"naive+https://engine:full@example.org:443", "naive+https://u:p@example.org:443"} {
 		err := CheckLink(link, false)
 		switch {
-		case podkop.Naive:
+		case prohod.Naive:
 			require.NoError(t, err, link)
-		case naiveInFull && podkop.Build == "slim":
+		case naiveInFull && prohod.Build == "slim":
 			require.EqualError(t, err, "naive"+leftOut+inFull, link)
 		case naiveInFull:
 			// a build with podkop_full and without cronet where the package has it: a lab's only
@@ -147,11 +147,11 @@ func TestCheckLinkWordsTheBuild(t *testing.T) {
 func TestCheckWordsTheWholeConfiguration(t *testing.T) {
 	_, err := Check([]byte(`{"log":{"disabled":true},"outbounds":[{"type":"direct","tag":"direct-out"},` +
 		`{"type":"ssh","tag":"box","server":"192.0.2.2","server_port":22,"user":"u","password":"p"}]}`))
-	if podkop.Build != "slim" {
+	if prohod.Build != "slim" {
 		require.NoError(t, err)
 		return
 	}
-	require.EqualError(t, err, "initialize outbound[1]: ssh outbound is not included in this build: podkop-exp-full has it")
+	require.EqualError(t, err, "initialize outbound[1]: ssh outbound is not included in this build: prohod has it")
 }
 
 // The Tor outbound of an outbound JSON: what sing-box does not permit is told before anything is
@@ -159,7 +159,7 @@ func TestCheckWordsTheWholeConfiguration(t *testing.T) {
 // configuration and keeps the outbound closed: nobody but this question tells the page.
 func TestTorRestrictedOutbound(t *testing.T) {
 	quiet := []byte(`{"type":"tor","tag":"t","extra_args":["--quiet"]}`)
-	if podkop.Build == "slim" {
+	if prohod.Build == "slim" {
 		require.Empty(t, TorRestricted(quiet), "the build has no Tor: that is another refusal")
 		_, err := CheckOutbound(quiet, false)
 		var notIncluded *NotIncluded
@@ -231,13 +231,13 @@ func TestCheckJSON(t *testing.T) {
 	require.ErrorContains(t, CheckJSON([]byte(`{"type":"urltest","outbounds":[]}`), false), "missing")
 	require.Error(t, CheckJSON([]byte(`{"type":"selector","tag":"own","outbounds":["own"]}`), false), "a group of itself")
 	// a Tor outbound is checked with the setting tor_unrestricted
-	if podkop.Build != "slim" {
+	if prohod.Build != "slim" {
 		quiet := []byte(`{"type":"tor","tag":"own","extra_args":["--quiet"]}`)
 		require.EqualError(t, CheckJSON(quiet, false), "extra_args: arguments for tor; the setting tor_unrestricted permits it")
 		require.NoError(t, CheckJSON(quiet, true))
 	}
 	err := CheckJSON([]byte(`{"type":"ssh","server":"192.0.2.2","server_port":22,"user":"u","password":"p"}`), false)
-	if podkop.Build != "slim" {
+	if prohod.Build != "slim" {
 		require.NoError(t, err)
 		return
 	}
@@ -245,7 +245,7 @@ func TestCheckJSON(t *testing.T) {
 	require.ErrorAs(t, err, &notIncluded)
 	require.Equal(t, "ssh", notIncluded.Protocol)
 	require.True(t, notIncluded.Full)
-	require.EqualError(t, err, "ssh outbound is not included in this build: podkop-exp-full has it")
+	require.EqualError(t, err, "ssh outbound is not included in this build: prohod has it")
 	require.EqualError(t, &NotIncluded{Protocol: "ssh", Full: true}, err.Error())
 	// of a link too, and of a whole configuration
 	require.ErrorAs(t, CheckLink("vmess://b831381d-6324-4d53-ad4f-8cda48b30811@192.0.2.1:443?type=ws", false), &notIncluded)

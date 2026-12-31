@@ -11,11 +11,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend"
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/notice"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
-	"github.com/podkop-net/podkop-experimental/src/backend/render"
+	"github.com/prohod/prohod/src/backend"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/notice"
+	"github.com/prohod/prohod/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/render"
 
 	"github.com/stretchr/testify/require"
 )
@@ -74,7 +74,7 @@ func TestBootLeavesServersOut(t *testing.T) {
 	require.True(t, s.Running())
 	require.Equal(t, []string{"routing", "firewall", "dns"}, f.system.take())
 	for _, name := range []string{"one", "two", "three"} {
-		require.True(t, answer(name+".lab.example"), "the names of the rule %s go to podkop", name)
+		require.True(t, answer(name+".lab.example"), "the names of the rule %s go to prohod", name)
 	}
 	codes := func(result Result) map[string]string {
 		found := make(map[string]string)
@@ -89,7 +89,7 @@ func TestBootLeavesServersOut(t *testing.T) {
 	require.Contains(t, left, "two rule_left_refused")
 	require.Contains(t, left, "three rule_left_direct")
 	lost := "4"
-	if podkop.Build == "slim" {
+	if prohod.Build == "slim" {
 		require.Equal(t, "VM|vmess,full;", left["own server_not_in_build"])
 		lost = "5"
 	}
@@ -228,7 +228,7 @@ func TestFakeRefusalsKept(t *testing.T) {
 // for another server: every outbound JSON is built alone then, and is to be built with the setting.
 // The Tor outbound that is refused for something else stays left out with it, and comes back mended.
 func TestFakePermittedTorBesideRefused(t *testing.T) {
-	if podkop.Build == "slim" {
+	if prohod.Build == "slim" {
 		t.Skip("this build has no Tor")
 	}
 	// the program is looked for on the PATH and not started: no sing-box starts here (fakeEngine)

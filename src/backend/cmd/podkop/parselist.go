@@ -12,8 +12,8 @@ import (
 	"io"
 	"os"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
-	"github.com/podkop-net/podkop-experimental/src/backend/subscription"
+	"github.com/prohod/prohod/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/subscription"
 	"github.com/sagernet/sing-box/common/sharelink"
 
 	"github.com/spf13/cobra"

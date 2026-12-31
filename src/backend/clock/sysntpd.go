@@ -9,7 +9,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/uci"
 )
 
 // sysntpd is the router's NTP service as the clock check sees it; a test has its own.

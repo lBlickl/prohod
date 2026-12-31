@@ -6,7 +6,7 @@
       "name": "Trojan policy",
       "id": "ba770d9e01b2cfc322c30f15",
       "notes": [
-        "the provider connects it through relay; podkop connects it directly",
+        "the provider connects it through relay; prohod connects it directly",
         "bind_interface is a setting of the provider's app and is left out",
         "domain_resolver is a setting of the provider's app and is left out",
         "domain_strategy is a setting of the provider's app and is left out",
@@ -35,7 +35,7 @@
       "name": "Trojan plain",
       "id": "030bf638c56b716883ef6f72",
       "notes": [
-        "the provider connects it through direct, which its configuration does not have; podkop connects it directly"
+        "the provider connects it through direct, which its configuration does not have; prohod connects it directly"
       ],
       "link": "trojan://fixture-trojan-sb-2@tr2.example.net:8080?security=none#Trojan%20plain",
       "outbound": {

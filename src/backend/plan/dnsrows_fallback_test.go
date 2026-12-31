@@ -3,7 +3,7 @@ package plan
 import (
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
+	"github.com/prohod/prohod/src/backend/model"
 
 	"github.com/stretchr/testify/require"
 )

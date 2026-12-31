@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/model"
 )
 
 // The tests of the outbounds of a global check run in the backend, as a job (outbound_check_start,
@@ -164,11 +164,11 @@ const stateWaitOfRun = 3 * time.Second
 // outboundReport are the lines of a job as the report shows them at its deadline.
 func outboundReport(check outboundCheck) []string {
 	if !check.Planned {
-		return []string{"⏳ The outbounds were not tested in time: podkop has not told its servers yet; their tests go on in the background (podkop outbound_check_state " + check.ID + ")"}
+		return []string{"⏳ The outbounds were not tested in time: prohod has not told its servers yet; their tests go on in the background (prohod outbound_check_state " + check.ID + ")"}
 	}
 	lines := check.Lines
 	if check.Pending > 0 {
-		lines = append(lines, "⏳ "+strconv.Itoa(check.Pending)+" of "+strconv.Itoa(len(check.Items))+" not tested in time: their tests go on in the background (podkop outbound_check_state "+check.ID+")")
+		lines = append(lines, "⏳ "+strconv.Itoa(check.Pending)+" of "+strconv.Itoa(len(check.Items))+" not tested in time: their tests go on in the background (prohod outbound_check_state "+check.ID+")")
 	}
 	return lines
 }

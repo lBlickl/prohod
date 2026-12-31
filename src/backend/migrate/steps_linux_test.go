@@ -37,7 +37,7 @@ config section 'main'
 const settings2 = `
 config settings 'settings'
 	option dns_type 'udp'
-	option cache_path '/usr/share/podkop/cache.db'
+	option cache_path '/usr/share/prohod/cache.db'
 	option config_version '2'
 	option urltest_defaults '0.8.10'
 
@@ -59,7 +59,7 @@ func router(t *testing.T, text string) place {
 	t.Helper()
 	root := t.TempDir()
 	require.NoError(t, os.MkdirAll(root+"/etc/config", 0o755))
-	place := place{settingsPath: root + "/etc/config/podkop", root: root}
+	place := place{settingsPath: root + "/etc/config/prohod", root: root}
 	require.NoError(t, os.WriteFile(place.settingsPath, []byte(text), 0o600))
 	return place
 }
@@ -131,15 +131,15 @@ func TestInstall(t *testing.T) {
 	notes, err := place.installed(t)
 	require.NoError(t, err)
 	require.Equal(t, []string{
-		"the settings of podkop as they were are kept as /etc/config/podkop.pre-0.8.8",
-		"the cache file moved from /tmp/sing-box/cache.db to /usr/share/podkop/cache.db",
-		"the settings were converted to the format 2: the old file is /etc/config/podkop.pre-0.8.8",
+		"the settings of prohod as they were are kept as /etc/config/prohod.pre-0.8.8",
+		"the cache file moved from /tmp/sing-box/cache.db to /usr/share/prohod/cache.db",
+		"the settings were converted to the format 2: the old file is /etc/config/prohod.pre-0.8.8",
 	}, notes)
 	require.Equal(t, settings2, "\n"+place.read(t))
 	require.Equal(t, map[string]string{
 		// as it was before anything was changed, byte for byte: the way back to podkop 0.7
-		"/etc/config/podkop.pre-0.8.8": settings07,
-		"/usr/share/podkop/cache.db":   "the cache",
+		"/etc/config/prohod.pre-0.8.8": settings07,
+		"/usr/share/prohod/cache.db":   "the cache",
 	}, place.files(t))
 
 	// a second run has nothing to do
@@ -167,18 +167,18 @@ func TestInstallCutShort(t *testing.T) {
 		_, err := place.installed(t)
 		require.NoError(t, err)
 		require.Equal(t, settings2, "\n"+place.read(t), "cut short after %d steps", count)
-		require.Equal(t, map[string]string{"/etc/config/podkop.pre-0.8.8": settings07, "/usr/share/podkop/cache.db": "the cache"}, place.files(t))
+		require.Equal(t, map[string]string{"/etc/config/prohod.pre-0.8.8": settings07, "/usr/share/prohod/cache.db": "the cache"}, place.files(t))
 	}
 }
 
 // The settings of the package: of the format already. The one change is the mark of the server check.
 func TestInstallNewSettings(t *testing.T) {
 	t.Parallel()
-	place := router(t, "config settings 'settings'\n\toption config_version '2'\n\toption cache_path '/usr/share/podkop/cache.db'\n")
+	place := router(t, "config settings 'settings'\n\toption config_version '2'\n\toption cache_path '/usr/share/prohod/cache.db'\n")
 	notes, err := place.installed(t)
 	require.NoError(t, err)
 	require.Empty(t, notes)
-	require.Equal(t, "config settings 'settings'\n\toption config_version '2'\n\toption cache_path '/usr/share/podkop/cache.db'\n\toption urltest_defaults '0.8.10'\n", place.read(t))
+	require.Equal(t, "config settings 'settings'\n\toption config_version '2'\n\toption cache_path '/usr/share/prohod/cache.db'\n\toption urltest_defaults '0.8.10'\n", place.read(t))
 	require.Empty(t, place.files(t), "no copy")
 }
 
@@ -228,7 +228,7 @@ func TestKeepOldSettings(t *testing.T) {
 		require.NoError(t, os.Chmod(place.settingsPath, 0o640))
 		require.NoError(t, os.Chtimes(place.settingsPath, then, then))
 		if test.there != "" {
-			place.file(t, "/etc/config/podkop.pre-0.8.8", test.there)
+			place.file(t, "/etc/config/prohod.pre-0.8.8", test.there)
 		}
 		notes, err := stepNamed(t, "copy of the old settings").run(place)
 		require.NoError(t, err, test.name)
@@ -236,14 +236,14 @@ func TestKeepOldSettings(t *testing.T) {
 		switch {
 		case test.kept:
 			require.Len(t, notes, 1, test.name)
-			require.Equal(t, map[string]string{"/etc/config/podkop.pre-0.8.8": test.text}, place.files(t), test.name)
+			require.Equal(t, map[string]string{"/etc/config/prohod.pre-0.8.8": test.text}, place.files(t), test.name)
 			info, err := os.Stat(Backup(place.settingsPath))
 			require.NoError(t, err)
 			require.Equal(t, os.FileMode(0o640), info.Mode(), test.name)
 			require.True(t, info.ModTime().Equal(then), test.name)
 		case test.there != "":
 			require.Empty(t, notes, test.name)
-			require.Equal(t, map[string]string{"/etc/config/podkop.pre-0.8.8": test.there}, place.files(t), test.name)
+			require.Equal(t, map[string]string{"/etc/config/prohod.pre-0.8.8": test.there}, place.files(t), test.name)
 		default:
 			require.Empty(t, notes, test.name)
 			require.Empty(t, place.files(t), test.name)
@@ -296,12 +296,12 @@ func TestInstallStepFails(t *testing.T) {
 	place.file(t, "/tmp/sing-box/cache.db", "the cache")
 	// where the directory of the cache file is to be made is a file
 	require.NoError(t, os.MkdirAll(place.root+"/usr/share", 0o755))
-	require.NoError(t, os.WriteFile(place.root+"/usr/share/podkop", nil, 0o600))
+	require.NoError(t, os.WriteFile(place.root+"/usr/share/prohod", nil, 0o600))
 	notes, err := place.installed(t)
 	require.ErrorContains(t, err, "the cache file was not moved: ")
 	require.Equal(t, []string{
-		"the settings of podkop as they were are kept as /etc/config/podkop.pre-0.8.8",
-		"the settings were converted to the format 2: the old file is /etc/config/podkop.pre-0.8.8",
+		"the settings of prohod as they were are kept as /etc/config/prohod.pre-0.8.8",
+		"the settings were converted to the format 2: the old file is /etc/config/prohod.pre-0.8.8",
 	}, notes)
 	require.Equal(t, settings2, "\n"+place.read(t))
 	content, err := os.ReadFile(place.root + "/tmp/sing-box/cache.db")
@@ -345,29 +345,29 @@ func TestMoveCache(t *testing.T) {
 		filesBehind map[string]string
 	}{
 		{"0.7's default: to flash", "/tmp/sing-box/cache.db", map[string]string{"/tmp/sing-box/cache.db": "c"},
-			"/usr/share/podkop/cache.db", "the cache file moved from /tmp/sing-box/cache.db to /usr/share/podkop/cache.db", map[string]string{"/usr/share/podkop/cache.db": "c"}},
+			"/usr/share/prohod/cache.db", "the cache file moved from /tmp/sing-box/cache.db to /usr/share/prohod/cache.db", map[string]string{"/usr/share/prohod/cache.db": "c"}},
 		{"in RAM, chosen", "/tmp/sing-box/mine.db", map[string]string{"/tmp/sing-box/mine.db": "c"},
-			"/var/run/podkop/mine.db", "the cache file moved from /tmp/sing-box/mine.db to /var/run/podkop/mine.db", map[string]string{"/var/run/podkop/mine.db": "c"}},
+			"/var/run/prohod/mine.db", "the cache file moved from /tmp/sing-box/mine.db to /var/run/prohod/mine.db", map[string]string{"/var/run/prohod/mine.db": "c"}},
 		{"on flash", "/usr/share/sing-box/cache.db", map[string]string{"/usr/share/sing-box/cache.db": "c"},
-			"/usr/share/podkop/cache.db", "the cache file moved from /usr/share/sing-box/cache.db to /usr/share/podkop/cache.db", map[string]string{"/usr/share/podkop/cache.db": "c"}},
+			"/usr/share/prohod/cache.db", "the cache file moved from /usr/share/sing-box/cache.db to /usr/share/prohod/cache.db", map[string]string{"/usr/share/prohod/cache.db": "c"}},
 		{"another name, deeper, with a space", "/tmp/sing-box/deep/my cache", map[string]string{"/tmp/sing-box/deep/my cache": "c"},
-			"/var/run/podkop/deep/my cache", "the cache file moved from /tmp/sing-box/deep/my cache to /var/run/podkop/deep/my cache", map[string]string{"/var/run/podkop/deep/my cache": "c"}},
-		{"a file is there", "/tmp/sing-box/cache.db", map[string]string{"/tmp/sing-box/cache.db": "old", "/usr/share/podkop/cache.db": "new"},
-			"/usr/share/podkop/cache.db", "", map[string]string{"/tmp/sing-box/cache.db": "old", "/usr/share/podkop/cache.db": "new"}},
+			"/var/run/prohod/deep/my cache", "the cache file moved from /tmp/sing-box/deep/my cache to /var/run/prohod/deep/my cache", map[string]string{"/var/run/prohod/deep/my cache": "c"}},
+		{"a file is there", "/tmp/sing-box/cache.db", map[string]string{"/tmp/sing-box/cache.db": "old", "/usr/share/prohod/cache.db": "new"},
+			"/usr/share/prohod/cache.db", "", map[string]string{"/tmp/sing-box/cache.db": "old", "/usr/share/prohod/cache.db": "new"}},
 		{"no file", "/tmp/sing-box/cache.db", map[string]string{"/tmp/sing-box/other.db": "c"},
-			"/usr/share/podkop/cache.db", "", map[string]string{"/tmp/sing-box/other.db": "c"}},
+			"/usr/share/prohod/cache.db", "", map[string]string{"/tmp/sing-box/other.db": "c"}},
 		{"a directory", "/tmp/sing-box/d", map[string]string{"/tmp/sing-box/d/x": "c"},
-			"/var/run/podkop/d", "", map[string]string{"/tmp/sing-box/d/x": "c"}},
+			"/var/run/prohod/d", "", map[string]string{"/tmp/sing-box/d/x": "c"}},
 		{"the directory itself", "/tmp/sing-box/", map[string]string{"/tmp/sing-box/x": "c"},
-			"/var/run/podkop/", "", map[string]string{"/tmp/sing-box/x": "c"}},
+			"/var/run/prohod/", "", map[string]string{"/tmp/sing-box/x": "c"}},
 		{"a place of one's own", "/mnt/usb/cache.db", map[string]string{"/mnt/usb/cache.db": "c"},
 			"/mnt/usb/cache.db", "", map[string]string{"/mnt/usb/cache.db": "c"}},
-		{"the backend's own", "/usr/share/podkop/cache.db", map[string]string{"/usr/share/podkop/cache.db": "c"},
-			"/usr/share/podkop/cache.db", "", map[string]string{"/usr/share/podkop/cache.db": "c"}},
+		{"the backend's own", "/usr/share/prohod/cache.db", map[string]string{"/usr/share/prohod/cache.db": "c"},
+			"/usr/share/prohod/cache.db", "", map[string]string{"/usr/share/prohod/cache.db": "c"}},
 		{"another directory of a like name", "/tmp/sing-box2/cache.db", map[string]string{"/tmp/sing-box2/cache.db": "c"},
 			"/tmp/sing-box2/cache.db", "", map[string]string{"/tmp/sing-box2/cache.db": "c"}},
 		{"a line break at the end", "/tmp/sing-box/cache.db\n", map[string]string{"/tmp/sing-box/cache.db": "c"},
-			"/usr/share/podkop/cache.db", "the cache file moved from /tmp/sing-box/cache.db to /usr/share/podkop/cache.db", map[string]string{"/usr/share/podkop/cache.db": "c"}},
+			"/usr/share/prohod/cache.db", "the cache file moved from /tmp/sing-box/cache.db to /usr/share/prohod/cache.db", map[string]string{"/usr/share/prohod/cache.db": "c"}},
 	} {
 		place := router(t, settings(test.path))
 		for path, content := range test.files {
@@ -415,10 +415,10 @@ func TestMoveCacheSettingsNotWritten(t *testing.T) {
 	asNobody(t, place.root, func() {
 		notes, err := stepNamed(t, "cache file").run(place)
 		require.ErrorIs(t, err, os.ErrPermission)
-		require.Equal(t, []string{"the cache file moved from /tmp/sing-box/cache.db to /usr/share/podkop/cache.db"}, notes)
+		require.Equal(t, []string{"the cache file moved from /tmp/sing-box/cache.db to /usr/share/prohod/cache.db"}, notes)
 	})
 	require.Equal(t, text, place.read(t))
-	require.Equal(t, map[string]string{"/usr/share/podkop/cache.db": "c"}, place.files(t))
+	require.Equal(t, map[string]string{"/usr/share/prohod/cache.db": "c"}, place.files(t))
 }
 
 // A file moved to another file system is there with its content, its mode and its time, and no
@@ -454,7 +454,7 @@ func TestMoveAcross(t *testing.T) {
 // container: the rename fails there, and the file is moved all the same.
 func TestMoveFileToAnotherFileSystem(t *testing.T) {
 	t.Parallel()
-	other, err := os.MkdirTemp("/dev/shm", "podkop-test-*")
+	other, err := os.MkdirTemp("/dev/shm", "prohod-test-*")
 	if err != nil {
 		t.Skip("no /dev/shm: ", err)
 	}
@@ -526,7 +526,7 @@ func TestFileAtOnce(t *testing.T) {
 		}
 		group.Wait()
 		require.Len(t, all, 1, "converted once")
-		require.Equal(t, map[string]string{"/etc/config/podkop.pre-0.8.8": settings07}, place.files(t))
+		require.Equal(t, map[string]string{"/etc/config/prohod.pre-0.8.8": settings07}, place.files(t))
 	}
 }
 

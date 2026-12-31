@@ -7,8 +7,8 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/uci"
 	E "github.com/sagernet/sing/common/exceptions"
 )
 
@@ -91,7 +91,7 @@ func keepOldSettings(place place) ([]string, error) {
 		}
 		kept, err := keepOld(place.settingsPath)
 		if kept {
-			notes = append(notes, "the settings of podkop as they were are kept as "+Backup(place.settingsPath))
+			notes = append(notes, "the settings of prohod as they were are kept as "+Backup(place.settingsPath))
 		}
 		return err
 	})
@@ -114,6 +114,10 @@ func deleteGone(place place) ([]string, error) {
 var movedDirs = [][2]string{
 	{"/tmp/sing-box/", dataplane.RunDir + "/"},
 	{"/usr/share/sing-box/", dataplane.DataDir + "/"},
+	// Directories of the replaced Podkop packages: settings imported or left from one point
+	// to Prohod directories instead, never at files podkop still uses.
+	{"/usr/share/podkop/", dataplane.DataDir + "/"},
+	{"/var/run/podkop/", dataplane.RunDir + "/"},
 }
 
 // cache07 is the cache file podkop 0.7 had by default, in RAM: its default config file named it,
@@ -224,17 +228,20 @@ func convertFormat(place place) ([]string, error) {
 // saved) are deleted, and the defaults of the backend apply. URLs and an interval set by hand
 // stay. settings.urltest_defaults tells that it was done.
 func checkDefaults(place place) ([]string, error) {
-	return nil, editSettings(place, func(settings *uci.Section) {
-		if value(settings, "urltest_defaults") != "" {
-			return
+	return nil, editSettings(place, applyCheckDefaults)
+}
+
+// applyCheckDefaults is the in-memory part of the server check step (also run by import).
+func applyCheckDefaults(settings *uci.Section) {
+	if value(settings, "urltest_defaults") != "" {
+		return
+	}
+	for name, old := range map[string]string{"urltest_testing_url": "https://www.gstatic.com/generate_204", "urltest_check_interval": "3m"} {
+		if value(settings, name) == old {
+			settings.Delete(name)
 		}
-		for name, old := range map[string]string{"urltest_testing_url": "https://www.gstatic.com/generate_204", "urltest_check_interval": "3m"} {
-			if value(settings, name) == old {
-				settings.Delete(name)
-			}
-		}
-		settings.Set("urltest_defaults", "0.8.10")
-	})
+	}
+	settings.Set("urltest_defaults", "0.8.10")
 }
 
 // editSettings changes the section settings of the settings file; a file without one, or with one

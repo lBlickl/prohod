@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/uci"
 
 	"golang.org/x/net/publicsuffix"
 )

@@ -1,4 +1,4 @@
-$ podkop get_status
+$ prohod get_status
 # the backend runs and has no result yet
 exit 0
 --- stdout

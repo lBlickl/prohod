@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/uci"
 
 	"github.com/stretchr/testify/require"
 )
@@ -187,7 +187,7 @@ func TestDeviceReport(t *testing.T) {
 
 	// IPv6 past podkop
 	config.Settings.IPv6Routing = model.IPv6Bypass
-	require.Contains(t, report("2001:db8:1::50"), "IPv6 traffic goes past podkop")
+	require.Contains(t, report("2001:db8:1::50"), "IPv6 traffic goes past prohod")
 	_, ok := deviceReport(config, routerIPv6, "word")
 	require.False(t, ok)
 }

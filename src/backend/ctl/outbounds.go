@@ -10,9 +10,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/plan"
 )
 
 // outboundWait bounds a test of an outbound with one URL: global_check has to come within the
@@ -101,7 +101,7 @@ func planOutbounds(caller *engineCaller, config *model.Config) outboundPlan {
 		Proxies map[string]clashProxy `json:"proxies"`
 	}
 	if json.Unmarshal(content, &listed) != nil || len(listed.Proxies) == 0 {
-		return outboundPlan{failure: "❌ The outbounds could not be tested: podkop does not tell its servers"}
+		return outboundPlan{failure: "❌ The outbounds could not be tested: prohod does not tell its servers"}
 	}
 	var tests []outboundTest
 	var refused []string

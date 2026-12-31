@@ -1,4 +1,4 @@
-package podkop
+package prohod
 
 import (
 	"go/parser"

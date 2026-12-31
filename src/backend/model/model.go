@@ -11,10 +11,10 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/dataplane"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/migrate"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/migrate"
+	"github.com/prohod/prohod/src/backend/uci"
 	E "github.com/sagernet/sing/common/exceptions"
 )
 

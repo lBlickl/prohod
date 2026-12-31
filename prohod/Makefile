@@ -1,0 +1,149 @@
+include $(TOPDIR)/rules.mk
+
+PKG_NAME:=prohod
+PKG_VERSION:=$(patsubst v%,%,$(if $(PROHOD_VERSION),$(PROHOD_VERSION),0.1.0))
+PKG_RELEASE:=1
+
+PKG_MAINTAINER:=Prohod <dev@prohod.invalid>
+# The backend is GPL-2.0-or-later; the binary links sing-box, which is GPL-3.0-or-later.
+PKG_LICENSE:=GPL-2.0-or-later GPL-3.0-or-later
+
+PKG_BUILD_DEPENDS:=golang/host
+PKG_BUILD_PARALLEL:=1
+PKG_BUILD_FLAGS:=no-mips16
+
+# src/backend of this repository: next to this directory in a checkout, or copied into it
+# where the package is built alone in an OpenWrt package tree.
+BACKEND_DIR:=$(firstword $(wildcard $(CURDIR)/src/backend $(CURDIR)/../src/backend))
+
+GO_PKG:=github.com/prohod/prohod/src/backend
+# The Go command package directory stays cmd/podkop for build scripts that cross-compile ./cmd/podkop;
+# the binary installed on the router is /usr/bin/prohod.
+GO_PKG_BUILD_PKG:=$(GO_PKG)/cmd/podkop
+# Pure Go (CGO_ENABLED=0), rich protocol set in one package: podkop_slim together with
+# podkop_full selects the engine's pfull mode without Chromium/cronet (no with_naive_outbound).
+# with_trusttunnel, with_mieru and prohod_servers are tags of our engine fork and are ignored by
+# the baseline sing-box engine until our engine module is wired into go.mod.
+GO_PKG_TAGS:=with_quic,with_utls,with_clash_api,with_wireguard,with_gvisor,with_trusttunnel,with_mieru,prohod_servers,podkop_slim,podkop_full,badlinkname,tfogo_checklinkname0
+GO_PKG_LDFLAGS:=-checklinkname=0
+
+# On 32-bit little-endian MIPS the binary has assembly of other authors for ChaCha20 (MIT) and
+# Poly1305 (BSD-3-Clause), whose licences ask to go with it: files/NOTICE.mipsle.
+MIPSLE:=$(filter mipsel,$(ARCH))
+ifneq ($(MIPSLE),)
+PKG_LICENSE_FILES+=NOTICE.mipsle
+endif
+LICENSES_DIR:=/usr/share/licenses/prohod
+
+ENGINE_BASE:=$(shell sed -n 's|^require github.com/sagernet/sing-box v||p;s|^[[:space:]]*github.com/sagernet/sing-box v\([^ ]*\)$$|\1|p' $(BACKEND_DIR)/go.mod | head -n 1)
+ENGINE_COMMIT:=$(shell sed -n 's|^replace github.com/sagernet/sing-box => .*-\([0-9a-f]\{12\}\)$$|\1|p' $(BACKEND_DIR)/go.mod)
+# Release of the sing-box engine fork pinned by go.mod (version.go TestEngineReleaseOfGoMod
+# checks this against the release comment of the replace line in go.mod).
+ENGINE_RELEASE:=r36
+GO_PKG_LDFLAGS_X:=$(GO_PKG).Version=$(PKG_VERSION) \
+	$(GO_PKG).EngineRelease=$(ENGINE_RELEASE) \
+	github.com/sagernet/sing-box/constant.Version=$(ENGINE_BASE)-pdk-$(ENGINE_COMMIT)
+
+include $(INCLUDE_DIR)/package.mk
+include $(TOPDIR)/feeds/packages/lang/golang/golang-package.mk
+
+define Package/prohod
+	SECTION:=net
+	CATEGORY:=Network
+	TITLE:=Prohod domain routing (sing-box inside)
+	URL:=https://github.com/OWNER/prohod
+	DEPENDS:=$(GO_ARCH_DEPENDS) +ca-bundle +kmod-nft-tproxy +kmod-nft-fib +kmod-nf-conntrack-netlink
+	# Conflict with and replace the old services and pages so an old backend cannot fight
+	# Prohod over dnsmasq, nftables or routing rules. OpenWrt's conffile handling and prerm
+	# do not delete the user's old /etc/config/podkop, which uci-defaults imports once.
+	CONFLICTS:=podkop podkop-exp podkop-exp-full podkop-engine podkop-engine-full luci-app-podkop luci-app-podkop-exp https-dns-proxy nextdns luci-app-xray
+endef
+
+define Package/prohod/description
+	Domain routing with Prohod. One program: the Prohod backend in Go with sing-box built
+	in as a library, serving its own LuCI page and UCI configuration /etc/config/prohod.
+endef
+
+define Package/prohod/conffiles
+/etc/config/prohod
+endef
+
+define Build/Prepare
+	$(INSTALL_DIR) $(PKG_BUILD_DIR)
+	$(CP) $(BACKEND_DIR)/. $(PKG_BUILD_DIR)/
+	$(if $(MIPSLE),$(CP) ./files/NOTICE.mipsle $(PKG_BUILD_DIR)/)
+endef
+
+define Package/prohod/postinst
+#!/bin/sh
+[ -n "$${IPKG_INSTROOT}" ] && exit 0
+# Migrate /etc/config/podkop once on a fresh install (or if no prohod settings exist yet);
+# the old file is left untouched as a backup. migrate also applies in-place steps to an
+# existing /etc/config/prohod. Before default_postinst starts the service where uci-defaults
+# already ran, this is a no-op for settings that are already in format 2.
+if [ ! -s /etc/config/prohod ] && [ -f /etc/config/podkop ] && [ -x /usr/bin/prohod ]; then
+	/usr/bin/prohod import_podkop 2>&1 | logger -t prohod
+	logger -t prohod "settings imported from /etc/config/podkop; the original file remains at /etc/config/podkop"
+fi
+[ -f /etc/config/prohod ] && chmod 0600 /etc/config/prohod
+/usr/bin/prohod migrate 2>&1 | logger -t prohod
+/etc/init.d/prohod-early enable
+if /etc/init.d/prohod running; then /etc/init.d/prohod restart; else /etc/init.d/prohod start; fi
+nft list table inet fw4 > /dev/null 2>&1 && /etc/init.d/firewall reload > /dev/null 2>&1
+sync
+exit 0
+endef
+
+define Package/prohod/prerm
+#!/bin/sh
+[ -n "$${IPKG_INSTROOT}" ] && exit 0
+grep -q '^105 prohod$$' /etc/iproute2/rt_tables 2> /dev/null && sed -i '/^105 prohod$$/d' /etc/iproute2/rt_tables
+if [ "$${PKG_UPGRADE}" != 1 ]; then
+	rm -rf /usr/share/prohod/ui /usr/share/prohod/ui.new /usr/share/prohod/ui.old /usr/share/prohod/ui.builtin
+	rm -f /var/state/prohod-ntp /var/state/prohod-ntp-synced /etc/prohod-time
+	rm -rf /usr/share/prohod/subscriptions
+fi
+if [ "$$(uci -q get firewall.prohod.path)" = /usr/share/prohod/fw4-include.sh ]; then
+	uci -q delete firewall.prohod && uci -q commit firewall
+fi
+exit 0
+endef
+
+define Package/prohod/postrm
+#!/bin/sh
+[ -n "$${IPKG_INSTROOT}" ] && exit 0
+[ ! -e /usr/share/nftables.d/chain-pre/input/30-prohod.nft ] && nft list table inet fw4 > /dev/null 2>&1 &&
+	/etc/init.d/firewall reload > /dev/null 2>&1
+exit 0
+endef
+
+define Package/prohod/install
+	$(INSTALL_DIR) $(1)/usr/bin
+	$(INSTALL_BIN) $(GO_PKG_BUILD_BIN_DIR)/podkop $(1)/usr/bin/prohod
+
+	$(INSTALL_DIR) $(1)/usr/share/prohod
+	$(CP) ./files/usr/share/prohod/yacd $(1)/usr/share/prohod/
+	$(INSTALL_DATA) ./files/usr/share/prohod/fw4-include.sh $(1)/usr/share/prohod/fw4-include.sh
+	$(INSTALL_DIR) $(1)/usr/share/nftables.d/chain-pre/input
+	$(INSTALL_DATA) ./files/usr/share/nftables.d/chain-pre/input/30-prohod.nft $(1)/usr/share/nftables.d/chain-pre/input/30-prohod.nft
+	$(INSTALL_DIR) $(1)/etc/config
+	$(INSTALL_CONF) ./files/etc/config/prohod $(1)/etc/config/prohod
+	chmod 0600 $(1)/etc/config/prohod
+	$(INSTALL_DIR) $(1)/etc/init.d
+	$(INSTALL_BIN) ./files/etc/init.d/prohod $(1)/etc/init.d/prohod
+	$(INSTALL_BIN) ./files/etc/init.d/prohod-early $(1)/etc/init.d/prohod-early
+	$(INSTALL_DIR) $(1)/etc/uci-defaults
+	$(INSTALL_BIN) ./files/etc/uci-defaults/99-prohod $(1)/etc/uci-defaults/99-prohod
+	$(INSTALL_DIR) $(1)/etc/hotplug.d/iface
+	$(INSTALL_DATA) ./files/etc/hotplug.d/iface/50-prohod $(1)/etc/hotplug.d/iface/50-prohod
+	$(INSTALL_DIR) $(1)/etc/hotplug.d/ntp
+	$(INSTALL_DATA) ./files/etc/hotplug.d/ntp/60-prohod $(1)/etc/hotplug.d/ntp/60-prohod
+	$(INSTALL_DIR) $(1)/lib/upgrade
+	$(INSTALL_DATA) ./files/lib/upgrade/prohod.sh $(1)/lib/upgrade/prohod.sh
+	$(INSTALL_DIR) $(1)/lib/upgrade/keep.d
+	$(INSTALL_DATA) ./files/lib/upgrade/keep.d/prohod $(1)/lib/upgrade/keep.d/prohod
+	$(if $(MIPSLE),$(INSTALL_DIR) $(1)$(LICENSES_DIR))
+	$(if $(MIPSLE),$(INSTALL_DATA) ./files/NOTICE.mipsle $(1)$(LICENSES_DIR)/)
+endef
+
+$(eval $(call BuildPackage,prohod))

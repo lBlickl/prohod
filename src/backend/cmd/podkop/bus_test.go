@@ -13,16 +13,16 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend"
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/btstats"
-	"github.com/podkop-net/podkop-experimental/src/backend/ctl"
-	"github.com/podkop-net/podkop-experimental/src/backend/detect"
-	"github.com/podkop-net/podkop-experimental/src/backend/diag"
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
-	"github.com/podkop-net/podkop-experimental/src/backend/notice"
-	"github.com/podkop-net/podkop-experimental/src/backend/supervisor"
-	"github.com/podkop-net/podkop-experimental/src/backend/ubus"
+	"github.com/prohod/prohod/src/backend"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/btstats"
+	"github.com/prohod/prohod/src/backend/ctl"
+	"github.com/prohod/prohod/src/backend/detect"
+	"github.com/prohod/prohod/src/backend/diag"
+	"github.com/prohod/prohod/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/notice"
+	"github.com/prohod/prohod/src/backend/supervisor"
+	"github.com/prohod/prohod/src/backend/ubus"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sys/cpu"
 )
@@ -161,7 +161,7 @@ func TestBusForceDetect(t *testing.T) {
 // object. A method the ACL does not name is denied to the page, and the denial is easy to miss: the
 // page goes on without what it asked for.
 func TestBusMethodsInACL(t *testing.T) {
-	const path = "luci-app-podkop/root/usr/share/rpcd/acl.d/luci-app-podkop.json"
+	const path = "luci-app-prohod/root/usr/share/rpcd/acl.d/luci-app-prohod.json"
 	content, err := os.ReadFile("../../../../" + path)
 	if os.IsNotExist(err) {
 		t.Skip("no ACL of the package next to the backend")
@@ -169,16 +169,20 @@ func TestBusMethodsInACL(t *testing.T) {
 	require.NoError(t, err)
 	var acl map[string]struct {
 		Read struct {
+			File map[string][]string `json:"file"`
 			Ubus map[string][]string `json:"ubus"`
 		} `json:"read"`
 		Write struct {
+			File map[string][]string `json:"file"`
 			Ubus map[string][]string `json:"ubus"`
 		} `json:"write"`
 	}
 	require.NoError(t, json.Unmarshal(content, &acl))
-	group := acl["luci-app-podkop"]
+	group, ok := acl["luci-app-prohod"]
+	require.True(t, ok, "the ACL has no luci-app-prohod group")
 	table := methods(fixedTraffic{})
 	object := ctl.BusObject(ctl.Environment{}, api.Direct{}, table)
+	require.Equal(t, "prohod", object.Name)
 	onBus := 0
 	for class, granted := range map[ctl.Class][]string{ctl.Read: group.Read.Ubus[object.Name], ctl.Write: group.Write.Ubus[object.Name]} {
 		var names []string
@@ -195,6 +199,19 @@ func TestBusMethodsInACL(t *testing.T) {
 	// the probe sends real connections: it is an action, reading what it found is not
 	require.Contains(t, group.Read.Ubus[object.Name], "detect")
 	require.Contains(t, group.Write.Ubus[object.Name], "force_detect")
+
+	// Read ACL: no file exec at all (so no CLI fallback of /usr/bin/prohod or service control),
+	// ubus run is granted and run_write is not.
+	require.Empty(t, group.Read.File, "read ACL grants file rights: %v", group.Read.File)
+	require.Contains(t, group.Read.Ubus[object.Name], "run")
+	require.NotContains(t, group.Read.Ubus[object.Name], "run_write")
+	require.NotContains(t, group.Write.Ubus[object.Name], "run")
+
+	// Write ACL: CLI/service fallback and run_write live only here.
+	require.Equal(t, []string{"exec"}, group.Write.File["/usr/bin/prohod"])
+	require.Equal(t, []string{"exec"}, group.Write.File["/etc/init.d/prohod"])
+	require.Len(t, group.Write.File, 2, "write ACL grants exec on more files than the binary and init script")
+	require.Contains(t, group.Write.Ubus[object.Name], "run_write")
 }
 
 // Each method of the table is there once and tells what it is and what it does; a command answers in
@@ -230,7 +247,7 @@ func TestCommandsOfTheProgramApart(t *testing.T) {
 			continue
 		}
 		for _, name := range method.Names() {
-			require.False(t, own[name], "podkop %s is a command of the program and of the CLI both", name)
+			require.False(t, own[name], "prohod %s is a command of the program and of the CLI both", name)
 			require.False(t, ownCommand(name), name)
 		}
 	}
@@ -254,15 +271,15 @@ func TestCheckLinksWithTheEngine(t *testing.T) {
 	require.True(t, results[0].OK)
 	require.False(t, results[1].OK)
 	require.Contains(t, results[1].Error, "mKCP")
-	if podkop.Build != "slim" {
+	if prohod.Build != "slim" {
 		require.True(t, results[2].OK, results[2].Error)
 		return
 	}
 	// the slim build says what it has not and the package that has it, without the advice of
 	// the engine's own packages
 	require.False(t, results[2].OK)
-	require.Equal(t, "vmess outbound is not included in this build: podkop-exp-full has it", results[2].Error)
-	require.NotContains(t, results[2].Error, "podkop-engine-full")
+	require.Equal(t, "vmess outbound is not included in this build: prohod has it", results[2].Error)
+	require.NotContains(t, results[2].Error, "prohod-engine-full")
 }
 
 // The page offers the protocols of podkop-exp-full (FULL_OFFERED_PROTOCOLS of
@@ -289,7 +306,7 @@ func TestPageFeaturesFullOutbounds(t *testing.T) {
 	) {
 		require.Equal(t, full, result.OK, "link %d: %s", index, result.Error)
 		if !full {
-			require.True(t, strings.HasSuffix(result.Error, " outbound is not included in this build: podkop-exp-full has it"), result.Error)
+			require.True(t, strings.HasSuffix(result.Error, " outbound is not included in this build: prohod has it"), result.Error)
 		}
 	}
 	naive := check("naive+https://u:p@192.0.2.1:443")[0]
@@ -297,13 +314,13 @@ func TestPageFeaturesFullOutbounds(t *testing.T) {
 	if !naive.OK {
 		require.True(t, strings.HasPrefix(naive.Error, "naive outbound is not included in this build"), naive.Error)
 	}
-	require.Equal(t, podkop.Build != "slim", full, podkop.Build)
+	require.Equal(t, prohod.Build != "slim", full, prohod.Build)
 }
 
 // The memory the page shows is that of the whole process: NaiveProxy's stack takes its own past Go.
 func TestResidentMemory(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "status")
-	require.NoError(t, os.WriteFile(path, []byte("Name:\tpodkop\nVmHWM:\t   61234 kB\nVmRSS:\t   51200 kB\nThreads:\t9\n"), 0o644))
+	require.NoError(t, os.WriteFile(path, []byte("Name:\tprohod\nVmHWM:\t   61234 kB\nVmRSS:\t   51200 kB\nThreads:\t9\n"), 0o644))
 	require.Equal(t, uint64(50<<20), residentMemory(path))
 	require.Zero(t, residentMemory(path+".none"))
 
@@ -339,7 +356,7 @@ func TestCheckJSONWithTheEngine(t *testing.T) {
 	var results []ctl.LinkCheck
 	require.NoError(t, json.Unmarshal(output.Bytes(), &results))
 	require.True(t, results[0].OK, results[0].Error)
-	require.Equal(t, podkop.Build != "slim", results[1].OK)
+	require.Equal(t, prohod.Build != "slim", results[1].OK)
 	if !results[1].OK {
 		require.Equal(t, notice.ServerNotInBuild, results[1].Code)
 		require.Equal(t, []string{"ssh", "full"}, results[1].Args)
@@ -382,7 +399,7 @@ func TestCheckHelloInUse(t *testing.T) {
 // The outbound JSON is checked with the setting tor_unrestricted of the settings, as the backend
 // takes it, by check_links and by podkop device.
 func TestPermittedTorWithTheEngine(t *testing.T) {
-	if podkop.Build == "slim" {
+	if prohod.Build == "slim" {
 		t.Skip("this build has no Tor")
 	}
 	const outbound = `{"type":"tor","extra_args":["--quiet"]}`

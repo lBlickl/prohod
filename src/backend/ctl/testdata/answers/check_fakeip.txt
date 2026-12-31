@@ -1,4 +1,4 @@
-$ podkop check_fakeip
+$ prohod check_fakeip
 # the router's name is answered from FakeIP and its connection reaches sing-box
 exit 0
 --- stdout

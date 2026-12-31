@@ -6,8 +6,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/dnsmasq"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/dnsmasq"
 
 	mDNS "github.com/miekg/dns"
 )

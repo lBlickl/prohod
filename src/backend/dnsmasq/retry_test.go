@@ -9,12 +9,12 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dnsmasq/dnsmasqtest"
+	"github.com/prohod/prohod/src/backend/dnsmasq/dnsmasqtest"
 	"github.com/stretchr/testify/require"
 )
 
 const (
-	retryPath = dnsmasqtest.Folder + "/podkop-retry.conf"
+	retryPath = dnsmasqtest.Folder + "/prohod-retry.conf"
 	retryText = "fast-dns-retry=100,3000\n"
 	// plainFile is /etc/config/dhcp of a router nobody changed much
 	plainFile = "config dnsmasq\n\toption cachesize '1000'\n\toption noresolv '0'\n"
@@ -58,22 +58,22 @@ func TestRetryLine(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, retryText, system.Files[retryPath])
 
-	system.Files[dnsmasqtest.Folder+"/.podkop-retry.conf"] = "fast-"
+	system.Files[dnsmasqtest.Folder+"/.prohod-retry.conf"] = "fast-"
 	system.Files[dnsmasqtest.Folder+"/user.conf"] = "address=/x/1.2.3.4\n"
 	changed, err = Restore(system)
 	require.NoError(t, err)
 	require.True(t, changed)
 	require.NotContains(t, system.Files, retryPath)
-	require.NotContains(t, system.Files, dnsmasqtest.Folder+"/.podkop-retry.conf")
+	require.NotContains(t, system.Files, dnsmasqtest.Folder+"/.prohod-retry.conf")
 	require.Contains(t, system.Files, dnsmasqtest.Folder+"/user.conf")
 
 	// a line left behind with nothing else taken
 	for _, giveBack := range []func(System) (bool, error){Restore, GiveBackBeforeStart} {
-		system.Files["/tmp/dnsmasq.d/podkop-retry.conf"] = retryText
+		system.Files["/tmp/dnsmasq.d/prohod-retry.conf"] = retryText
 		changed, err = giveBack(system)
 		require.NoError(t, err)
 		require.False(t, changed)
-		require.NotContains(t, system.Files, "/tmp/dnsmasq.d/podkop-retry.conf")
+		require.NotContains(t, system.Files, "/tmp/dnsmasq.d/prohod-retry.conf")
 	}
 }
 
@@ -148,7 +148,7 @@ func TestRetryLineKeptOut(t *testing.T) {
 	system := ran(map[string]string{dnsmasqtest.Written: "conf-file=/etc/dnsmasq.conf\nconf-dir=/tmp/dnsmasq.d\n"})
 	_, err := TakeOver(system)
 	require.NoError(t, err)
-	require.Equal(t, []string{"/tmp/dnsmasq.d/podkop-retry.conf"}, ownLines(system))
+	require.Equal(t, []string{"/tmp/dnsmasq.d/prohod-retry.conf"}, ownLines(system))
 	require.Empty(t, system.Told)
 }
 
@@ -166,7 +166,7 @@ func TestRetryLineAfterTheSettings(t *testing.T) {
 // The release command after it leaves the line, the next stop of any other kind takes it out.
 func TestRestoreForUpdate(t *testing.T) {
 	t.Parallel()
-	const away = dnsmasqtest.Folder + "/podkop-away.conf"
+	const away = dnsmasqtest.Folder + "/prohod-away.conf"
 	system := ran(nil)
 	_, err := TakeOver(system)
 	require.NoError(t, err)
@@ -188,7 +188,7 @@ func TestRestoreForUpdate(t *testing.T) {
 	require.NoError(t, err)
 	require.Empty(t, ownLines(system))
 
-	const kept = "[info] devices keep the addresses they get during the update for as long as those live: dnsmasq gets no max-ttl from podkop: "
+	const kept = "[info] devices keep the addresses they get during the update for as long as those live: dnsmasq gets no max-ttl from prohod: "
 	for name, test := range map[string]struct {
 		file  string
 		files map[string]string
@@ -239,7 +239,7 @@ func TestDropRefused(t *testing.T) {
 	require.False(t, dropRefused(system))
 	require.Empty(t, system.Opened, "nothing of the backend is there")
 
-	const told = "[warn] dnsmasq does not run, for it has fast-dns-retry twice, from podkop and in "
+	const told = "[warn] dnsmasq does not run, for it has fast-dns-retry twice, from prohod and in "
 	const more = "config dnsmasq\n\toption extraconftext 'cache-size=9\\nfast-dns-retry=9'\n"
 	for name, test := range map[string]struct {
 		file   string
@@ -282,7 +282,7 @@ func TestDropRefused(t *testing.T) {
 				return
 			}
 			require.Empty(t, ownLines(system))
-			require.Equal(t, []string{test.told + ": podkop's is taken out"}, system.Told)
+			require.Equal(t, []string{test.told + ": prohod's is taken out"}, system.Told)
 			require.NoError(t, system.Start())
 			// and the next take-over leaves it out
 			_, err = TakeOver(system)
@@ -297,11 +297,11 @@ func TestRouterFiles(t *testing.T) {
 	t.Parallel()
 	directory := t.TempDir()
 	system := Router{}
-	name := filepath.Join(directory, "dnsmasq.x.d", "podkop-retry.conf")
+	name := filepath.Join(directory, "dnsmasq.x.d", "prohod-retry.conf")
 	require.NoError(t, system.WriteFile(name, retryText))
 	names, err := system.Names(filepath.Dir(name))
 	require.NoError(t, err)
-	require.Equal(t, []string{"podkop-retry.conf"}, names)
+	require.Equal(t, []string{"prohod-retry.conf"}, names)
 	content, err := readAll(system, name)
 	require.NoError(t, err)
 	require.Equal(t, retryText, content)
@@ -318,21 +318,21 @@ func TestRouterFiles(t *testing.T) {
 	// a write that fails leaves nothing
 	require.Error(t, system.WriteFile(filepath.Join(name, "x"), retryText))
 	require.NoError(t, os.Mkdir(filepath.Join(directory, "full"), 0o755))
-	require.NoError(t, os.Mkdir(filepath.Join(directory, "full", "podkop-retry.conf"), 0o755))
-	require.Error(t, system.WriteFile(filepath.Join(directory, "full", "podkop-retry.conf"), retryText))
+	require.NoError(t, os.Mkdir(filepath.Join(directory, "full", "prohod-retry.conf"), 0o755))
+	require.Error(t, system.WriteFile(filepath.Join(directory, "full", "prohod-retry.conf"), retryText))
 	names, err = system.Names(filepath.Join(directory, "full"))
 	require.NoError(t, err)
-	require.Equal(t, []string{"podkop-retry.conf"}, names)
+	require.Equal(t, []string{"prohod-retry.conf"}, names)
 	// a file that cannot be written whole (a full /tmp; /dev/full takes nothing) leaves the one that was
 	// there as it was, and nothing beside it: dnsmasq does not start with half an option
-	require.NoError(t, os.Symlink("/dev/full", filepath.Join(filepath.Dir(name), ".podkop-retry.conf")))
+	require.NoError(t, os.Symlink("/dev/full", filepath.Join(filepath.Dir(name), ".prohod-retry.conf")))
 	require.ErrorIs(t, system.WriteFile(name, "fast-dns-retry=200,4000\n"), syscall.ENOSPC)
 	content, err = readAll(system, name)
 	require.NoError(t, err)
 	require.Equal(t, retryText, content)
 	names, err = system.Names(filepath.Dir(name))
 	require.NoError(t, err)
-	require.Equal(t, []string{"podkop-retry.conf"}, names)
+	require.Equal(t, []string{"prohod-retry.conf"}, names)
 	require.NoError(t, system.Remove(name))
 	system.Tell("info", "nobody listens")
 }

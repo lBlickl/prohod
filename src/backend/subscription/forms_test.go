@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/engine"
 	"github.com/stretchr/testify/require"
 )
 

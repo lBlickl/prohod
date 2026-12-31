@@ -1,4 +1,4 @@
-$ podkop subscription_status
+$ prohod subscription_status
 # no backend answers
 exit 0
 --- stdout

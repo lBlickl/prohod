@@ -1,4 +1,4 @@
-$ podkop device 2001:db8:9::9
+$ prohod device 2001:db8:9::9
 # an IPv6 address no rule takes
 exit 0
 --- stdout

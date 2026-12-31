@@ -4,7 +4,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/uci"
 )
 
 // dhcpWriter is a package that commits the dhcp configuration as it runs whenever that has

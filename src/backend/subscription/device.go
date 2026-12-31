@@ -33,7 +33,7 @@ type Device struct {
 
 // HWIDVariable, set in the environment, is the identifier sent in place of the one of the
 // hardware: for a test bench, whose devices are not to take places in a subscription.
-const HWIDVariable = "PODKOP_HWID"
+const HWIDVariable = "PROHOD_HWID"
 
 // hwidVersion is in what the identifier is made of: it may never change, or every router
 // becomes a new device of its subscriptions.
@@ -50,7 +50,7 @@ const hwidVersion = "podkop-hwid-v1"
 //  3. the serial number of the board (the device tree, /proc/cpuinfo);
 //  4. the address the first built-in Ethernet interface came with;
 //  5. the address of the first Wi-Fi radio;
-//  6. a random one, made once and kept in /etc/podkop/hwid.
+//  6. a random one, made once and kept in /etc/prohod/hwid.
 //
 // An address set in the settings (a clone of a MAC for the ISP) is never taken: two routers
 // may have the same, and a change of it would make a new device.
@@ -66,7 +66,7 @@ func ReadDevice(root string) Device {
 	board := read("tmp/sysinfo/board_name")
 	device.Source, device.Value = hardwareID(root, read)
 	if device.Source == "" {
-		device.Source, device.Value = "random", randomID(filepath.Join(root, "etc/podkop/hwid"))
+		device.Source, device.Value = "random", randomID(filepath.Join(root, "etc/prohod/hwid"))
 	}
 	sum := sha256.Sum256([]byte(hwidVersion + "|" + board + "|" + device.Source + "|" + device.Value))
 	device.HWID = hex.EncodeToString(sum[:16])

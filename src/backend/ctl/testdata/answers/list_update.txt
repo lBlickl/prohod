@@ -1,4 +1,4 @@
-$ podkop list_update
+$ prohod list_update
 # every list downloaded
 exit 0
 --- stdout

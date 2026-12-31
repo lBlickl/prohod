@@ -13,13 +13,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/dnsmasq"
-	"github.com/podkop-net/podkop-experimental/src/backend/firewall"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
-	checkname "github.com/podkop-net/podkop-experimental/src/backend/probe"
-	"github.com/podkop-net/podkop-experimental/src/backend/subscription"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/dnsmasq"
+	"github.com/prohod/prohod/src/backend/firewall"
+	"github.com/prohod/prohod/src/backend/plan"
+	checkname "github.com/prohod/prohod/src/backend/probe"
+	"github.com/prohod/prohod/src/backend/subscription"
+	"github.com/prohod/prohod/src/backend/uci"
 
 	mDNS "github.com/miekg/dns"
 )
@@ -180,11 +180,11 @@ type System struct {
 
 // the releases of podkop-exp; podkop of itdoginfo/podkop is another package (a variable for
 // the tests)
-var latestReleaseURL = "https://api.github.com/repos/podkop-net/podkop-experimental/releases/latest"
+var latestReleaseURL = "https://api.github.com/repos/OWNER/prohod/releases/latest"
 
 var (
 	tagName        = regexp.MustCompile(`"tag_name":\s*"([^"]*)"`)
-	luciAppVersion = regexp.MustCompile(`var PODKOP_LUCI_APP_VERSION[^"]*"([^"]*)"`)
+	luciAppVersion = regexp.MustCompile(`var PROHOD_LUCI_APP_VERSION[^"]*"([^"]*)"`)
 	openWrtRelease = regexp.MustCompile(`(?m)^OPENWRT_RELEASE="([^"]*)"`)
 )
 
@@ -200,7 +200,7 @@ func SystemInfo(ctx context.Context, version string, singBoxVersion string, askL
 			report.PodkopLatestVersion = string(found[1])
 		}
 	}
-	if content, err := os.ReadFile("/www/luci-static/resources/view/podkop/main.js"); err == nil {
+	if content, err := os.ReadFile("/www/luci-static/resources/view/prohod/main.js"); err == nil {
 		report.LuCIAppVersion = ""
 		if found := luciAppVersion.FindSubmatch(content); found != nil {
 			report.LuCIAppVersion = string(found[1])

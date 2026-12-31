@@ -16,7 +16,7 @@ import (
 // with the port of the check: each check has a table of its own, so two checks at once
 // trace each its own packets. The updates of the backend's table do not take a trace away
 // while a check runs, and a table a check left (its process killed) is found by the name.
-const TraceTable = "PodkopTrace"
+const TraceTable = "ProhodTrace"
 
 // TraceTableFor names the table of the trace of a check with a port.
 func TraceTableFor(port uint16) string {

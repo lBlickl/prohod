@@ -91,5 +91,5 @@ func (l Line) Text(in *time.Location) string {
 	if l.Source == "sing-box" {
 		return stamp + " sing-box: " + l.Level + ": " + l.Message
 	}
-	return stamp + " podkop: [" + l.Level + "] " + l.Message
+	return stamp + " prohod: [" + l.Level + "] " + l.Message
 }

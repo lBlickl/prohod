@@ -10,15 +10,15 @@ import (
 	"sync"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/diag"
-	"github.com/podkop-net/podkop-experimental/src/backend/dnsmasq"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/netcfg"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
-	"github.com/podkop-net/podkop-experimental/src/backend/sockets"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/diag"
+	"github.com/prohod/prohod/src/backend/dnsmasq"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/netcfg"
+	"github.com/prohod/prohod/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/sockets"
+	"github.com/prohod/prohod/src/backend/uci"
 )
 
 // compat: page-answers
@@ -199,7 +199,7 @@ func globalCheck(ctx context.Context, deadline time.Time, marks func(stage strin
 	listeners := diag.Listeners()
 
 	add("📡 Global check run!", rule, "🛠️ System info")
-	add("🕳️ Podkop:        "+system.PodkopVersion+" (latest: "+system.PodkopLatestVersion+")",
+	add("🕳️ Prohod:        "+system.PodkopVersion+" (latest: "+system.PodkopLatestVersion+")",
 		"🕳️ LuCI App:      "+system.LuCIAppVersion,
 		"⚙️ Engine:        "+engine,
 		"🛜 OpenWrt:       "+system.OpenWrtVersion,
@@ -219,8 +219,8 @@ func globalCheck(ctx context.Context, deadline time.Time, marks func(stage strin
 	} else if writers := diag.DHCPWriters(paths.Root); len(writers) > 0 {
 		// they commit dhcp as they run, and podkop's take-over of dnsmasq (kept in /tmp/.uci)
 		// with their own changes
-		add("⚠️ " + strings.Join(writers, ", ") + " commit /etc/config/dhcp as they run: podkop's DNS settings, kept in memory, " +
-			"go to flash with it; a router that boots without podkop then has no DNS on its LAN")
+		add("⚠️ " + strings.Join(writers, ", ") + " commit /etc/config/dhcp as they run: prohod's DNS settings, kept in memory, " +
+			"go to flash with it; a router that boots without prohod then has no DNS on its LAN")
 	}
 	// who answers the DNS of each interface the LAN comes in on, and where dnsmasq sends it
 	for _, lan := range diag.CheckLANDNS(sources, listeners) {
@@ -240,12 +240,12 @@ func globalCheck(ctx context.Context, deadline time.Time, marks func(stage strin
 	}
 	add(forwardingLines(forwarded, listed)...)
 
-	add(rule, "📦 Podkop status")
+	add(rule, "📦 Prohod status")
 	// sing-box is a part of the backend: what is asked is whether the backend runs it and
 	// whether it listens where the DNS of the LAN and the firewall send to
 	singBox := diag.CheckSingBox(running)
-	add(flag(singBox.Running, "Podkop runs"),
-		flag(singBox.Listening, "Podkop listens for the DNS of the LAN on "+dataplane.DNSServer.String()+
+	add(flag(singBox.Running, "Prohod runs"),
+		flag(singBox.Listening, "Prohod listens for the DNS of the LAN on "+dataplane.DNSServer.String()+
 			" and for the transparent proxy on "+dataplane.TProxyAddress+":"+strconv.Itoa(int(dataplane.TProxyPort))))
 	add(cacheLines(cache)...)
 	add(leftOut...)
@@ -272,7 +272,7 @@ func globalCheck(ctx context.Context, deadline time.Time, marks func(stage strin
 	// the conntrack mark: the detector of BitTorrent keeps 0x0000c000 and 0x0f000000 in it, and
 	// a program that writes it whole takes them away
 	if len(tables.ForeignConntrackMarks) > 0 {
-		add("ℹ️ Chains of other programs that set the conntrack mark (podkop's BitTorrent mode keeps 0x0f00c000 in it):")
+		add("ℹ️ Chains of other programs that set the conntrack mark (prohod's BitTorrent mode keeps 0x0f00c000 in it):")
 		for _, chain := range tables.ForeignConntrackMarks {
 			add("\tchain " + chain + " sets a conntrack mark")
 		}
@@ -304,7 +304,7 @@ func globalCheck(ctx context.Context, deadline time.Time, marks func(stage strin
 		add(bitTorrentLines...)
 	}
 
-	add(rule, "📄 Podkop config")
+	add(rule, "📄 Prohod config")
 	add(cutSettings(strings.TrimSuffix(diag.MaskSettings(settingsContent), "\n")))
 
 	add(rule, "📄 WAN config")
@@ -351,11 +351,11 @@ func globalCheck(ctx context.Context, deadline time.Time, marks func(stage strin
 	} else if !answered {
 		add("❌ Failed to get FakeIP info")
 	} else {
-		add(mark(works, "✅ The router's own connections go through podkop (its DNS answers with FakeIP)",
-			"⚠️ The router's own connections do NOT go through podkop"))
+		add(mark(works, "✅ The router's own connections go through prohod (its DNS answers with FakeIP)",
+			"⚠️ The router's own connections do NOT go through prohod"))
 	}
 	parsed, err := netip.ParseAddr(address)
-	add(mark(err == nil && dataplane.FakeIPPrefix.Contains(parsed), "✅ Podkop's DNS answers with FakeIP addresses", "❌ Podkop's DNS does NOT answer with FakeIP addresses") +
+	add(mark(err == nil && dataplane.FakeIPPrefix.Contains(parsed), "✅ Prohod's DNS answers with FakeIP addresses", "❌ Prohod's DNS does NOT answer with FakeIP addresses") +
 		mark(address != "", " (a test name got "+address+")", " (a test name got no answer)"))
 	if running {
 		add(rule, "🌍 Outbounds")
@@ -446,10 +446,10 @@ func forwardingLines(forwarded []diag.ForwardedDomain, listed []diag.ForwardedDo
 		}
 	}
 	if len(forwardings) > 0 {
-		result = append(result, "ℹ️ dnsmasq sends the names of these domains to their own servers, not to podkop: "+strings.Join(forwardings, ", "))
+		result = append(result, "ℹ️ dnsmasq sends the names of these domains to their own servers, not to prohod: "+strings.Join(forwardings, ", "))
 	}
 	for _, domain := range listed {
-		result = append(result, "⚠️ podkop's lists have "+domain.Domain+", but dnsmasq sends its names to their own server ("+domain.Line+
+		result = append(result, "⚠️ prohod's lists have "+domain.Domain+", but dnsmasq sends its names to their own server ("+domain.Line+
 			"): they get no FakeIP address, and the lists route them by their subnets only")
 	}
 	return result
@@ -703,13 +703,13 @@ func dnsServerLines(dns *diag.DNS) []string {
 // diag.DNSState but the good one. The page has the same sentences by the same words
 // (fe-app-podkop: checks/dnsState.ts), held to these by TestDNSStateTexts.
 var dnsStateTexts = map[diag.DNSState]string{
-	diag.DNSNextServer: "Names are looked up. When a DNS server gives no answer, podkop asks the next one of the list. There is nothing to do now; if a server stays silent for days, take it out of the list (Settings → DNS).",
-	diag.DNSByProvider: "None of your DNS servers answers. Podkop asks the DNS of your internet provider until one of them is back: sites open, and the provider sees their names. The provider may block this kind of DNS: try another server or another type (DoH, DoT or UDP).",
+	diag.DNSNextServer: "Names are looked up. When a DNS server gives no answer, prohod asks the next one of the list. There is nothing to do now; if a server stays silent for days, take it out of the list (Settings → DNS).",
+	diag.DNSByProvider: "None of your DNS servers answers. Prohod asks the DNS of your internet provider until one of them is back: sites open, and the provider sees their names. The provider may block this kind of DNS: try another server or another type (DoH, DoT or UDP).",
 	diag.DNSLate:       "None of your DNS servers answered in time, but names are looked up: the servers are slow, or questions get lost on the way. If this stays, try another server.",
-	diag.DNSPastPodkop: "None of your DNS servers answers podkop, and the router's own DNS does not ask podkop: it looks names up elsewhere, so the sites of the lists open past podkop. Try another server or another type (DoH, DoT or UDP). If you set up the DNS of the router yourself (Dont Touch My DHCP!), give it 127.0.0.42 as its only upstream server; otherwise restart podkop.",
+	diag.DNSPastPodkop: "None of your DNS servers answers prohod, and the router's own DNS does not ask prohod: it looks names up elsewhere, so the sites of the lists open past prohod. Try another server or another type (DoH, DoT or UDP). If you set up the DNS of the router yourself (Dont Touch My DHCP!), give it 127.0.0.42 as its only upstream server; otherwise restart prohod.",
 	diag.DNSSilent:     "No DNS server looks up names for this router, not even the one of your internet provider. Sites outside the lists do not open. Check the internet connection of the router first; if that works, try another server or another type (DoH, DoT or UDP).",
-	diag.DNSNoFallback: "None of your DNS servers looks up names, and podkop does not ask the DNS of your internet provider in this case. Sites outside the lists do not open. Check the internet connection of the router and, for a server of your own, that it runs. Then try another server or another type (DoH, DoT or UDP).",
-	diag.DNSNotRouter:  "A DNS server answers this router, but the router's own DNS does not. Run the check once more; if this stays, restart podkop. If that does not help, attach the global check to an issue.",
+	diag.DNSNoFallback: "None of your DNS servers looks up names, and prohod does not ask the DNS of your internet provider in this case. Sites outside the lists do not open. Check the internet connection of the router and, for a server of your own, that it runs. Then try another server or another type (DoH, DoT or UDP).",
+	diag.DNSNotRouter:  "A DNS server answers this router, but the router's own DNS does not. Run the check once more; if this stays, restart prohod. If that does not help, attach the global check to an issue.",
 }
 
 // dnsStateLines are the closing line of the DNS servers: none when all is well, or when sing-box does
@@ -753,19 +753,19 @@ func ipv6Lines(settings *model.Settings, state netcfg.IPv6State, listeners []soc
 	switch settings.IPv6Routing {
 	case model.IPv6Podkop:
 		if !state.Loopback {
-			lines = append(lines, "❌ IPv6 traffic is set to go through podkop, but the router has no IPv6: it goes past podkop")
+			lines = append(lines, "❌ IPv6 traffic is set to go through prohod, but the router has no IPv6: it goes past prohod")
 			break
 		}
-		lines = append(lines, "ℹ️ IPv6 traffic: to the IPv6 subnets of the lists, through podkop")
+		lines = append(lines, "ℹ️ IPv6 traffic: to the IPv6 subnets of the lists, through prohod")
 		listening := false
 		inbound := netip.AddrPortFrom(netip.MustParseAddr(dataplane.TProxyAddress6), dataplane.TProxyPort)
 		for _, listener := range listeners {
 			listening = listening || listener.Protocol == "tcp" && listener.Address == inbound
 		}
-		lines = append(lines, flag(listening, "Podkop listens for the transparent proxy of IPv6 on "+inbound.String()),
+		lines = append(lines, flag(listening, "Prohod listens for the transparent proxy of IPv6 on "+inbound.String()),
 			flag(routed, "The rules and the route of IPv6 of the routing table"))
 	default:
-		lines = append(lines, "ℹ️ IPv6 traffic: past podkop")
+		lines = append(lines, "ℹ️ IPv6 traffic: past prohod")
 	}
 	switch settings.DNSAddresses {
 	case model.DNSAddressesIPv4Only:
@@ -780,7 +780,7 @@ func ipv6Lines(settings *model.Settings, state netcfg.IPv6State, listeners []soc
 			// the master of the relay is the side of the provider (wan6), not one of devices
 			relayed := (section.Get("ra") == "relay" || section.Get("dhcpv6") == "relay") && section.Get("master") != "1"
 			if relayed && len(section.List("dns")) == 0 {
-				lines = append(lines, "⚠️ dhcp."+section.Name+" relays IPv6 from the provider: its devices get the provider's DNS server and resolve the names of the lists past podkop (give them the router's: list dns in that section)")
+				lines = append(lines, "⚠️ dhcp."+section.Name+" relays IPv6 from the provider: its devices get the provider's DNS server and resolve the names of the lists past prohod (give them the router's: list dns in that section)")
 			}
 		}
 	}
@@ -798,7 +798,7 @@ func cacheLines(cache *api.Cache) []string {
 	case cache == nil:
 		return nil
 	case cache.Unopened != "":
-		return []string{"❌ Podkop runs without a cache file: the lists are downloaded at every start of sing-box, and the FakeIP addresses and the choices made in the dashboard are lost at each (" + cache.Unopened + ")"}
+		return []string{"❌ Prohod runs without a cache file: the lists are downloaded at every start of sing-box, and the FakeIP addresses and the choices made in the dashboard are lost at each (" + cache.Unopened + ")"}
 	case cache.Moved != "":
 		line := "⚠️ The cache file is in RAM (" + cache.Moved + ") until a reboot: the FakeIP addresses and the choices made in the dashboard are lost at a reboot, and the lists are downloaded again after it"
 		if cache.Reason != "" {
@@ -806,7 +806,7 @@ func cacheLines(cache *api.Cache) []string {
 		}
 		return []string{line}
 	case cache.RAM != "":
-		return []string{"⚠️ The cache file is in RAM by the settings (" + cache.RAM + "): after a reboot or a power cut the names of the lists get their real addresses until the lists are downloaded again, and the FakeIP addresses and the choices made in the dashboard are lost. A path on flash keeps them (Settings → Advanced → Cache File Path); podkop 0.8.8–0.8.24 set this path when they converted the settings of podkop 0.7"}
+		return []string{"⚠️ The cache file is in RAM by the settings (" + cache.RAM + "): after a reboot or a power cut the names of the lists get their real addresses until the lists are downloaded again, and the FakeIP addresses and the choices made in the dashboard are lost. A path on flash keeps them (Settings → Advanced → Cache File Path); prohod 0.8.8–0.8.24 set this path when they converted the settings of prohod 0.7"}
 	}
 	return nil
 }

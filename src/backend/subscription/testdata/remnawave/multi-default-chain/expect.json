@@ -5,7 +5,7 @@
       "xray": {
         "why": "the notes of the conversion and the decoder's warnings",
         "notes": [
-          "the provider connects it through relay, which its configuration does not have; podkop connects it directly"
+          "the provider connects it through relay, which its configuration does not have; prohod connects it directly"
         ]
       }
     },
@@ -13,7 +13,7 @@
       "xray": {
         "why": "the notes of the conversion and the decoder's warnings",
         "notes": [
-          "the provider connects it through relay, which its configuration does not have; podkop connects it directly"
+          "the provider connects it through relay, which its configuration does not have; prohod connects it directly"
         ]
       }
     }

@@ -3,7 +3,7 @@ package subscription
 import (
 	"net"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/dataplane"
 )
 
 // DirectRoute is the way to the provider straight from the router, for when sing-box does

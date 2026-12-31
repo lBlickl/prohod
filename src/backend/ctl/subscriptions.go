@@ -6,10 +6,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/subscription"
-	"github.com/podkop-net/podkop-experimental/src/backend/zone"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/subscription"
+	"github.com/prohod/prohod/src/backend/zone"
 )
 
 // subscriptionLines tell what is known of each subscription, a line each: its servers, when
@@ -188,5 +188,5 @@ func loadAndWait(client daemon, address string, request api.ListRequest) *api.Su
 
 // notRunning is the preview when there is no backend to download a list.
 func notRunning() *api.SubscriptionPreview {
-	return &api.SubscriptionPreview{Servers: []api.PreviewServer{}, Error: "podkop does not run: a subscription is downloaded by its backend", ErrorCode: "notrunning"}
+	return &api.SubscriptionPreview{Servers: []api.PreviewServer{}, Error: "prohod does not run: a subscription is downloaded by its backend", ErrorCode: "notrunning"}
 }

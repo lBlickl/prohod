@@ -1,0 +1,10 @@
+# Prohod: the connections Prohod takes. Prohod's firewall gives their packets the bit 0x00100000
+# of the mark (src/backend/dataplane: ProxyMark) and sends them by TPROXY to its engine on the
+# router, so they are input of the router itself: fw4 counted every new one against its SYN-flood
+# limit (syn_flood: 25 a second, a burst of 50; F24), and the zone of a network that rejects input
+# (a guest network) refused them. fw4 reads this file into its input chain right after the
+# loopback's accept, before the state of the connection, the limit and the rules of the zones.
+# Only prohod's firewall sets that bit, and only on what it sends to its engine: the devices and
+# the subnets of its sources, FakeIP addresses, and the FakeIP traffic of the other networks
+# (F26: 0x00800000 besides). The package reloads the firewall when it is installed and removed.
+meta mark & 0x00100000 == 0x00100000 counter accept comment "prohod: connections prohod takes"

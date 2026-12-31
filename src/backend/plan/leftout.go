@@ -4,8 +4,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/notice"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/notice"
 	E "github.com/sagernet/sing/common/exceptions"
 )
 

@@ -1,4 +1,4 @@
-$ podkop clash_api upgrade_ui
+$ prohod clash_api upgrade_ui
 # the dashboard of GitHub, not downloaded
 exit 1
 --- stdout

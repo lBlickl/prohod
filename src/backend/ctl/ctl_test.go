@@ -15,10 +15,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/btstats"
-	"github.com/podkop-net/podkop-experimental/src/backend/diag"
-	"github.com/podkop-net/podkop-experimental/src/backend/logbuf"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/btstats"
+	"github.com/prohod/prohod/src/backend/diag"
+	"github.com/prohod/prohod/src/backend/logbuf"
 
 	"github.com/stretchr/testify/require"
 )
@@ -237,7 +237,7 @@ func TestSocket(t *testing.T) {
 	page, err := client.Logs(0)
 	require.NoError(t, err)
 	require.Len(t, page.Lines, 2)
-	require.Contains(t, page.Lines[0], "podkop: [info] running")
+	require.Contains(t, page.Lines[0], "prohod: [info] running")
 	require.Equal(t, logs.Run(), page.Run)
 	page, err = client.Logs(page.Next)
 	require.NoError(t, err)
@@ -278,7 +278,7 @@ func TestCommands(t *testing.T) {
 			DHCP:     write("dhcp", "config dnsmasq\n\tlist server '127.0.0.42'\n\toption noresolv '1'\n\toption cachesize '0'\n"),
 			Network:  write("network", "config interface 'lan'\n"),
 		},
-		AutostartPath: write("S99podkop", "#!/bin/sh\n"),
+		AutostartPath: write("S99prohod", "#!/bin/sh\n"),
 	}
 	output, status := run(env, "get_status")
 	require.Equal(t, "{\"enabled\":1,\"status\":\"enabled\",\"backend\":true,\"running\":true}\n", output, "a backend with no result yet")
@@ -341,7 +341,7 @@ func TestCommands(t *testing.T) {
 	require.Contains(t, output, "option proxy_string 'MASKED'")
 	require.Contains(t, output, "option yacd_secret_key 'MASKED'")
 	output, _ = run(env, "check_logs")
-	require.Contains(t, output, "podkop: [info] running")
+	require.Contains(t, output, "prohod: [info] running")
 	output, _ = run(env, "show_version")
 	require.Equal(t, "0.8.0-test\n", output, "the version of the backend")
 	output, _ = run(env, "show_sing_box_version")
@@ -390,7 +390,7 @@ func TestCommands(t *testing.T) {
 	output, _ = run(env, "check_fakeip")
 	require.JSONEq(t, `{"fakeip": false, "dns": true, "connection": false}`, output)
 	// the actions of the service are passed to its script
-	env.ServicePath = write("service", "#!/bin/sh\necho \"asked to $1 ($PODKOP_SERVICE_ACTION)\"\n")
+	env.ServicePath = write("service", "#!/bin/sh\necho \"asked to $1 ($PROHOD_SERVICE_ACTION)\"\n")
 	output, status = run(env, "restart")
 	require.Equal(t, "asked to restart (restart)\n", output)
 	require.Zero(t, status)
@@ -400,7 +400,7 @@ func TestCommands(t *testing.T) {
 	var errorOutput bytes.Buffer
 	status = Run(env, []string{"stop"}, &bytes.Buffer{}, &errorOutput)
 	require.Equal(t, 1, status)
-	require.Contains(t, errorOutput.String(), "calls podkop back")
+	require.Contains(t, errorOutput.String(), "calls prohod back")
 	os.Unsetenv(serviceActionVariable)
 	// a change that was refused is told as it is, and the command fails
 	output, status = run(env, "reload")
@@ -641,7 +641,7 @@ func TestSubscriptionCommands(t *testing.T) {
 	none := Environment{Socket: filepath.Join(t.TempDir(), "none.sock")}
 	output, status = run(none, "subscription_load", "https://sub.example/sub/TOKEN")
 	require.Zero(t, status)
-	require.Contains(t, output, "podkop does not run")
+	require.Contains(t, output, "prohod does not run")
 	output, status = run(none, "subscription_status")
 	require.Zero(t, status)
 	require.Equal(t, "[]\n", output)
@@ -672,8 +672,8 @@ func TestBitTorrentRecord(t *testing.T) {
 	content, err := os.ReadFile(files[0])
 	require.NoError(t, err)
 	text := string(content)
-	require.Contains(t, text, "podkop 0.8.18-test")
-	require.Contains(t, text, "past podkop 2 MB / 30 KB")
+	require.Contains(t, text, "prohod 0.8.18-test")
+	require.Contains(t, text, "past prohod 2 MB / 30 KB")
 	require.Contains(t, text, "module: 4 checked, 1 confirmed, 12 learned")
 	require.Contains(t, text, "# at the end")
 	require.NotRegexp(t, `[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+`, text, "an address in the report")

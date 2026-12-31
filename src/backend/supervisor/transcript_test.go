@@ -18,12 +18,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/btstats"
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
-	"github.com/podkop-net/podkop-experimental/src/backend/firewall"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
-	"github.com/podkop-net/podkop-experimental/src/backend/sockets"
-	"github.com/podkop-net/podkop-experimental/src/backend/subscription"
+	"github.com/prohod/prohod/src/backend/btstats"
+	"github.com/prohod/prohod/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/firewall"
+	"github.com/prohod/prohod/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/sockets"
+	"github.com/prohod/prohod/src/backend/subscription"
 
 	"github.com/stretchr/testify/require"
 )
@@ -263,7 +263,7 @@ func planText(next *firewall.Plan) []string {
 		lines = append(lines, fmt.Sprintf("own mark 0x%08x", mark))
 	}
 	if next.IPv6 {
-		lines = append(lines, "IPv6 through podkop")
+		lines = append(lines, "IPv6 through prohod")
 		var subnets6 []string
 		for _, item := range next.Subnets6 {
 			subnets6 = append(subnets6, item.String())
@@ -1165,8 +1165,8 @@ func transcriptScenarios() []scenario {
 			provide(subscriptionAddress(1), servers("NL 11"), false),
 			stop(),
 		}},
-		{"bittorrent-modes", "the modes of the BitTorrent detector: the firewall plan follows them, and the connections past podkop a new mode takes otherwise are ended", []step{
-			writeSettings("BitTorrent past podkop", plainSettings("60", "\toption bittorrent 'bypass'\n", "")),
+		{"bittorrent-modes", "the modes of the BitTorrent detector: the firewall plan follows them, and the connections past prohod a new mode takes otherwise are ended", []step{
+			writeSettings("BitTorrent past prohod", plainSettings("60", "\toption bittorrent 'bypass'\n", "")),
 			boot(),
 			writeSettings("BitTorrent blocked", plainSettings("60", "\toption bittorrent 'block'\n", "")),
 			apply(),
@@ -1176,9 +1176,9 @@ func transcriptScenarios() []scenario {
 			apply(),
 			stop(),
 		}},
-		{"ipv6", "IPv6 through podkop: its routing and firewall; what fails of IPv6 alone leaves IPv4 working", []step{
+		{"ipv6", "IPv6 through prohod: its routing and firewall; what fails of IPv6 alone leaves IPv4 working", []step{
 			meanwhile("the router has IPv6", func(r *run) { r.system.ipv6 = true }),
-			writeSettings("IPv6 through podkop, devices routed whole, the NTP of the LAN left alone", plainSettings("60",
+			writeSettings("IPv6 through prohod, devices routed whole, the NTP of the LAN left alone", plainSettings("60",
 				"\toption ipv6_routing 'podkop'\n\toption exclude_ntp '1'\n", "\tlist fully_routed_ips '192.168.1.60'\n")),
 			boot(),
 			meanwhile("the routing of IPv6 fails", func(r *run) { r.system.routingErrorIPv6 = os.ErrPermission }),

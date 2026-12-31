@@ -1,4 +1,4 @@
-$ podkop show_sing_box_config --rejected
+$ prohod show_sing_box_config --rejected
 # no configuration was refused
 exit 1
 --- stdout

@@ -105,7 +105,7 @@ func TestFormatRefusalTexts(t *testing.T) {
 	_, err = ParseList(context.Background(), []byte("proxies:\n  - name: SECRET\n"), realCodec)
 	require.Equal(t, "clash", err.(*Failure).Code)
 	require.NotContains(t, err.Error(), "SECRET")
-	require.Contains(t, err.Error(), "which podkop does not read")
+	require.Contains(t, err.Error(), "which prohod does not read")
 }
 
 // A list of links Happ alone reads (happ://crypt…) is refused with a code of its own; beside a
@@ -336,7 +336,7 @@ func TestXrayLocations(t *testing.T) {
 		ids[server.ID] = true
 		require.True(t, strings.HasSuffix(server.Link, "#"+url.PathEscape(server.Name)), "%s: the link has the name", server.Name)
 		if server.Name == "🇳🇱 Netherlands via Russia" {
-			require.Equal(t, []string{"the provider connects it through RU_1_EXIT; podkop connects it directly"}, server.Notes)
+			require.Equal(t, []string{"the provider connects it through RU_1_EXIT; prohod connects it directly"}, server.Notes)
 		} else {
 			require.Empty(t, server.Notes, server.Name)
 		}
@@ -352,7 +352,7 @@ func TestXrayChainNotes(t *testing.T) {
 		{"tag":"🔒 Relay","protocol":"vless","settings":{"address":"r.example.net","port":443,"id":"c0ffee00-0000-4000-8000-000000000008"}}]}`), realCodec)
 	require.NoError(t, err)
 	require.Len(t, list.Servers, 1)
-	require.Equal(t, []string{"the provider connects it through 🔒 Relay; podkop connects it directly"}, list.Servers[0].Notes)
+	require.Equal(t, []string{"the provider connects it through 🔒 Relay; prohod connects it directly"}, list.Servers[0].Notes)
 	require.Equal(t, "Exit", list.Servers[0].Name)
 	require.Nil(t, outboundAt(t, list.Servers[0], "detour"))
 	// the older form of the cut of the hello: a freedom dialer with a fragment

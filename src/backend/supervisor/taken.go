@@ -9,7 +9,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/sockets"
+	"github.com/prohod/prohod/src/backend/sockets"
 )
 
 // socketsRoot is where /proc is looked for; a test may point it elsewhere.

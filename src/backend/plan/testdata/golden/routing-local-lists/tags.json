@@ -32,32 +32,32 @@
   "rule_sets": [
     {
       "tag": "main-work-local-domains-ruleset",
-      "path": "/etc/podkop/lists/work.lst",
+      "path": "/etc/prohod/lists/work.lst",
       "format": "text"
     },
     {
       "tag": "main-work-2-local-domains-ruleset",
-      "path": "/etc/podkop/lists/work.json",
+      "path": "/etc/prohod/lists/work.json",
       "format": "source"
     },
     {
       "tag": "main-work-3-local-domains-ruleset",
-      "path": "/etc/podkop/other/work.lst",
+      "path": "/etc/prohod/other/work.lst",
       "format": "text"
     },
     {
       "tag": "main-missing-local-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/main-missing-local-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/main-missing-local-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "main-nets-local-subnets-ruleset",
-      "path": "/etc/podkop/lists/nets.lst",
+      "path": "/etc/prohod/lists/nets.lst",
       "format": "text"
     },
     {
       "tag": "main-broken-local-subnets-ruleset",
-      "path": "/var/run/podkop/rulesets/main-broken-local-subnets-ruleset.json",
+      "path": "/var/run/prohod/rulesets/main-broken-local-subnets-ruleset.json",
       "format": "source"
     }
   ],
@@ -70,7 +70,7 @@
     }
   ],
   "file_order": [
-    "/var/run/podkop/rulesets/main-missing-local-domains-ruleset.json",
-    "/var/run/podkop/rulesets/main-broken-local-subnets-ruleset.json"
+    "/var/run/prohod/rulesets/main-missing-local-domains-ruleset.json",
+    "/var/run/prohod/rulesets/main-broken-local-subnets-ruleset.json"
   ]
 }

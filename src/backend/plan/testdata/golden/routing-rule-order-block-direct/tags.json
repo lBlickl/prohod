@@ -48,7 +48,7 @@
   "rule_sets": [
     {
       "tag": "ads-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/ads-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/ads-user-domains-ruleset.json",
       "format": "source"
     },
     {
@@ -58,17 +58,17 @@
     },
     {
       "tag": "bank-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/bank-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/bank-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "main-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/main-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/main-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "late-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/late-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/late-user-domains-ruleset.json",
       "format": "source"
     },
     {
@@ -78,7 +78,7 @@
     },
     {
       "tag": "lateblock-user-subnets-ruleset",
-      "path": "/var/run/podkop/rulesets/lateblock-user-subnets-ruleset.json",
+      "path": "/var/run/prohod/rulesets/lateblock-user-subnets-ruleset.json",
       "format": "source"
     }
   ],
@@ -97,10 +97,10 @@
     }
   ],
   "file_order": [
-    "/var/run/podkop/rulesets/ads-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/bank-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/main-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/late-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/lateblock-user-subnets-ruleset.json"
+    "/var/run/prohod/rulesets/ads-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/bank-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/main-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/late-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/lateblock-user-subnets-ruleset.json"
   ]
 }

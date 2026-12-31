@@ -1,4 +1,4 @@
-$ podkop group_check NL
+$ prohod group_check NL
 # a group that is no JSON
 exit 1
 --- stdout

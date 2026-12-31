@@ -1,4 +1,4 @@
-$ podkop check_sing_box
+$ prohod check_sing_box
 # the backend tells that sing-box runs; nothing listens on this host (/proc/net)
 exit 0
 --- stdout

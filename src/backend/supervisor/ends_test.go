@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/render"
+	"github.com/prohod/prohod/src/backend/render"
 
 	"github.com/stretchr/testify/require"
 )
@@ -175,7 +175,7 @@ func TestRestartKeepsTheDNS(t *testing.T) {
 	require.True(t, system.dnsOurs)
 	calls := system.take()
 	require.Equal(t, []string{"dns stays", "no firewall", "no routing"}, calls[len(calls)-3:])
-	require.Contains(t, log[len(log)-1], "[info] a restart: the DNS of the LAN goes on asking podkop, where the next backend answers")
+	require.Contains(t, log[len(log)-1], "[info] a restart: the DNS of the LAN goes on asking prohod, where the next backend answers")
 	require.Equal(t, stateStopped, state(t, s))
 
 	log = nil

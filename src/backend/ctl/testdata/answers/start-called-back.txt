@@ -1,6 +1,6 @@
-$ podkop start
-# the script of the service calls podkop back
+$ prohod start
+# the script of the service calls prohod back
 exit 1
 --- stdout
 --- stderr
-the script <tmp>/001/service calls podkop back: it is not the script of this backend (compare it with <tmp>/001/service.apk-new); start is not done
+the script <tmp>/001/service calls prohod back: it is not the script of this backend (compare it with <tmp>/001/service.apk-new); start is not done

@@ -1,4 +1,4 @@
-$ podkop bittorrent_stats
+$ prohod bittorrent_stats
 # the backend's answer
 exit 0
 --- stdout

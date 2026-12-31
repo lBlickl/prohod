@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/lists"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/lists"
+	"github.com/prohod/prohod/src/backend/plan"
 
 	"github.com/stretchr/testify/require"
 )

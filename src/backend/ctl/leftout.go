@@ -3,9 +3,9 @@ package ctl
 import (
 	"strconv"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/notice"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/notice"
 )
 
 // leftOutLines are the notices of the last result for the global check, each with the place it is

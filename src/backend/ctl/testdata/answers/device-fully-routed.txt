@@ -1,4 +1,4 @@
-$ podkop device 192.168.3.60
+$ prohod device 192.168.3.60
 # in Fully Routed IPs of a rule below (pc)
 exit 0
 --- stdout

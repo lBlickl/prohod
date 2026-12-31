@@ -1,14 +1,14 @@
-# ipv6: IPv6 through podkop: its routing and firewall; what fails of IPv6 alone leaves IPv4 working
+# ipv6: IPv6 through prohod: its routing and firewall; what fails of IPv6 alone leaves IPv4 working
 # (supervisor/transcript_test.go; go test -run TestTranscripts -update ./supervisor/ writes it anew)
 
 == meanwhile: the router has IPv6
 state: none, running false
 
-== write the settings: IPv6 through podkop, devices routed whole, the NTP of the LAN left alone
+== write the settings: IPv6 through prohod, devices routed whole, the NTP of the LAN left alone
 state: none, running false
 
 == Boot
-log warn: the settings were converted to the format 2: the old file is $DIR/podkop.pre-0.8.8
+log warn: the settings were converted to the format 2: the old file is $DIR/prohod.pre-0.8.8
 system LANAddress -> "192.168.1.1"
 system Devices [] -> none
 system NTPServerNames -> []
@@ -31,7 +31,7 @@ system UpdateFirewall none to P1 -> ok
     P1 = interfaces br-lan
       NTP of the LAN left alone
       devices routed whole 192.168.1.60/32
-      IPv6 through podkop
+      IPv6 through prohod
 system FirewallCount -> the table
 log info: firewall: 0 address ranges of the lists go to the proxy by address
 system TakeOverDNS -> changed true
@@ -49,7 +49,7 @@ state: running, running true
 state: running, running true
 
 == Apply
-log warn: the settings were converted to the format 2: the old file is $DIR/podkop.pre-0.8.8
+log warn: the settings were converted to the format 2: the old file is $DIR/prohod.pre-0.8.8
 system LANAddress -> "192.168.1.1"
 system Devices [] -> none
 system NTPServerNames -> []
@@ -69,7 +69,7 @@ log info: configuration: rules main (socks5 link); sources socks5 link (1 links)
 log info: list main-user-domains-ruleset: file $DIR/rulesets/main-user-domains-ruleset.json
 system AllowBridgedTraffic -> []
 system ApplyRouting ipv6=true -> error: permission denied
-log warn: the routing of IPv6 failed (permission denied): IPv6 goes past podkop
+log warn: the routing of IPv6 failed (permission denied): IPv6 goes past prohod
 system ApplyRouting ipv6=false -> ok
 system RouteUplinks -> []
 system UpdateFirewall P1 to P2 -> ok
@@ -89,7 +89,7 @@ state: running, running true
 state: running, running true
 
 == Apply
-log warn: the settings were converted to the format 2: the old file is $DIR/podkop.pre-0.8.8
+log warn: the settings were converted to the format 2: the old file is $DIR/prohod.pre-0.8.8
 system LANAddress -> "192.168.1.1"
 system Devices [] -> none
 system NTPServerNames -> []
@@ -111,7 +111,7 @@ system AllowBridgedTraffic -> []
 system ApplyRouting ipv6=true -> ok
 system RouteUplinks -> []
 system UpdateFirewall P2 to P1 -> error: permission denied
-log warn: the firewall of IPv6 failed (permission denied): IPv6 goes past podkop
+log warn: the firewall of IPv6 failed (permission denied): IPv6 goes past prohod
 system ApplyRouting ipv6=false -> ok
 system UpdateFirewall P2 to P2 -> ok
 system FirewallCount -> the table

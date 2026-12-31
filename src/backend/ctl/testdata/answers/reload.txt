@@ -1,4 +1,4 @@
-$ podkop reload
+$ prohod reload
 # the settings applied
 exit 0
 --- stdout

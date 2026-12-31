@@ -1,4 +1,4 @@
-$ podkop subscription_status
+$ prohod subscription_status
 # the subscriptions: one with its list, one whose provider refuses it
 exit 0
 --- stdout

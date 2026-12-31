@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/dataplane"
 
 	"github.com/stretchr/testify/require"
 )
@@ -78,7 +78,7 @@ func TestRulesAndRouteAsTheShellBackendMakesThem(t *testing.T) {
 		}
 	}
 	names, _ := os.ReadFile(TableNamesPath)
-	if string(names) != "255 local\n254 main\n105 podkop\n" {
+	if string(names) != "255 local\n254 main\n105 prohod\n" {
 		t.Errorf("the names of the tables: %q", names)
 	}
 	if err := Remove(); err != nil {

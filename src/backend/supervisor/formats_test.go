@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
+	"github.com/prohod/prohod/src/backend/api"
 
 	"github.com/stretchr/testify/require"
 )
@@ -87,12 +87,12 @@ func TestSubscriptionUnknownPreset(t *testing.T) {
 	require.True(t, s.Boot().OK)
 	defer s.Stop()
 	downloadNow(t, s)
-	require.Equal(t, "podkop/0.8.5", source.headers[0].Get("User-Agent"))
+	require.Equal(t, "prohod/0.8.5", source.headers[0].Get("User-Agent"))
 	state := s.subscriptionStates()[0]
-	require.Equal(t, []api.RequestProblem{{Line: 0, Code: "preset", Text: "the preset is not one podkop knows"}}, state.Problems)
+	require.Equal(t, []api.RequestProblem{{Line: 0, Code: "preset", Text: "the preset is not one prohod knows"}}, state.Problems)
 	require.Empty(t, state.Preset)
 	require.Empty(t, state.Agent)
-	require.GreaterOrEqual(t, lines.count("[warn] subscription prov1: the User-Agent of the settings is not sent (the preset is not one podkop knows): podkop/0.8.5 is sent"), 1)
+	require.GreaterOrEqual(t, lines.count("[warn] subscription prov1: the User-Agent of the settings is not sent (the preset is not one prohod knows): podkop/0.8.5 is sent"), 1)
 }
 
 // The page asks with the preset of its form: the preview tells the preset, the User-Agent sent,

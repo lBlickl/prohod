@@ -6,8 +6,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/detect"
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/detect"
+	"github.com/prohod/prohod/src/backend/engine"
 )
 
 // What the backend knows of the line of the provider, for the tests of a rule at rest and for the first

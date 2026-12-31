@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/probe"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/probe"
 
 	"github.com/stretchr/testify/require"
 )
@@ -217,7 +217,7 @@ func TestBitTorrentSuspicion(t *testing.T) {
 		"section of the LAN":          {"\toption bittorrent 'section'\n\toption bittorrent_section 'torrents'\n\toption bittorrent_section_scope 'lan'\n\toption bittorrent_lan_suspect '1'\n", dataplane.DefaultFan},
 		"an allowance of the lab":     {"\toption bittorrent 'block'\n\toption bittorrent_block_scope 'lan'\n\toption bittorrent_lan_suspect '1'\n\toption bittorrent_lan_allowance '8 1/second 60 600'\n", dataplane.Fan{Burst: 8, Rate: 1, Unit: 1, Pair: 60e9, Suspect: 600e9}},
 		"an allowance that is none":   {"\toption bittorrent 'block'\n\toption bittorrent_block_scope 'lan'\n\toption bittorrent_lan_suspect '1'\n\toption bittorrent_lan_allowance 'many'\n", dataplane.DefaultFan},
-		"block of what podkop takes":  {"\toption bittorrent 'block'\n\toption bittorrent_lan_suspect '1'\n", dataplane.Fan{}},
+		"block of what prohod takes":  {"\toption bittorrent 'block'\n\toption bittorrent_lan_suspect '1'\n", dataplane.Fan{}},
 		"bypass":                      {"\toption bittorrent 'bypass'\n\toption bittorrent_lan_suspect '1'\n", dataplane.Fan{}},
 		"the LAN without the setting": {"\toption bittorrent 'block'\n\toption bittorrent_block_scope 'lan'\n", dataplane.Fan{}},
 		"an allowance alone":          {"\toption bittorrent 'block'\n\toption bittorrent_block_scope 'lan'\n\toption bittorrent_lan_allowance '8 1/second 60 600'\n", dataplane.Fan{}},

@@ -1,4 +1,4 @@
-$ podkop device tv.lan
+$ prohod device tv.lan
 # no address
 exit 1
 --- stdout

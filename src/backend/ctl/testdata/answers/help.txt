@@ -1,4 +1,4 @@
-$ podkop 
+$ prohod 
 # no command: the help
 exit 1
 --- stdout
@@ -14,7 +14,7 @@ Commands:
     check_nft_rules         [label]: whether the firewall table is there and counts packets; with the label of a check name a device opened a connection to, that connection is waited for where the LAN has not been counted yet
     check_fakeip            Whether a name asked on the router is answered from FakeIP and a connection of the router to it reaches sing-box
     check_fakeip_client     <label> [ms]: what the backend saw of the check name a device opened a connection to
-    check_browser_dns       <label> <port>: why the DNS questions of a device do not come to podkop, while it opens connections to the check name of the label and that port, as JSON: {dns, connection, reason, device, server, rule}
+    check_browser_dns       <label> <port>: why the DNS questions of a device do not come to prohod, while it opens connections to the check name of the label and that port, as JSON: {dns, connection, reason, device, server, rule}
     clash_api               get_proxies | get_proxy_latency <tag> [ms] (the server check of a server; of a selector: of the server its connections go to; direct-out: all the server check URLs at once, the median) | get_group_latency <tag> [ms] (a selector with a URL test: a round of it; one without: each server as get_proxy_latency, 0 for no answer) | set_group_proxy <group> <proxy> | upgrade_ui (the dashboard YACD of GitHub in place of the one served)
     yacd_builtin            The dashboard YACD of the package served again in place of the one upgraded from GitHub
     global_check            [label port]: every check as one report; with the label of a check name and a port the device that asks opens connections to meanwhile, also what came of its DNS question and its connections
@@ -22,7 +22,7 @@ Commands:
     outbound_check_state    <id>: how the tests started by outbound_check_start go, as JSON, the same as it answers; the lines of the outbounds global_check told as not tested in time come in its items
     device                  <address>: the rules that take the traffic of the device of that IPv4 or IPv6 address, in the order they are matched: by their Only for devices, with the devices excluded from routing and those routed whole (for a device that cannot open the page)
     check_links             <link>...: each proxy link (or outbound JSON) as the engine of this build takes it when the settings run, as JSON: [{ok, error, code, args, name}]
-    subscription_load       <address> [JSON {user_agent_preset, user_agent, headers}]: download the list of a subscription to be shown, not taken, asked as that preset (podkop, happ, incy, sing-box, custom), with that User-Agent of custom and those headers (Name: value), as JSON: {route, error, error_code, took_ms, attempts, provider, agent, preset, format, configs, servers: [{name, scheme, address, link, reason, notes, made}]}
+    subscription_load       <address> [JSON {user_agent_preset, user_agent, headers}]: download the list of a subscription to be shown, not taken, asked as that preset (prohod, happ, incy, sing-box, custom), with that User-Agent of custom and those headers (Name: value), as JSON: {route, error, error_code, took_ms, attempts, provider, agent, preset, format, configs, servers: [{name, scheme, address, link, reason, notes, made}]}
     subscription_load_start <address> [JSON {user_agent_preset, user_agent, headers}]: start a download of the list of a subscription to be shown, as JSON: {id, state, elapsed_ms, attempts}
     subscription_load_state <id>: how a download started by subscription_load_start goes, as JSON: {id, state (running, done, failed, canceled), elapsed_ms, attempts, preview}
     subscription_load_cancel <id>: stop a download started by subscription_load_start
@@ -40,7 +40,7 @@ Commands:
     check_nft               The firewall table of the backend as nft prints it
     bittorrent_counters     What the BitTorrent module has counted since sing-box started, as JSON (empty when BitTorrent is off)
     bittorrent_stats        What the BitTorrent traffic of the LAN came to since the detector was on (or the last bittorrent_reset), by its kind and the way the mode sent it, as JSON: {mode, lan, rule, since, read, counted, rows: [{kind, way, open, connections, received, sent}], blocked, utp_to_tcp, limits, module, reset_at}
-    bittorrent_reset        Start the BitTorrent statistics again from now (Reset on the tab BitTorrent), without a restart of podkop
+    bittorrent_reset        Start the BitTorrent statistics again from now (Reset on the tab BitTorrent), without a restart of prohod
     bittorrent_record       [minutes] [--reset]: write a report of BitTorrent for a test, a sample every 10 s for the minutes (default 10): the router, the settings, CPU, memory, connections and the BitTorrent statistics, without any address or name; --reset starts the statistics first. It prints the file it wrote
     list_update             Download every list now instead of at the update interval
     restore_routing         Put back the routing rule and route, the firewall table and the DNS of the LAN when the network took them, apply the settings again when the network changed under them, try a start that failed again (the hotplug script of the package runs it at every ifup)
@@ -48,4 +48,4 @@ Commands:
     community_lists         The community lists a rule can take, as JSON: {lists, release, fetched, built_in, released}: the names built in and those of the latest release of allow-domains the backend asked for
     list_status             Each list of what runs, as JSON: who fills it, its URL or file, when it was last downloaded, the last error of each plain list's URL
     reload                  Apply the settings again and tell what that came to
-    start | stop | restart  The same action of the service /etc/init.d/podkop
+    start | stop | restart  The same action of the service /etc/init.d/prohod

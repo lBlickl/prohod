@@ -9,10 +9,10 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/diag"
-	"github.com/podkop-net/podkop-experimental/src/backend/logbuf"
-	"github.com/podkop-net/podkop-experimental/src/backend/ubus"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/diag"
+	"github.com/prohod/prohod/src/backend/logbuf"
+	"github.com/prohod/prohod/src/backend/ubus"
 	"github.com/stretchr/testify/require"
 )
 
@@ -33,11 +33,11 @@ func TestBusObject(t *testing.T) {
 			DHCP:     write("dhcp", "config dnsmasq\n\tlist server '127.0.0.42'\n\toption noresolv '1'\n"),
 			Network:  write("network", "config interface 'lan'\n"),
 		},
-		AutostartPath: write("S99podkop", "#!/bin/sh\n"),
+		AutostartPath: write("S99prohod", "#!/bin/sh\n"),
 	}
 	direct := api.Direct{Backend: &backend{status: api.Status{Running: true}}, Log: logs}
 	object := BusObject(env, direct, Methods)
-	require.Equal(t, "podkop", object.Name)
+	require.Equal(t, "prohod", object.Name)
 	run := object.Methods["run"].Call
 	ctx := context.Background()
 
@@ -48,7 +48,7 @@ func TestBusObject(t *testing.T) {
 	answer, status = run(ctx, map[string]any{"command": "check_logs", "params": []any{"--since", logs.Run() + ":0"}})
 	require.Equal(t, ubus.StatusOK, status)
 	require.Zero(t, answer.(ExecResult).Code)
-	require.Contains(t, answer.(ExecResult).Stdout, "podkop: [info] running")
+	require.Contains(t, answer.(ExecResult).Stdout, "prohod: [info] running")
 	// a command that fails answers its code and its error, as the program would
 	answer, status = run(ctx, map[string]any{"command": "check_fakeip_client"})
 	require.Equal(t, ubus.StatusOK, status)

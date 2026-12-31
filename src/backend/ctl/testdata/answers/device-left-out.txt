@@ -1,4 +1,4 @@
-$ podkop device 192.168.1.10
+$ prohod device 192.168.1.10
 # a rule whose only link the engine cannot use
 exit 0
 --- stdout

@@ -34,7 +34,7 @@
     },
     {
       "name": "SRV",
-      "reason": "the address and the port of the server come from DNS records (addressPortStrategy), which podkop does not read"
+      "reason": "the address and the port of the server come from DNS records (addressPortStrategy), which prohod does not read"
     },
     {
       "name": "Masque",

@@ -1,4 +1,4 @@
-$ podkop get_sing_box_status
+$ prohod get_sing_box_status
 # the backend runs; dnsmasq asks the backend alone
 exit 0
 --- stdout

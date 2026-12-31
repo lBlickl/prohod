@@ -1,4 +1,4 @@
-$ podkop check_dns_available
+$ prohod check_dns_available
 # the answer to fixed findings (AnswerDNS): the command asks the DNS servers of the settings over the network
 exit 0
 --- stdout

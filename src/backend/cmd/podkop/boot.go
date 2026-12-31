@@ -6,9 +6,9 @@ import (
 	"io"
 	"os"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dnsmasq"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/dnsmasq"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/uci"
 	"github.com/sagernet/sing-box/common/sharelink"
 
 	"github.com/spf13/cobra"
@@ -19,11 +19,11 @@ var commandBootDNSFlagGiveBack bool
 var commandBootDNS = &cobra.Command{
 	Use:   "boot-dns",
 	Short: "At boot, before dnsmasq starts: set it to ask the backend",
-	Long: "For /etc/init.d/podkop-early, which runs it at boot before dnsmasq starts when podkop\n" +
+	Long: "For /etc/init.d/prohod-early, which runs it at boot before dnsmasq starts when prohod\n" +
 		"starts at boot: dnsmasq is set to ask the backend as the backend sets it, so that it\n" +
 		"starts that way, unless dont_touch_dhcp is on or a backend runs. The backend then finds\n" +
 		"it set and does not start it again.\n\n" +
-		"With --give-back, when podkop does not start at boot: a dnsmasq that a backend which\n" +
+		"With --give-back, when prohod does not start at boot: a dnsmasq that a backend which\n" +
 		"ended without its stop left asking it is given back before it starts.",
 	Args: cobra.NoArgs,
 	Run: func(cmd *cobra.Command, args []string) {
@@ -31,12 +31,12 @@ var commandBootDNS = &cobra.Command{
 		if commandBootDNSFlagGiveBack {
 			os.Exit(bootGiveBack(os.Stdout, dnsmasq.Router{}, lock))
 		}
-		os.Exit(bootDNS(os.Stdout, "/etc/config/podkop", dnsmasq.Router{}, lock))
+		os.Exit(bootDNS(os.Stdout, "/etc/config/prohod", dnsmasq.Router{}, lock))
 	},
 }
 
 func init() {
-	commandBootDNS.Flags().BoolVar(&commandBootDNSFlagGiveBack, "give-back", false, "Give dnsmasq back instead: podkop does not start at boot")
+	commandBootDNS.Flags().BoolVar(&commandBootDNSFlagGiveBack, "give-back", false, "Give dnsmasq back instead: prohod does not start at boot")
 	mainCommand.AddCommand(commandBootDNS)
 }
 
@@ -58,7 +58,7 @@ func bootGiveBack(output io.Writer, system dnsmasq.System, lock func() (io.Close
 		io.WriteString(output, "[error] give dnsmasq back before it starts: "+sharelink.OneLine(err.Error())+"\n")
 	}
 	if changed {
-		io.WriteString(output, "[info] the settings of dnsmasq held podkop's take-over: dnsmasq starts with the router's servers, podkop does not start at boot\n")
+		io.WriteString(output, "[info] the settings of dnsmasq held prohod's take-over: dnsmasq starts with the router's servers, prohod does not start at boot\n")
 	}
 	if err != nil {
 		return 1

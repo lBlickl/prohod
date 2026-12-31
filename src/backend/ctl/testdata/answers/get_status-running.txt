@@ -1,4 +1,4 @@
-$ podkop get_status
+$ prohod get_status
 # the backend runs, sing-box runs since a time; the last change of the settings applied
 exit 0
 --- stdout

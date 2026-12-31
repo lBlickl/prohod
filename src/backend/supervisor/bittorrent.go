@@ -9,10 +9,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/btstats"
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
-	"github.com/podkop-net/podkop-experimental/src/backend/firewall"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
+	"github.com/prohod/prohod/src/backend/btstats"
+	"github.com/prohod/prohod/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/firewall"
+	"github.com/prohod/prohod/src/backend/model"
 )
 
 // bitTorrentRuntime is BitTorrent while the backend runs: the detector of the firewall table this
@@ -126,10 +126,10 @@ func (b *bitTorrentRuntime) forget(previous, next firewall.BitTorrent, which fir
 	from, to := bitTorrentModeName(previous), bitTorrentModeName(next)
 	err := b.options.System.ForgetBitTorrentFlows(which)
 	if err != nil {
-		b.host.log("warn", "BitTorrent went from the mode ", from, " to ", to, ", but its connections past podkop go on that way until they end: ", err)
+		b.host.log("warn", "BitTorrent went from the mode ", from, " to ", to, ", but its connections past prohod go on that way until they end: ", err)
 		return
 	}
-	b.host.log("info", "BitTorrent went from the mode ", from, " to ", to, ": its connections past podkop were ended, and the mode ", to, " takes them when they go on")
+	b.host.log("info", "BitTorrent went from the mode ", from, " to ", to, ": its connections past prohod were ended, and the mode ", to, " takes them when they go on")
 }
 
 // bitTorrentModeName is the mode of a detector as the log names it.

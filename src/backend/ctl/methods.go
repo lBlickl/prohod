@@ -6,10 +6,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/ubus"
+	"github.com/prohod/prohod/src/backend/ubus"
 )
 
-// Method is a command of the program (podkop <name>), a method of the object "podkop" the running
+// Method is a command of the program (prohod <name>), a method of the object "podkop" the running
 // backend publishes on ubus, or both.
 type Method struct {
 	Name string
@@ -19,9 +19,9 @@ type Method struct {
 	Help  string
 	Class Class
 
-	// InProcess: the running backend answers the command itself, by the method "run" of the bus:
-	// the page calls it through uhttpd and no program starts for the call, where each call of
-	// /usr/bin/podkop was a start of the whole binary. These read and check, or act on what goes on
+	// InProcess: the running backend answers the command itself, by ubus "run" for Read class
+	// or ubus "run_write" for Write class: the page calls it through uhttpd and no program starts
+	// for the call, where each call of /usr/bin/prohod was a start of the binary. These read and check, or act on what goes on
 	// in the backend (a choice, a download). The actions on the service and the settings (start,
 	// stop, reload, list_update, restore_routing) stay programs of their own: the backend would end
 	// in the middle of its answer. global_check too: it is rare and long, and in a program of its
@@ -40,10 +40,10 @@ type Method struct {
 	Bus *BusMethod
 }
 
-// Class is what a method does: the ACL of the page grants the methods of the bus under it. The
-// commands come to the page by the method "run" and by the program itself, both granted under read
-// whatever the class of the command is: those of the class Write answered by "run" are listed with
-// why (TestCommandLists).
+// Class is what a method does: the ACL of the page grants the methods of the bus under it.
+// In-process commands of class Read are answered by ubus run (granted under read); commands
+// of class Write are answered only by ubus run_write (granted under write) or run as the
+// program under write.file (TestCommandLists, TestCommandBusSplit).
 type Class string
 
 const (
@@ -108,7 +108,7 @@ var Methods = []Method{
 	{Name: "check_fakeip_client", Class: Read, InProcess: true, Form: Pretty, Answer: (*Call).checkFakeIPOfClient,
 		Help: "<label> [ms]: what the backend saw of the check name a device opened a connection to"},
 	{Name: "check_browser_dns", Class: Read, Form: Pretty, Answer: (*Call).checkBrowserDNS,
-		Help: "<label> <port>: why the DNS questions of a device do not come to podkop, while it opens connections to the check name of the label and that port, as JSON: {dns, connection, reason, device, server, rule}"},
+		Help: "<label> <port>: why the DNS questions of a device do not come to prohod, while it opens connections to the check name of the label and that port, as JSON: {dns, connection, reason, device, server, rule}"},
 	{Name: "clash_api", Class: Write, InProcess: true, Print: (*Call).clashAPI,
 		Help: clashHelp()},
 	{Name: "yacd_builtin", Class: Write, Print: (*Call).restoreYACD,
@@ -124,7 +124,7 @@ var Methods = []Method{
 	{Name: "check_links", Class: Read, InProcess: true, Form: Compact, Answer: (*Call).checkLinks,
 		Help: "<link>...: each proxy link (or outbound JSON) as the engine of this build takes it when the settings run, as JSON: [{ok, error, code, args, name}]"},
 	{Name: "subscription_load", Class: Write, InProcess: true, Form: Compact, Answer: (*Call).loadSubscription,
-		Help: "<address> [JSON {user_agent_preset, user_agent, headers}]: download the list of a subscription to be shown, not taken, asked as that preset (podkop, happ, incy, sing-box, custom), with that User-Agent of custom and those headers (Name: value), as JSON: {route, error, error_code, took_ms, attempts, provider, agent, preset, format, configs, servers: [{name, scheme, address, link, reason, notes, made}]}"},
+		Help: "<address> [JSON {user_agent_preset, user_agent, headers}]: download the list of a subscription to be shown, not taken, asked as that preset (prohod, happ, incy, sing-box, custom), with that User-Agent of custom and those headers (Name: value), as JSON: {route, error, error_code, took_ms, attempts, provider, agent, preset, format, configs, servers: [{name, scheme, address, link, reason, notes, made}]}"},
 	{Name: "subscription_load_start", Class: Write, InProcess: true, Form: Compact, Answer: (*Call).startLoad,
 		Help: "<address> [JSON {user_agent_preset, user_agent, headers}]: start a download of the list of a subscription to be shown, as JSON: {id, state, elapsed_ms, attempts}"},
 	{Name: "subscription_load_state", Class: Read, InProcess: true, Form: Compact, Answer: (*Call).loadState,
@@ -160,7 +160,7 @@ var Methods = []Method{
 	{Name: "bittorrent_stats", Class: Read, InProcess: true, Form: Pretty, Answer: (*Call).bitTorrentStats,
 		Help: "What the BitTorrent traffic of the LAN came to since the detector was on (or the last bittorrent_reset), by its kind and the way the mode sent it, as JSON: {mode, lan, rule, since, read, counted, rows: [{kind, way, open, connections, received, sent}], blocked, utp_to_tcp, limits, module, reset_at}"},
 	{Name: "bittorrent_reset", Class: Write, Form: Pretty, Answer: (*Call).resetBitTorrentStats, Bus: onBus((*Call).resetBitTorrentStats),
-		Help: "Start the BitTorrent statistics again from now (Reset on the tab BitTorrent), without a restart of podkop"},
+		Help: "Start the BitTorrent statistics again from now (Reset on the tab BitTorrent), without a restart of prohod"},
 	{Name: "bittorrent_record", Class: Write, Print: (*Call).recordBitTorrent,
 		Help: "[minutes] [--reset]: write a report of BitTorrent for a test, a sample every 10 s for the minutes (default 10): the router, the settings, CPU, memory, connections and the BitTorrent statistics, without any address or name; --reset starts the statistics first. It prints the file it wrote"},
 	{Name: "list_update", Class: Write, Print: (*Call).updateLists,
@@ -176,10 +176,12 @@ var Methods = []Method{
 	{Name: "reload", Class: Write, Print: (*Call).reload,
 		Help: "Apply the settings again and tell what that came to"},
 	{Name: "start", Also: []string{"stop", "restart"}, Class: Write, Print: (*Call).serviceAction,
-		Help: "The same action of the service /etc/init.d/podkop"},
+		Help: "The same action of the service /etc/init.d/prohod"},
 
 	{Name: "run", Class: Read, Bus: runCommand,
-		Help: "A command the running backend answers itself"},
+		Help: "A read command the running backend answers itself"},
+	{Name: "run_write", Class: Write, Bus: runWriteCommand,
+		Help: "A write command the running backend answers itself"},
 	{Name: "bittorrent", Class: Read, Bus: onBus((*Call).bitTorrentStats),
 		Help: "bittorrent_stats: what the tab BitTorrent shows, asked by the page with stats while BitTorrent is on"},
 }

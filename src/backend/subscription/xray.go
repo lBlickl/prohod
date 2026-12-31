@@ -499,8 +499,8 @@ var (
 	// of an outbound
 	xrayOutboundSilent = map[string]string{
 		"tag":            "the name of the outbound in the configuration: the server is named by the configuration",
-		"sendthrough":    "the local address the app sends from: the local route is podkop's",
-		"targetstrategy": "how the app resolves the destinations of its connections: podkop's DNS does",
+		"sendthrough":    "the local address the app sends from: the local route is prohod's",
+		"targetstrategy": "how the app resolves the destinations of its connections: prohod's DNS does",
 	}
 	// of a user of a server (vnext, servers, the flat form)
 	xrayUserSilent = map[string]string{
@@ -564,9 +564,9 @@ var (
 	}
 	// of the sockets of the app: the local route, the marks and the tuning of this client
 	xraySockoptSilent = map[string]string{
-		"mark":                 "the routing mark of the app: the marks are podkop's",
-		"interface":            "the interface the app leaves by: the local route is podkop's",
-		"domainstrategy":       "how the app resolves the server's name: podkop's resolver does",
+		"mark":                 "the routing mark of the app: the marks are prohod's",
+		"interface":            "the interface the app leaves by: the local route is prohod's",
+		"domainstrategy":       "how the app resolves the server's name: prohod's resolver does",
 		"tproxy":               "the app's transparent proxy",
 		"acceptproxyprotocol":  "the server's own",
 		"tcpkeepaliveinterval": "the client's keepalive of TCP",
@@ -623,8 +623,8 @@ var (
 		"disablestatelessreset":         "the client's tuning of QUIC",
 	}
 	xrayFreedomSilent = map[string]string{
-		"domainstrategy": "how the app resolves the server's name: podkop's resolver does",
-		"targetstrategy": "how the app resolves the server's name: podkop's resolver does",
+		"domainstrategy": "how the app resolves the server's name: prohod's resolver does",
+		"targetstrategy": "how the app resolves the server's name: prohod's resolver does",
 		"userlevel":      "the policy level of the app",
 		"ipsblocked":     "the app's own filter of addresses",
 		"firewall":       "the app's own filter of addresses",
@@ -657,7 +657,7 @@ func (x *xrayConversion) convert() {
 		if optionName(protocol) {
 			x.refuse("a server of type " + protocol + " is not taken from a subscription")
 		} else {
-			x.refuse("a server of a type podkop does not know is not taken from a subscription")
+			x.refuse("a server of a type prohod does not know is not taken from a subscription")
 		}
 		return
 	}
@@ -1376,7 +1376,7 @@ func (x *xrayConversion) sockopt(settings *object) {
 		}
 	}
 	if strategy := strings.ToLower(settings.text("addressPortStrategy")); strategy != "" && strategy != "none" {
-		x.refuse("the address and the port of the server come from DNS records (addressPortStrategy), which podkop does not read")
+		x.refuse("the address and the port of the server come from DNS records (addressPortStrategy), which prohod does not read")
 	}
 	// the size of the segments and of the window change what goes over the wire: noted
 	x.account("streamSettings.sockopt.", settings, xraySockoptSilent, "tcpmaxseg", "tcpwindowclamp")
@@ -1531,13 +1531,13 @@ func (x *xrayConversion) chain() {
 	shown := shownName(relay)
 	switch {
 	case target == nil:
-		x.chains = append(x.chains, "the provider connects it through "+shown+", which its configuration does not have; podkop connects it directly")
+		x.chains = append(x.chains, "the provider connects it through "+shown+", which its configuration does not have; prohod connects it directly")
 	case xrayFreedom(target.protocol):
 		// read before the masks (freedom)
 	case target == x.outbound:
-		x.chains = append(x.chains, "the provider connects it through itself; podkop connects it directly")
+		x.chains = append(x.chains, "the provider connects it through itself; prohod connects it directly")
 	default:
-		x.chains = append(x.chains, "the provider connects it through "+shown+"; podkop connects it directly")
+		x.chains = append(x.chains, "the provider connects it through "+shown+"; prohod connects it directly")
 	}
 }
 
@@ -1605,7 +1605,7 @@ func (x *xrayConversion) freedom(outbound *object) {
 			x.link.set("tfo", "1")
 		}
 		if relay := sockopt.text("dialerProxy"); relay != "" {
-			x.chains = append(x.chains, "the provider connects it through "+shownName(relay)+" too; podkop connects it directly")
+			x.chains = append(x.chains, "the provider connects it through "+shownName(relay)+" too; prohod connects it directly")
 		}
 		x.account("dialerProxy streamSettings.sockopt.", sockopt, xrayFreedomSockoptSilent)
 	}

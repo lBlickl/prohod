@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/logbuf"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/logbuf"
+	"github.com/prohod/prohod/src/backend/model"
 
 	"github.com/stretchr/testify/require"
 )

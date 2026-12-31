@@ -1,4 +1,4 @@
-$ podkop run get_status
+$ prohod run get_status
 # a method of the bus, which is no command
 exit 1
 --- stdout

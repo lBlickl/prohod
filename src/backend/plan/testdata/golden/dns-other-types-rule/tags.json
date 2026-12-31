@@ -53,7 +53,7 @@
   "rule_sets": [
     {
       "tag": "ads-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/ads-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/ads-user-domains-ruleset.json",
       "format": "source"
     },
     {
@@ -63,22 +63,22 @@
     },
     {
       "tag": "main-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/main-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/main-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "bank-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/bank-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/bank-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "tv-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/tv-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/tv-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "tv-user-subnets-ruleset",
-      "path": "/var/run/podkop/rulesets/tv-user-subnets-ruleset.json",
+      "path": "/var/run/prohod/rulesets/tv-user-subnets-ruleset.json",
       "format": "source"
     }
   ],
@@ -97,10 +97,10 @@
     }
   ],
   "file_order": [
-    "/var/run/podkop/rulesets/ads-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/main-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/bank-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/tv-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/tv-user-subnets-ruleset.json"
+    "/var/run/prohod/rulesets/ads-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/main-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/bank-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/tv-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/tv-user-subnets-ruleset.json"
   ]
 }

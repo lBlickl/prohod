@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	podkop "github.com/podkop-net/podkop-experimental/src/backend"
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
-	"github.com/podkop-net/podkop-experimental/src/backend/notice"
+	prohod "github.com/prohod/prohod/src/backend"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/notice"
 
 	"github.com/stretchr/testify/require"
 )
@@ -362,7 +362,7 @@ func TestRulesOfOtherExits(t *testing.T) {
 // one of the Tor source is closed, and the page is told why. The setting tor_unrestricted brings the
 // server with a new sing-box: the engine reads the permission at its start.
 func TestTorRestrictedLeavesTheRules(t *testing.T) {
-	if podkop.Build == "slim" {
+	if prohod.Build == "slim" {
 		t.Skip("this build has no Tor")
 	}
 	// the program is looked for on the PATH and not started: sing-box is not there (fakeEngine)

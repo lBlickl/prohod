@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/detect"
+	"github.com/prohod/prohod/src/backend/detect"
 	"github.com/sagernet/sing-box"
 	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing-box/common/trafficcontrol"

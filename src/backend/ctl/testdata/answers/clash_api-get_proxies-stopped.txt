@@ -1,4 +1,4 @@
-$ podkop clash_api get_proxies
+$ prohod clash_api get_proxies
 # no backend answers
 exit 1
 --- stdout

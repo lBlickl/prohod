@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/migrate"
+	"github.com/prohod/prohod/src/backend/migrate"
 
 	"github.com/spf13/cobra"
 )
@@ -29,6 +29,6 @@ var commandMigrate = &cobra.Command{
 }
 
 func init() {
-	commandMigrate.Flags().StringVar(&commandMigrateFlagUCI, "uci", "/etc/config/podkop", "The settings file")
+	commandMigrate.Flags().StringVar(&commandMigrateFlagUCI, "uci", "/etc/config/prohod", "The settings file")
 	mainCommand.AddCommand(commandMigrate)
 }

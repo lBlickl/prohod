@@ -1,4 +1,4 @@
-$ podkop show_version
+$ prohod show_version
 # the version of the backend
 exit 0
 --- stdout

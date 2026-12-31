@@ -72,17 +72,17 @@
   "rule_sets": [
     {
       "tag": "main-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/main-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/main-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "ai-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/ai-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/ai-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "none-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/none-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/none-user-domains-ruleset.json",
       "format": "source"
     }
   ],
@@ -107,8 +107,8 @@
     }
   ],
   "file_order": [
-    "/var/run/podkop/rulesets/main-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/ai-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/none-user-domains-ruleset.json"
+    "/var/run/prohod/rulesets/main-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/ai-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/none-user-domains-ruleset.json"
   ]
 }

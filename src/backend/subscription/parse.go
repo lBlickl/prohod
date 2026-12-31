@@ -18,7 +18,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/serverid"
+	"github.com/prohod/prohod/src/backend/serverid"
 )
 
 // Server is a server a subscription lists.
@@ -118,7 +118,7 @@ func ParseList(ctx context.Context, body []byte, codec Codec) (List, error) {
 	case strings.HasPrefix(text, "{"), strings.HasPrefix(text, "["):
 		return parseJSON(ctx, []byte(text), codec)
 	case isClashYAML(text):
-		return List{}, fail("clash", true, "the provider sent a configuration of Clash (YAML), which podkop does not read: an address that ends with /clash, /clash-meta, /mihomo or /stash gets a list of links without that ending")
+		return List{}, fail("clash", true, "the provider sent a configuration of Clash (YAML), which prohod does not read: an address that ends with /clash, /clash-meta, /mihomo or /stash gets a list of links without that ending")
 	}
 	var servers []Server
 	encrypted := 0

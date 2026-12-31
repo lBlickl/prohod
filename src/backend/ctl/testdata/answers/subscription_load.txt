@@ -1,4 +1,4 @@
-$ podkop subscription_load https://sub.example/sub/TOKEN
+$ prohod subscription_load https://sub.example/sub/TOKEN
 # a list downloaded to be shown: the job's preview once it ended
 exit 0
 --- stdout

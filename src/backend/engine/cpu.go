@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"runtime"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
+	"github.com/prohod/prohod/src/backend/model"
 
 	"golang.org/x/sys/cpu"
 )

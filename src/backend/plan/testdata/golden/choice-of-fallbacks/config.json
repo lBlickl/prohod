@@ -65,14 +65,14 @@
         "server": "fakeip-server",
         "rewrite_ttl": 60,
         "domain": [
-          "ready.fakeipchecker.podkop.net"
+          "ready.fakeipchecker.prohod.invalid"
         ]
       },
       {
         "action": "route",
         "server": "fakeip-server",
         "rewrite_ttl": 60,
-        "domain_suffix": "fakeipchecker.podkop.net"
+        "domain_suffix": "fakeipchecker.prohod.invalid"
       },
       {
         "action": "predefined",
@@ -822,7 +822,7 @@
       },
       {
         "action": "route-options",
-        "domain_suffix": "fakeipchecker.podkop.net",
+        "domain_suffix": "fakeipchecker.prohod.invalid",
         "override_address": "127.0.0.1",
         "override_port": 1603
       },
@@ -892,55 +892,55 @@
         "type": "local",
         "tag": "order-user-domains-ruleset",
         "format": "source",
-        "path": "/var/run/podkop/rulesets/order-user-domains-ruleset.json"
+        "path": "/var/run/prohod/rulesets/order-user-domains-ruleset.json"
       },
       {
         "type": "local",
         "tag": "fastest-user-domains-ruleset",
         "format": "source",
-        "path": "/var/run/podkop/rulesets/fastest-user-domains-ruleset.json"
+        "path": "/var/run/prohod/rulesets/fastest-user-domains-ruleset.json"
       },
       {
         "type": "local",
         "tag": "loss-user-domains-ruleset",
         "format": "source",
-        "path": "/var/run/podkop/rulesets/loss-user-domains-ruleset.json"
+        "path": "/var/run/prohod/rulesets/loss-user-domains-ruleset.json"
       },
       {
         "type": "local",
         "tag": "balance-user-domains-ruleset",
         "format": "source",
-        "path": "/var/run/podkop/rulesets/balance-user-domains-ruleset.json"
+        "path": "/var/run/prohod/rulesets/balance-user-domains-ruleset.json"
       },
       {
         "type": "local",
         "tag": "twice-user-domains-ruleset",
         "format": "source",
-        "path": "/var/run/podkop/rulesets/twice-user-domains-ruleset.json"
+        "path": "/var/run/prohod/rulesets/twice-user-domains-ruleset.json"
       },
       {
         "type": "local",
         "tag": "one-user-domains-ruleset",
         "format": "source",
-        "path": "/var/run/podkop/rulesets/one-user-domains-ruleset.json"
+        "path": "/var/run/prohod/rulesets/one-user-domains-ruleset.json"
       },
       {
         "type": "local",
         "tag": "none-user-domains-ruleset",
         "format": "source",
-        "path": "/var/run/podkop/rulesets/none-user-domains-ruleset.json"
+        "path": "/var/run/prohod/rulesets/none-user-domains-ruleset.json"
       },
       {
         "type": "local",
         "tag": "only-user-domains-ruleset",
         "format": "source",
-        "path": "/var/run/podkop/rulesets/only-user-domains-ruleset.json"
+        "path": "/var/run/prohod/rulesets/only-user-domains-ruleset.json"
       },
       {
         "type": "local",
         "tag": "unknown-user-domains-ruleset",
         "format": "source",
-        "path": "/var/run/podkop/rulesets/unknown-user-domains-ruleset.json"
+        "path": "/var/run/prohod/rulesets/unknown-user-domains-ruleset.json"
       }
     ],
     "final": "direct-out",
@@ -952,7 +952,7 @@
   "experimental": {
     "cache_file": {
       "enabled": true,
-      "path": "/usr/share/podkop/cache.db",
+      "path": "/usr/share/prohod/cache.db",
       "store_fakeip": true
     },
     "clash_api": {

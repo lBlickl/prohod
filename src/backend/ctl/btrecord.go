@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/btstats"
-	"github.com/podkop-net/podkop-experimental/src/backend/diag"
+	"github.com/prohod/prohod/src/backend/btstats"
+	"github.com/prohod/prohod/src/backend/diag"
 )
 
 // `podkop bittorrent_record [minutes] [--reset]`: a report of BitTorrent for a test, written by the
@@ -73,12 +73,12 @@ func bitTorrentRecord(env Environment, client daemon, arguments []string, output
 	defer file.Close()
 	w := bufio.NewWriter(file)
 	release, model := diag.Device()
-	fmt.Fprintf(w, "podkop BitTorrent record\npodkop %s, OpenWrt %s, %s, %s, %d cores, memory %s\n",
+	fmt.Fprintf(w, "prohod BitTorrent record\nprohod %s, OpenWrt %s, %s, %s, %d cores, memory %s\n",
 		env.Version, release, model, runtime.GOARCH, runtime.NumCPU(), memoryTotal())
 	fmt.Fprintf(w, "started %s UTC, %d min, a sample every %s\n", start.UTC().Format("2006-01-02 15:04:05"), minutes, recordEvery)
 	fmt.Fprintf(w, "BitTorrent: %s; flow offloading %s, hardware %s; global IPv6 addresses %d\n",
 		btstats.ModeName(report), uciGet("firewall.@defaults[0].flow_offloading"), uciGet("firewall.@defaults[0].flow_offloading_hw"), globalIPv6())
-	fmt.Fprintln(w, "\n# t: CPU of the router (podkop's part), load, podkop's memory, connections of the router; BitTorrent: open connections, received / sent by way")
+	fmt.Fprintln(w, "\n# t: CPU of the router (prohod's part), load, prohod's memory, connections of the router; BitTorrent: open connections, received / sent by way")
 	_ = w.Flush()
 	fmt.Fprintf(output, "recording %d min into %s (Ctrl+C stops it; what is written stays)\n", minutes, path)
 
@@ -92,7 +92,7 @@ func bitTorrentRecord(env Environment, client daemon, arguments []string, output
 		if podkopNow >= podkop {
 			part = cpuNow.part(cpu, podkopNow-podkop)
 		}
-		line := fmt.Sprintf("t=%s cpu %s (podkop %s), load %s, podkop %s, conntrack %s",
+		line := fmt.Sprintf("t=%s cpu %s (prohod %s), load %s, prohod %s, conntrack %s",
 			btstats.Duration(int64(now.Sub(start)/time.Second)), cpuNow.share(cpu), part,
 			loadAverage(), podkopMemory(), conntrackCount())
 		cpu, podkop = cpuNow, podkopNow
@@ -198,7 +198,7 @@ func podkopPID() int {
 			continue
 		}
 		args := strings.Split(string(cmdline), "\x00")
-		if len(args) > 1 && filepath.Base(args[0]) == "podkop" && slices.Contains(args[1:], "daemon") {
+		if len(args) > 1 && filepath.Base(args[0]) == "prohod" && slices.Contains(args[1:], "daemon") {
 			return pid
 		}
 	}

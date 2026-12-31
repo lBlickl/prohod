@@ -1,4 +1,4 @@
-IPv6 traffic "both" is no mode (bypass, podkop): IPv6 goes past podkop
+IPv6 traffic "both" is no mode (bypass, prohod): IPv6 goes past prohod
 BitTorrent: the rule "nothere" is not there, is off or goes nowhere: BitTorrent goes as the other traffic
 rule tvonly, only for devices: 2 item(s) are no address or subnet of a device and are left out, the first: "tv"
 rule tvonly: no item of "only for devices" is an address or a subnet: the rule takes no traffic: its devices go past its servers, by the rules below or directly

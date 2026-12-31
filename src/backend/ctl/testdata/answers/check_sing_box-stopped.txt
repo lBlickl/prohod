@@ -1,4 +1,4 @@
-$ podkop check_sing_box
+$ prohod check_sing_box
 # no backend answers
 exit 0
 --- stdout

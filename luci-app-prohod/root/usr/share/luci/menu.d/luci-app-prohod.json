@@ -1,0 +1,14 @@
+{
+  "admin/services/prohod": {
+    "title": "Prohod",
+    "order": 42,
+    "action": {
+      "type": "view",
+      "path": "prohod/prohod"
+    },
+    "depends": {
+			"acl": [ "luci-app-prohod" ],
+			"uci": { "prohod": true }
+		}
+  }
+}

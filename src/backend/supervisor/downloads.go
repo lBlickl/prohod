@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
-	"github.com/podkop-net/podkop-experimental/src/backend/subscription"
-	"github.com/podkop-net/podkop-experimental/src/backend/zone"
+	"github.com/prohod/prohod/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/subscription"
+	"github.com/prohod/prohod/src/backend/zone"
 )
 
 // The downloads of the lists of the subscriptions (subscriptions.go): when each is due, what its
@@ -235,7 +235,7 @@ func (t *subscriptionRuntime) downloadDue(now time.Time, force string) {
 		request := custom.Key()
 		go func() {
 			defer t.host.survive("the download of subscription "+name, func() {
-				t.downloads <- downloaded{name: name, address: address, request: request, err: &subscription.Failure{Code: "fault", Text: "the download stopped on a fault of podkop: see the log"}}
+				t.downloads <- downloaded{name: name, address: address, request: request, err: &subscription.Failure{Code: "fault", Text: "the download stopped on a fault of prohod: see the log"}}
 			})
 			ctx, cancel := context.WithTimeout(context.Background(), downloadBudget)
 			defer cancel()

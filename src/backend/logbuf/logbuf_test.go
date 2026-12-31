@@ -21,7 +21,7 @@ func TestBuffer(t *testing.T) {
 	lines, next = buffer.Since(0)
 	require.Len(t, lines, 2)
 	require.Equal(t, uint64(2), next)
-	require.Equal(t, "2026-10-12 20:00:00 podkop: [info] running", lines[0].Text(time.UTC))
+	require.Equal(t, "2026-10-12 20:00:00 prohod: [info] running", lines[0].Text(time.UTC))
 	// a line of sing-box does not read as an error of the backend
 	require.Equal(t, "2026-10-12 20:00:00 sing-box: error: dns: exchange failed", lines[1].Text(time.UTC))
 	require.NotContains(t, lines[1].Text(time.UTC), "[error]")

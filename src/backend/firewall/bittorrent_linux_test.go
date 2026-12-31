@@ -2,7 +2,7 @@ package firewall
 
 import (
 	"fmt"
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/dataplane"
 	"net/netip"
 	"os"
 	"path/filepath"

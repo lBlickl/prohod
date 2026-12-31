@@ -1,4 +1,4 @@
-$ podkop check_dataplane
+$ prohod check_dataplane
 # no backend answers
 exit 1
 --- stdout

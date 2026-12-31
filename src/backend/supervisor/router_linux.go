@@ -9,13 +9,13 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/btstats"
-	"github.com/podkop-net/podkop-experimental/src/backend/clock"
-	"github.com/podkop-net/podkop-experimental/src/backend/dnsmasq"
-	"github.com/podkop-net/podkop-experimental/src/backend/firewall"
-	"github.com/podkop-net/podkop-experimental/src/backend/netcfg"
-	"github.com/podkop-net/podkop-experimental/src/backend/sockets"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/btstats"
+	"github.com/prohod/prohod/src/backend/clock"
+	"github.com/prohod/prohod/src/backend/dnsmasq"
+	"github.com/prohod/prohod/src/backend/firewall"
+	"github.com/prohod/prohod/src/backend/netcfg"
+	"github.com/prohod/prohod/src/backend/sockets"
+	"github.com/prohod/prohod/src/backend/uci"
 	E "github.com/sagernet/sing/common/exceptions"
 )
 
@@ -188,7 +188,7 @@ func memoryNow() string {
 }
 
 // SettingsPath is the UCI file of the backend.
-var SettingsPath = "/etc/config/podkop"
+var SettingsPath = "/etc/config/prohod"
 
 // compat: clean-shutdown
 // markCleanShutdown keeps a promise to the shell backend, which may be installed again in

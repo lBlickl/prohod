@@ -7,7 +7,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/detect"
+	"github.com/prohod/prohod/src/backend/detect"
 	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing/common/json/badoption"
 	M "github.com/sagernet/sing/common/metadata"

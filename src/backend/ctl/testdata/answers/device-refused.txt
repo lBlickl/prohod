@@ -1,5 +1,5 @@
-$ podkop device 192.168.1.10
+$ prohod device 192.168.1.10
 # settings the planner refuses: a tolerance that is no number
 exit 1
 --- stdout
-❌ The settings make no configuration, podkop does not apply them: the tolerance of the server check is not a number
+❌ The settings make no configuration, prohod does not apply them: the tolerance of the server check is not a number

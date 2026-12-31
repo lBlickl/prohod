@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/subscription"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/subscription"
 
 	"github.com/stretchr/testify/require"
 )
@@ -73,7 +73,7 @@ func TestSubscriptionRequestOfTheSettings(t *testing.T) {
 	s := New(options)
 	require.True(t, s.Boot().OK)
 	defer s.Stop()
-	warning := "[warn] subscription prov1: header 2 (x-hwid) of the settings is left out: podkop sends the device identifier itself"
+	warning := "[warn] subscription prov1: header 2 (x-hwid) of the settings is left out: prohod sends the device identifier itself"
 	require.Equal(t, 1, lines.count(warning))
 	// the list taken applies the settings again, and tells it again, as the warnings of the plan
 	downloadNow(t, s)
@@ -85,7 +85,7 @@ func TestSubscriptionRequestOfTheSettings(t *testing.T) {
 	state := s.subscriptionStates()[0]
 	require.Equal(t, "INCY", state.Agent)
 	require.Equal(t, []string{"Authorization"}, state.Headers)
-	require.Equal(t, []api.RequestProblem{{Line: 2, Name: "x-hwid", Code: "device", Text: "podkop sends the device identifier itself"}}, state.Problems)
+	require.Equal(t, []api.RequestProblem{{Line: 2, Name: "x-hwid", Code: "device", Text: "prohod sends the device identifier itself"}}, state.Problems)
 	require.Equal(t, 1, lines.count("1 servers, 1 can be used (direct in 0.8 s; User-Agent INCY)"))
 
 	// another apply tells it again

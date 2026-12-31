@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/plan"
 )
 
 // engineCaller asks the backend that runs of the outbounds of its sing-box: their list, their

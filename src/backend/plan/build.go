@@ -19,9 +19,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/notice"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/notice"
 	E "github.com/sagernet/sing/common/exceptions"
 )
 
@@ -876,12 +876,12 @@ func (b *builder) ipv6Routing() bool {
 		return false
 	case model.IPv6Podkop:
 		if !b.facts.IPv6 {
-			b.tell(notice.Notice{Code: notice.IPv6Missing, Section: notice.SectionSettings, Field: "ipv6_routing"}, "IPv6 is set to go through podkop, but the router has no IPv6 (no address ::1): IPv6 goes past podkop")
+			b.tell(notice.Notice{Code: notice.IPv6Missing, Section: notice.SectionSettings, Field: "ipv6_routing"}, "IPv6 is set to go through prohod, but the router has no IPv6 (no address ::1): IPv6 goes past prohod")
 			return false
 		}
 		return true
 	}
-	b.tell(replaced("ipv6_routing", b.config.Settings.IPv6Routing, model.IPv6Bypass), "IPv6 traffic \"", b.config.Settings.IPv6Routing, "\" is no mode (bypass, podkop): IPv6 goes past podkop")
+	b.tell(replaced("ipv6_routing", b.config.Settings.IPv6Routing, model.IPv6Bypass), "IPv6 traffic \"", b.config.Settings.IPv6Routing, "\" is no mode (bypass, prohod): IPv6 goes past prohod")
 	return false
 }
 
@@ -917,8 +917,8 @@ func (b *builder) ruleOutbound(section string) string {
 // the rules are a matter of the settings alone (RuleOutbound), and a source of the same name
 // yields.
 func (b *builder) claimRuleTags() {
-	b.claim(tagDirectOutbound, "podkop\x00direct")
-	b.claim(tagBlockOutbound, "podkop\x00block")
+	b.claim(tagDirectOutbound, "prohod\x00direct")
+	b.claim(tagBlockOutbound, "prohod\x00block")
 	for index := range b.config.Sections {
 		section := &b.config.Sections[index]
 		name := b.names.Rule(section.Name)
@@ -1071,7 +1071,7 @@ func (b *builder) buildDNSServers() error {
 	for index, upstream := range settings.DNSUpstreams {
 		if slices.Contains(own, index+1) {
 			b.tell(notice.Notice{Code: notice.DNSRowOwn, Section: notice.SectionSettings, Field: "dns_server", Row: index + 1},
-				"DNS server ", index+1, " of the list (", upstream.Type, " ", upstream.Server, ") is this router itself, whose dnsmasq asks podkop: left out, or a question would go round without end")
+				"DNS server ", index+1, " of the list (", upstream.Type, " ", upstream.Server, ") is this router itself, whose dnsmasq asks prohod: left out, or a question would go round without end")
 			continue
 		}
 		// a number that is no port refused all the settings, in the words of the reader of JSON; 0 was

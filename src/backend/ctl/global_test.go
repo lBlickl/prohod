@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/diag"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/netcfg"
-	"github.com/podkop-net/podkop-experimental/src/backend/sockets"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/diag"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/netcfg"
+	"github.com/prohod/prohod/src/backend/sockets"
+	"github.com/prohod/prohod/src/backend/uci"
 	"github.com/stretchr/testify/require"
 )
 
@@ -65,8 +65,8 @@ func TestForwardingLines(t *testing.T) {
 	forwarded := diag.Forwarded([]string{"/lan/", "/.ts.net/100.100.100.100", "/corp.example/youtube.com/192.168.1.5#5353", "/www.example/#"})
 	listed := []diag.ForwardedDomain{{Domain: "youtube.com", Line: "/corp.example/youtube.com/192.168.1.5#5353"}}
 	require.Equal(t, []string{
-		"ℹ️ dnsmasq sends the names of these domains to their own servers, not to podkop: /.ts.net/100.100.100.100, /corp.example/youtube.com/192.168.1.5#5353",
-		"⚠️ podkop's lists have youtube.com, but dnsmasq sends its names to their own server (/corp.example/youtube.com/192.168.1.5#5353): " +
+		"ℹ️ dnsmasq sends the names of these domains to their own servers, not to prohod: /.ts.net/100.100.100.100, /corp.example/youtube.com/192.168.1.5#5353",
+		"⚠️ prohod's lists have youtube.com, but dnsmasq sends its names to their own server (/corp.example/youtube.com/192.168.1.5#5353): " +
 			"they get no FakeIP address, and the lists route them by their subnets only",
 	}, forwardingLines(forwarded, listed))
 	require.Empty(t, forwardingLines(diag.Forwarded([]string{"/lan/"}), nil))
@@ -112,8 +112,8 @@ func TestInterfaceLines(t *testing.T) {
 	uses := interfaceUses(settings, sources, model.Names{})
 	require.Equal(t, []string{
 		"✅ Source: lan → br-lan",
-		"⚠️ Source: lan1: no IPv4 address (a port of a bridge, a network that is down, or a wrong name): podkop sees no traffic from it",
-		"⚠️ Source: guest: no such device now (a network that is down, or a wrong name): podkop sees no traffic from it",
+		"⚠️ Source: lan1: no IPv4 address (a port of a bridge, a network that is down, or a wrong name): prohod sees no traffic from it",
+		"⚠️ Source: guest: no such device now (a network that is down, or a wrong name): prohod sees no traffic from it",
 		"✅ YACD: wan6only",
 		"✅ Output: wan → pppoe-wan",
 		"✅ Interface source torrents: wan → pppoe-wan",
@@ -135,26 +135,26 @@ func TestIPv6Lines(t *testing.T) {
 	inbound6 := []sockets.Listener{{Protocol: "tcp", Address: netip.MustParseAddrPort("[::1]:1602"), Program: "podkop"}}
 
 	lines := ipv6Lines(&model.Settings{}, netcfg.IPv6State{}, nil, false, nil)
-	require.Equal(t, []string{"ℹ️ The router has no IPv6 (no address ::1)", "ℹ️ IPv6 traffic: past podkop",
+	require.Equal(t, []string{"ℹ️ The router has no IPv6 (no address ::1)", "ℹ️ IPv6 traffic: past prohod",
 		"ℹ️ DNS answers: IPv4, and IPv6 for a name without IPv4 (the names of the lists: FakeIP IPv4 only)"}, lines)
 
 	lines = ipv6Lines(&model.Settings{IPv6Routing: model.IPv6Podkop, DNSAddresses: model.DNSAddressesBoth},
 		netcfg.IPv6State{Loopback: true, Global: 2, DefaultRoute: true}, inbound6, true, dhcp)
 	require.Equal(t, []string{"✅ The router has IPv6: 2 global address(es), a default route",
-		"ℹ️ IPv6 traffic: to the IPv6 subnets of the lists, through podkop",
-		"✅ Podkop listens for the transparent proxy of IPv6 on [::1]:1602",
+		"ℹ️ IPv6 traffic: to the IPv6 subnets of the lists, through prohod",
+		"✅ Prohod listens for the transparent proxy of IPv6 on [::1]:1602",
 		"✅ The rules and the route of IPv6 of the routing table",
 		"ℹ️ DNS answers: IPv4 and IPv6 (the names of the lists: FakeIP IPv4 only)",
-		"⚠️ dhcp.lan relays IPv6 from the provider: its devices get the provider's DNS server and resolve the names of the lists past podkop (give them the router's: list dns in that section)"}, lines)
+		"⚠️ dhcp.lan relays IPv6 from the provider: its devices get the provider's DNS server and resolve the names of the lists past prohod (give them the router's: list dns in that section)"}, lines)
 
 	lines = ipv6Lines(&model.Settings{IPv6Routing: model.IPv6Podkop, DNSAddresses: model.DNSAddressesIPv4Only},
 		netcfg.IPv6State{Loopback: true}, nil, false, nil)
 	require.Equal(t, []string{"ℹ️ The router has no global IPv6 address",
-		"ℹ️ IPv6 traffic: to the IPv6 subnets of the lists, through podkop",
-		"❌ Podkop listens for the transparent proxy of IPv6 on [::1]:1602",
+		"ℹ️ IPv6 traffic: to the IPv6 subnets of the lists, through prohod",
+		"❌ Prohod listens for the transparent proxy of IPv6 on [::1]:1602",
 		"❌ The rules and the route of IPv6 of the routing table",
 		"ℹ️ DNS answers: IPv4 only"}, lines)
 
 	lines = ipv6Lines(&model.Settings{IPv6Routing: model.IPv6Podkop}, netcfg.IPv6State{}, nil, false, nil)
-	require.Contains(t, lines, "❌ IPv6 traffic is set to go through podkop, but the router has no IPv6: it goes past podkop")
+	require.Contains(t, lines, "❌ IPv6 traffic is set to go through prohod, but the router has no IPv6: it goes past prohod")
 }

@@ -17,5 +17,5 @@ func TestOnRAM(t *testing.T) {
 		t.Skip("no tmpfs at /dev/shm here")
 	}
 	require.True(t, OnRAM("/dev/shm/cache.db"))
-	require.True(t, OnRAM("/dev/shm/podkop-none/a/b/cache.db"))
+	require.True(t, OnRAM("/dev/shm/prohod-none/a/b/cache.db"))
 }

@@ -1,4 +1,4 @@
-$ podkop subscription_load_start https://sub.example/sub/TOKEN {"user_agent_preset":"custom","user_agent":"Happ/1.0","headers":["X-Device: tv"]}
+$ prohod subscription_load_start https://sub.example/sub/TOKEN {"user_agent_preset":"custom","user_agent":"Happ/1.0","headers":["X-Device: tv"]}
 # a download of a list of the form started as a job
 exit 0
 --- stdout

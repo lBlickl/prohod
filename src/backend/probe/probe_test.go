@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/engine"
 
 	"github.com/stretchr/testify/require"
 )
@@ -31,8 +31,8 @@ func TestLabels(t *testing.T) {
 	require.NotEqual(t, label, NewLabel())
 	require.Equal(t, label, labelOf(Name(label)))
 	require.Equal(t, label, labelOf(Name(label)+"."), "the name as a DNS question spells it")
-	require.Equal(t, "0a1b2c3d4e5f", labelOf("0A1B2C3D4E5F.FakeIPChecker.Podkop.NET"))
-	for _, name := range []string{"", Suffix, "www.podkop.net", "0a1b2c3d4e5f.example.com", "short." + Suffix, "two.labels0." + Suffix, "dash-inside." + Suffix, "0a1b2c3d4e5f.x" + Suffix} {
+	require.Equal(t, "0a1b2c3d4e5f", labelOf("0A1B2C3D4E5F.FakeIPChecker.Prohod.NET"))
+	for _, name := range []string{"", Suffix, "www.prohod.net", "0a1b2c3d4e5f.example.com", "short." + Suffix, "two.labels0." + Suffix, "dash-inside." + Suffix, "0a1b2c3d4e5f.x" + Suffix} {
 		require.Empty(t, labelOf(name), name)
 	}
 	for _, label := range []string{"", "1234567", "UPPERCASE0", "with space", "0123456789012345678901234567890123456789x"} {

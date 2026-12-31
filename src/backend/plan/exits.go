@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/notice"
-	"github.com/podkop-net/podkop-experimental/src/backend/serverid"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/notice"
+	"github.com/prohod/prohod/src/backend/serverid"
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/sagernet/sing/common/json/badoption"
 )
@@ -423,7 +423,7 @@ func (b *builder) rowServers(section *model.Section, field string, row model.Mem
 	}
 	if !source.Filled() {
 		if source.Type != "" && !slices.Contains(model.SourceTypes, source.Type) {
-			b.tell(notice.Notice{Code: notice.SourceTypeUnknown, Section: source.Name, Field: "type", Names: []string{source.Type}}, "rule ", rule, ": the source ", b.names.SourceText(source.Name), " is of a type podkop does not know (", source.Type, "): its row takes no server")
+			b.tell(notice.Notice{Code: notice.SourceTypeUnknown, Section: source.Name, Field: "type", Names: []string{source.Type}}, "rule ", rule, ": the source ", b.names.SourceText(source.Name), " is of a type prohod does not know (", source.Type, "): its row takes no server")
 		}
 		return nil, nil
 	}
@@ -1466,7 +1466,7 @@ func (b *builder) jsonServers(source *model.Source) []sourceServer {
 		b.leftServers[source.Name] = true
 		b.tell(notice.Notice{Code: notice.TorRestricted, Section: source.Name, Field: "outbound_json", Args: []string{why}},
 			"the source ", b.names.SourceText(source.Name), ": its Tor outbound may start another program than tor or open tor to others (", why,
-			"): the source has no server. The setting tor_unrestricted '1' permits it: only for an outbound you trust, podkop runs as root")
+			"): the source has no server. The setting tor_unrestricted '1' permits it: only for an outbound you trust, prohod runs as root")
 		return nil
 	}
 	if refusal := b.refusal(source.OutboundJSON); refusal != nil {
@@ -1592,7 +1592,7 @@ func (b *builder) interfaceServers(source *model.Source) []sourceServer {
 		// the marks of podkop: what has ProxyMark or RouterMark goes to the transparent proxy by
 		// the rules of the routing table, its own connections included
 		if mark&(dataplane.ProxyMark|dataplane.RouterMark) != 0 {
-			return unusable("routing_mark", notice.WhyMarkOfPodkop, "its routing mark has the bits of podkop's marks (0x100000, 0x400000): its connections would come back into sing-box")
+			return unusable("routing_mark", notice.WhyMarkOfPodkop, "its routing mark has the bits of prohod's marks (0x100000, 0x400000): its connections would come back into sing-box")
 		}
 		outbound.set("routing_mark", mark)
 	}

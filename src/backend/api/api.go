@@ -19,16 +19,16 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/btstats"
-	"github.com/podkop-net/podkop-experimental/src/backend/logbuf"
-	"github.com/podkop-net/podkop-experimental/src/backend/notice"
-	"github.com/podkop-net/podkop-experimental/src/backend/subscription"
-	"github.com/podkop-net/podkop-experimental/src/backend/zone"
+	"github.com/prohod/prohod/src/backend/btstats"
+	"github.com/prohod/prohod/src/backend/logbuf"
+	"github.com/prohod/prohod/src/backend/notice"
+	"github.com/prohod/prohod/src/backend/subscription"
+	"github.com/prohod/prohod/src/backend/zone"
 	E "github.com/sagernet/sing/common/exceptions"
 )
 
 // SocketPath is where the running backend listens.
-const SocketPath = "/var/run/podkop/ctl.sock"
+const SocketPath = "/var/run/prohod/ctl.sock"
 
 // ProtocolVersion is the version of this protocol, told in Status. The command line and
 // the backend are one program, but between the upgrade of the package and the restart of
@@ -118,7 +118,7 @@ type Status struct {
 	// they put it, and while nothing runs.
 	Cache *Cache `json:"cache,omitempty"`
 	// DNSFallbackOff tells that sing-box does not ask the DNS servers of the internet provider when
-	// those of the settings are silent (podkop.settings.dns_fallback is 0, engine.DNSFallback). The
+	// those of the settings are silent (prohod.settings.dns_fallback is 0, engine.DNSFallback). The
 	// switch is told when it is off: a backend of before this field answers without it, and it is on
 	// unless somebody turned it off.
 	DNSFallbackOff bool `json:"dns_fallback_off,omitempty"`
@@ -395,7 +395,7 @@ type Backend interface {
 }
 
 // Runner is a backend that also answers the commands it answers itself on ubus (the method run of
-// its object "podkop"): a program asks it through the socket for work that has to outlive the
+// its object "prohod"): a program asks it through the socket for work that has to outlive the
 // program, the tests of the outbounds a global check hands on. Known is false for a command the
 // backend does not answer itself.
 type Runner interface {
@@ -423,10 +423,10 @@ var errNotRun = E.New("the backend does not answer this command itself")
 // can write to it can make the backend apply the settings, and Facts has the key of the
 // Clash API.
 func Serve(ctx context.Context, path string, backend Backend, logs *logbuf.Buffer) error {
-	err := os.MkdirAll(filepath.Dir(path), 0o755)
-	if err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
+	_ = os.Chmod(filepath.Dir(path), 0o700)
 	// a socket left by a backend that was killed
 	_ = os.Remove(path)
 	listener, err := net.Listen("unix", path)

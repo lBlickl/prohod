@@ -1,4 +1,4 @@
-$ podkop clash_api set_group_proxy
+$ prohod clash_api set_group_proxy
 # no group and no server
 exit 1
 --- stdout

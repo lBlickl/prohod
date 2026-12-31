@@ -1,4 +1,4 @@
-$ podkop clash_api set_group_proxy main-out own-1-out
+$ prohod clash_api set_group_proxy main-out own-1-out
 # the choice of a selector
 exit 0
 --- stdout

@@ -5,11 +5,11 @@ import (
 	"net/netip"
 	"strings"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/netcfg"
-	"github.com/podkop-net/podkop-experimental/src/backend/notice"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/netcfg"
+	"github.com/prohod/prohod/src/backend/notice"
+	"github.com/prohod/prohod/src/backend/plan"
 )
 
 // limitedRules are the rules that route and are only for some devices ("only_devices"), in their
@@ -98,13 +98,13 @@ func deviceReport(config *model.Config, facts plan.Facts, text string) ([]string
 	address = address.Unmap()
 	routes, err := plan.BuildDeviceRoutes(config, facts, plan.Options{DecodeLink: engine.DecodeLink, Refused: refusedAlone(&config.Settings)})
 	if err != nil {
-		return []string{"❌ The settings make no configuration, podkop does not apply them: " + err.Error()}, false
+		return []string{"❌ The settings make no configuration, prohod does not apply them: " + err.Error()}, false
 	}
 	if address.Is6() && !routes.IPv6 {
 		if config.Settings.IPv6Routing == model.IPv6Podkop {
-			return []string{"ℹ️ IPv6 traffic goes past podkop: it is set to go through podkop, but the router has no IPv6 (no address ::1): no rule takes the traffic of " + address.String()}, true
+			return []string{"ℹ️ IPv6 traffic goes past prohod: it is set to go through prohod, but the router has no IPv6 (no address ::1): no rule takes the traffic of " + address.String()}, true
 		}
-		return []string{"ℹ️ IPv6 traffic goes past podkop (IPv6 traffic: Past podkop): no rule takes the traffic of " + address.String()}, true
+		return []string{"ℹ️ IPv6 traffic goes past prohod (IPv6 traffic: Past prohod): no rule takes the traffic of " + address.String()}, true
 	}
 	names := config.Names()
 	exit := func(route *plan.DeviceRoute) string {

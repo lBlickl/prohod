@@ -12,8 +12,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/notice"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/notice"
+	"github.com/prohod/prohod/src/backend/uci"
 )
 
 // Version is the format of the settings the backend reads: settings.config_version.
@@ -277,7 +277,7 @@ func (c *converter) section(section *uci.Section) {
 		}
 		c.proxy(section)
 	default:
-		c.changed(name, notice.WhyTypeUnknown, "the section %s had the connection type %q, which podkop does not know: it got no servers", name, kind)
+		c.changed(name, notice.WhyTypeUnknown, "the section %s had the connection type %q, which prohod does not know: it got no servers", name, kind)
 	}
 }
 
@@ -303,7 +303,7 @@ func (c *converter) proxy(section *uci.Section) {
 		source = c.source(name+"_json", "json")
 		source.Set("outbound_json", section.Get("outbound_json"))
 	default:
-		c.changed(name, notice.WhyTypeUnknown, "the section %s had the proxy type %q, which podkop does not know: it got no servers", name, kind)
+		c.changed(name, notice.WhyTypeUnknown, "the section %s had the proxy type %q, which prohod does not know: it got no servers", name, kind)
 		return
 	}
 	udpOverTCP(source, section)
@@ -372,7 +372,7 @@ func (c *converter) group(section *uci.Section) {
 	case "section":
 		c.empty[name] = group.Get("empty_section")
 	default:
-		c.changed(name, notice.WhyEmptyUnknown, "the group %s of the section %s had the empty rule %q, which podkop does not know: the section has no fallback", group.Name, name, empty)
+		c.changed(name, notice.WhyEmptyUnknown, "the group %s of the section %s had the empty rule %q, which prohod does not know: the section has no fallback", group.Name, name, empty)
 	}
 }
 

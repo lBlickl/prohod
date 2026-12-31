@@ -1,4 +1,4 @@
-package podkop
+package prohod
 
 import (
 	"bytes"
@@ -16,7 +16,7 @@ import (
 	"testing"
 )
 
-// The settings file, /etc/config/podkop, is written by uci.Edit alone: under the lock of libuci, by
+// The settings file, /etc/config/prohod, is written by uci.Edit alone: under the lock of libuci, by
 // a rename, what another program wrote meanwhile kept (the page writes it as well, through LuCI).
 // Another way of writing it in the sources is found by what it would have to have:
 //
@@ -24,7 +24,7 @@ import (
 //     ("set podkop.", "commit podkop"), or gives a uci batch to run;
 //   - a Go call that writes, renames or removes a file by a path of the settings (settingsPath);
 //   - a script of the packages that changes the settings by uci, or commits every package with a
-//     plain "uci commit", or writes to /etc/config/podkop.
+//     plain "uci commit", or writes to /etc/config/prohod.
 //
 // The uses there are for another reason are listed: a use not listed fails, and so does a listed one
 // that is gone.
@@ -36,7 +36,6 @@ var settingsDoors = map[string][]string{
 	// the copy of the old settings, kept beside them
 	"src/backend/migrate/file.go": {"file uci.Copy"},
 	// the settings a removed package took along are put back as they were
-	"install.sh": {"file"},
 }
 
 // settingsWriter is the file of uci.Edit, and settingsEdits the files that call it (dnsmasq.go for
@@ -50,16 +49,16 @@ var settingsEdits = []string{
 var (
 	// uciChange matches a command of uci that changes the settings, in a script or in the text of
 	// "uci batch"
-	uciChange = regexp.MustCompile(`\b(?:set|add|add_list|del_list|delete|rename|reorder|revert|commit|import)\s+(?:-\S+\s+)*["']?podkop(?:["'.\s;&|]|$)`)
+	uciChange = regexp.MustCompile(`\b(?:set|add|add_list|del_list|delete|rename|reorder|revert|commit|import)\s+(?:-\S+\s+)*["']?prohod(?:["'.\s;&|]|$)`)
 	// uciShellChange matches the functions of /lib/config/uci.sh
-	uciShellChange = regexp.MustCompile(`\buci_(?:set|add|add_list|remove|remove_list|rename|revert_state|commit)\s+["']?podkop(?:["'\s;&|]|$)`)
+	uciShellChange = regexp.MustCompile(`\buci_(?:set|add|add_list|remove|remove_list|rename|revert_state|commit)\s+["']?prohod(?:["'\s;&|]|$)`)
 	// uciCommitAll matches a commit of every package
 	uciCommitAll = regexp.MustCompile(`\buci\s+(?:-\S+\s+)*commit\s*(?:[;&|>)]|$)`)
 	// uciMerge matches import and batch, which change whatever their input says
 	uciMerge = regexp.MustCompile(`\buci\s+(?:-\S+\s+)*(?:import|batch)\b`)
 	// fileChange matches a script that writes to the settings file: a redirection, or a command
 	// whose last word it is
-	fileChange = regexp.MustCompile(`(?:>\s*["']?|\b(?:cp|mv|ln|install|tee|rm|touch|truncate|dd)\b[^;&|]*\s["']?(?:of=)?|\bsed\s+(?:-\S+\s+)*-i[^;&|]*\s["']?)/etc/config/podkop["']?(?:\s*[;&|)>]|\s+2>|\s*$)`)
+	fileChange = regexp.MustCompile(`(?:>\s*["']?|\b(?:cp|mv|ln|install|tee|rm|touch|truncate|dd)\b[^;&|]*\s["']?(?:of=)?|\bsed\s+(?:-\S+\s+)*-i[^;&|]*\s["']?)/etc/config/prohod["']?(?:\s*[;&|)>]|\s+2>|\s*$)`)
 	// settingsPath matches the names the path of the settings has in the backend
 	settingsPath = regexp.MustCompile(`(?i)^(?:settingspath|ucipath|commanddaemonflaguci|commandmigrateflaguci|commandrenderflaguci)$`)
 )
@@ -142,7 +141,7 @@ func TestOneWriterOfTheSettings(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	for _, script := range []string{initScript, "podkop/files/etc/uci-defaults/99-podkop", "install.sh"} {
+	for _, script := range []string{initScript, "prohod/files/etc/uci-defaults/99-prohod", "install.sh"} {
 		if !scripts[script] {
 			t.Fatalf("%s was not read (%d files of the packages were): the test does not look where the packages are", script, len(scripts))
 		}
@@ -184,7 +183,7 @@ func settingsUses(path string) (uses []string, edit bool, err error) {
 				named = named || holders[node.Name] || settingsPath.MatchString(node.Name)
 			case *ast.BasicLit:
 				text, _ := strconv.Unquote(node.Value)
-				named = named || strings.HasPrefix(text, "/etc/config/podkop")
+				named = named || strings.HasPrefix(text, "/etc/config/prohod")
 			case *ast.FuncLit:
 				return false
 			}
@@ -290,35 +289,35 @@ func settingsUsesOfScript(content string) []string {
 // in others like them; what only reads them is not.
 func TestSettingsUses(t *testing.T) {
 	for line, want := range map[string]string{
-		"uci -q delete podkop.settings.config_path":                                     "uci change",
-		`uci -q set podkop.settings.cache_path="$new"`:                                  "uci change",
-		"uci -q commit podkop":                                                          "uci change",
-		"	uci commit podkop && echo done":                                               "uci change",
-		"uci add podkop member":                                                         "uci change",
-		"uci add_list 'podkop.main.user_domains=x'":                                     "uci change",
-		"uci_set podkop settings guard 1":                                               "uci change",
+		"uci -q delete prohod.settings.config_path":                                     "uci change",
+		`uci -q set prohod.settings.cache_path="$new"`:                                  "uci change",
+		"uci -q commit prohod":                                                          "uci change",
+		"	uci commit prohod && echo done":                                               "uci change",
+		"uci add prohod member":                                                         "uci change",
+		"uci add_list 'prohod.main.user_domains=x'":                                     "uci change",
+		"uci_set prohod settings guard 1":                                               "uci change",
 		"uci commit":                                                                    "uci commit of all",
 		"uci -q commit; exit 0":                                                         "uci commit of all",
-		"printf 'set podkop.a.b=c' | uci -q batch":                                      "uci batch,uci change",
-		"uci import podkop < /tmp/x":                                                    "uci batch,uci change",
-		"cp -p /etc/config/podkop.pre-0.8.8 /etc/config/podkop":                         "file",
-		"mv /tmp/x /etc/config/podkop && exit 0":                                        "file",
-		`cp "$D/podkop.config" /etc/config/podkop 2>/dev/null`:                          "file",
-		"echo x >> /etc/config/podkop":                                                  "file",
-		"sed -i s/a/b/ /etc/config/podkop":                                              "file",
-		"rm -f /etc/config/podkop":                                                      "file",
-		"# uci commit podkop":                                                           "",
-		"/usr/bin/podkop migrate 2>&1 | logger -t podkop":                               "",
-		"uci -q get podkop.settings.config_path":                                        "",
-		"SET=$(uci -q show podkop)":                                                     "",
+		"printf 'set prohod.a.b=c' | uci -q batch":                                      "uci batch,uci change",
+		"uci import prohod < /tmp/x":                                                    "uci batch,uci change",
+		"cp -p /etc/config/prohod.pre-0.8.8 /etc/config/prohod":                         "file",
+		"mv /tmp/x /etc/config/prohod && exit 0":                                        "file",
+		`cp "$D/prohod.config" /etc/config/prohod 2>/dev/null`:                          "file",
+		"echo x >> /etc/config/prohod":                                                  "file",
+		"sed -i s/a/b/ /etc/config/prohod":                                              "file",
+		"rm -f /etc/config/prohod":                                                      "file",
+		"# uci commit prohod":                                                           "",
+		"/usr/bin/prohod migrate 2>&1 | logger -t prohod":                               "",
+		"uci -q get prohod.settings.config_path":                                        "",
+		"SET=$(uci -q show prohod)":                                                     "",
 		"uci commit dhcp":                                                               "",
 		"uci -q set sing-box.main.enabled=0 && uci -q commit sing-box":                  "",
-		`cp /etc/config/podkop "$D/podkop.config" 2>/dev/null`:                          "",
-		`rm -rf "$D" /etc/config/podkop-opkg /etc/config/podkop.apk-new`:                "",
-		"$(INSTALL_CONF) ./files/etc/config/podkop $(1)/etc/config/podkop":              "",
-		"[ -f /etc/config/podkop ] || return 0":                                         "",
-		`if [ -f /etc/config/podkop ] && cp -p /etc/config/podkop "$COPY"; then :; fi`:  "",
-		`config_load podkop; config_get memory_limit settings memory_limit; uci_load x`: "",
+		`cp /etc/config/prohod "$D/prohod.config" 2>/dev/null`:                          "",
+		`rm -rf "$D" /etc/config/prohod-opkg /etc/config/prohod.apk-new`:                "",
+		"$(INSTALL_CONF) ./files/etc/config/prohod $(1)/etc/config/prohod":              "",
+		"[ -f /etc/config/prohod ] || return 0":                                         "",
+		`if [ -f /etc/config/prohod ] && cp -p /etc/config/prohod "$COPY"; then :; fi`:  "",
+		`config_load prohod; config_get memory_limit settings memory_limit; uci_load x`: "",
 	} {
 		if got := strings.Join(settingsUsesOfScript(line), ","); got != want {
 			t.Errorf("%q: %q, not %q", line, got, want)
@@ -326,17 +325,17 @@ func TestSettingsUses(t *testing.T) {
 	}
 	path := filepath.Join(t.TempDir(), "x.go")
 	for body, want := range map[string]string{
-		`dnsmasq.Router{}.Batch("set podkop.settings.yacd_secret_key=" + dnsmasq.Quote(key) + "\ncommit podkop\n")`: "uci batch,uci change",
-		`exec.Command("uci", "commit", "podkop")`:                                       "uci program commit",
+		`dnsmasq.Router{}.Batch("set prohod.settings.yacd_secret_key=" + dnsmasq.Quote(key) + "\ncommit prohod\n")`: "uci batch,uci change",
+		`exec.Command("uci", "commit", "prohod")`:                                       "uci program commit",
 		`exec.CommandContext(ctx, "/sbin/uci", arguments...)`:                           "uci program",
 		`os.WriteFile(s.options.SettingsPath, nil, 0)`:                                  "file os.WriteFile",
 		`path := r.options.SettingsPath; os.Rename(temporary.Name(), path)`:             "file os.Rename",
 		`path := r.options.SettingsPath; os.CreateTemp(filepath.Dir(path), ".x")`:       "file os.CreateTemp",
-		`os.OpenFile("/etc/config/podkop", os.O_WRONLY, 0)`:                             "file os.OpenFile",
+		`os.OpenFile("/etc/config/prohod", os.O_WRONLY, 0)`:                             "file os.OpenFile",
 		`os.ReadFile(s.options.SettingsPath)`:                                           "",
 		`content, err := os.ReadFile(SettingsPath); os.WriteFile("/tmp/x", content, 0)`: "",
 		`os.WriteFile(filepath.Join(s.options.ConfigDir, "running.json"), nil, 0)`:      "",
-		`s.log("info", "podkop.settings.yacd_secret_key is set")`:                       "",
+		`s.log("info", "prohod.settings.yacd_secret_key is set")`:                       "",
 	} {
 		if err := os.WriteFile(path, []byte("package x\n\nfunc f() { "+body+" }\n"), 0o600); err != nil {
 			t.Fatal(err)

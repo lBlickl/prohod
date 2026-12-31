@@ -1,4 +1,4 @@
-package podkop
+package prohod
 
 import (
 	"os"
@@ -15,8 +15,8 @@ import (
 // image is built (IPKG_INSTROOT), whose sync would be one of the machine that builds it.
 func TestAnInstallationEndsOnTheFlash(t *testing.T) {
 	for file, define := range map[string]string{
-		"../../podkop/Makefile":          "define Package/podkop-exp/postinst",
-		"../../luci-app-podkop/Makefile": "define Package/$(PKG_NAME)/postinst",
+		"../../prohod/Makefile":          "define Package/prohod/postinst",
+		"../../luci-app-prohod/Makefile": "define Package/$(PKG_NAME)/postinst",
 	} {
 		lines := scriptLines(t, file)
 		begin := slices.Index(lines, define)
@@ -39,7 +39,7 @@ func TestAnInstallationEndsOnTheFlash(t *testing.T) {
 		installed--
 	}
 	if installed < 0 || !slices.Contains(installer[installed:told], "sync") {
-		t.Error("install.sh tells that podkop is installed without a sync before it")
+		t.Error("install.sh tells that prohod is installed without a sync before it")
 	}
 }
 
@@ -52,7 +52,7 @@ func TestInstallerPutsPodkopInThePlaceOfItself(t *testing.T) {
 	program := slices.IndexFunc(installer, func(line string) bool { return strings.Contains(line, `run add $DOWN "$PKGF"`) })
 	page := slices.IndexFunc(installer, func(line string) bool { return strings.Contains(line, `run add $DOWN "$@"`) })
 	if program < 0 || page < program {
-		t.Error("install.sh does not install the page after podkop, in a step of its own")
+		t.Error("install.sh does not install the page after prohod, in a step of its own")
 	}
 	begin := slices.Index(installer, "in_place() {")
 	if begin < 0 {
@@ -70,12 +70,12 @@ func TestInstallerPutsPodkopInThePlaceOfItself(t *testing.T) {
 		"an older release, which is smaller":   {installed: "43000", free: "1024", want: true},
 		"no room for the reserve":              {installed: "43000", free: "1023"},
 		"not installed":                        {free: "39169"},
-		"removed before, so nothing gives way": {installed: "41340", free: "39169", swap: "podkop-exp-full"},
+		"removed before, so nothing gives way": {installed: "41340", free: "39169", swap: "prohod"},
 		"in the firmware, whose files stay":    {installed: "0", free: "39169"},
 		"in the firmware, and there is room":   {installed: "0", free: "49543", want: true},
 	} {
 		script := "has() { [ -n '" + test.installed + "' ]; }; size_kb() { echo '" + test.installed + "'; }; free_kb() { echo " + test.free + "; }\n" +
-			"WANT=podkop-exp-full UNPACKED=42190 SHARE=115 RESERVE_KB=1024 SWAP='" + test.swap + "'\n" + strings.Join(function, "\n") + "\nif in_place; then echo true; else echo false; fi\n"
+			"WANT=prohod UNPACKED=42190 SHARE=115 RESERVE_KB=1024 SWAP='" + test.swap + "'\n" + strings.Join(function, "\n") + "\nif in_place; then echo true; else echo false; fi\n"
 		told, err := exec.Command("sh", "-c", script).CombinedOutput()
 		if err != nil || strings.TrimSpace(string(told)) != strconv.FormatBool(test.want) {
 			t.Errorf("%s: in_place says %s (%v), not %v", name, told, err, test.want)

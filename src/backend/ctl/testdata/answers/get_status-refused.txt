@@ -1,4 +1,4 @@
-$ podkop get_status
+$ prohod get_status
 # the backend runs, sing-box does not: the settings were refused at the boot
 exit 0
 --- stdout

@@ -6,13 +6,13 @@ import (
 	"os"
 	"slices"
 
-	"github.com/podkop-net/podkop-experimental/src/backend"
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/ctl"
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/diag"
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
-	"github.com/podkop-net/podkop-experimental/src/backend/lists"
+	"github.com/prohod/prohod/src/backend"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/ctl"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/diag"
+	"github.com/prohod/prohod/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/lists"
 	C "github.com/sagernet/sing-box/constant"
 
 	"github.com/spf13/cobra"
@@ -37,10 +37,10 @@ func pageFeatures() []string {
 	if !engine.AESHardware() {
 		features = append(features, ctl.FeatureCipherOrder)
 	}
-	if podkop.Build != "slim" {
+	if prohod.Build != "slim" {
 		features = append(features, ctl.FeatureFullOutbounds)
 	}
-	if podkop.Naive {
+	if prohod.Naive {
 		features = append(features, ctl.FeatureNaiveOutbound)
 	}
 	return features
@@ -50,15 +50,15 @@ func pageFeatures() []string {
 // program and for the commands the running backend answers on ubus (ctl.BusObject).
 func ctlEnvironment() ctl.Environment {
 	return ctl.Environment{
-		Version:        podkop.Version,
+		Version:        prohod.Version,
 		SingBoxVersion: C.Version,
-		Engine:         podkop.Engine(C.Version),
+		Engine:         prohod.Engine(C.Version),
 		Features:       pageFeatures(),
 		Socket:         api.SocketPath,
 		Paths:          diag.RouterPaths,
 		ConfigDir:      configDir,
-		AutostartPath:  "/etc/rc.d/S99podkop",
-		ServicePath:    "/etc/init.d/podkop",
+		AutostartPath:  "/etc/rc.d/S99prohod",
+		ServicePath:    "/etc/init.d/prohod",
 		CheckLink:      engine.CheckLink,
 		CheckJSON:      engine.CheckJSON,
 		// the names of the community lists the backend keeps (supervisor.Options.CommunityListsPath)

@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/diag"
-	"github.com/podkop-net/podkop-experimental/src/backend/firewall"
-	"github.com/podkop-net/podkop-experimental/src/backend/probe"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/diag"
+	"github.com/prohod/prohod/src/backend/firewall"
+	"github.com/prohod/prohod/src/backend/probe"
 )
 
 // deviceCheck is the check of the device that asks for global_check or check_browser_dns (the
@@ -154,17 +154,17 @@ func (d *deviceCheck) report(facts deviceFacts) ([]string, netip.Addr) {
 	}
 	name := probe.Name(d.label)
 	if !facts.result.DNS {
-		head := "The DNS question of this device for " + name + " did not come to podkop"
+		head := "The DNS question of this device for " + name + " did not come to prohod"
 		// a warning: the page may have been opened from outside, where nothing of the LAN is wrong
-		return told(true, head, "⚠️ "+head+": none of its DNS questions passed the router while the check ran. Either the device has a secure DNS of its own (a setting of the browser, Private DNS on Android), or it asks a DNS server of the home network (AdGuard Home, Pi-hole) that does not ask this router, and then the sites of the lists open past podkop on it; or the page was opened from outside, over Tailscale or another VPN, and then this says nothing about the devices at home"),
+		return told(true, head, "⚠️ "+head+": none of its DNS questions passed the router while the check ran. Either the device has a secure DNS of its own (a setting of the browser, Private DNS on Android), or it asks a DNS server of the home network (AdGuard Home, Pi-hole) that does not ask this router, and then the sites of the lists open past prohod on it; or the page was opened from outside, over Tailscale or another VPN, and then this says nothing about the devices at home"),
 			diag.TraceSource(facts.traced, facts.hooks)
 	}
-	lines := []string{"✅ The DNS question of this device came to podkop: " + name + " is " + facts.result.Address + " (FakeIP)"}
+	lines := []string{"✅ The DNS question of this device came to prohod: " + name + " is " + facts.result.Address + " (FakeIP)"}
 	if facts.result.Connection {
 		client, _ := netip.ParseAddr(facts.result.Client)
-		return append(lines, "✅ Its connection came to podkop through the transparent proxy, from "+facts.result.Client), client
+		return append(lines, "✅ Its connection came to prohod through the transparent proxy, from "+facts.result.Client), client
 	}
-	head := "Its connections to " + facts.result.Address + ":" + strconv.Itoa(int(d.port)) + " did not come to podkop"
+	head := "Its connections to " + facts.result.Address + ":" + strconv.Itoa(int(d.port)) + " did not come to prohod"
 	lines = append(lines, told(false, head, "❌ "+head+": none of them came to the router while the check ran: the device does not send them through this router")...)
 	return lines, diag.TraceSource(facts.traced, facts.hooks)
 }

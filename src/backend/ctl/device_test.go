@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
+	"github.com/prohod/prohod/src/backend/api"
 
 	"github.com/stretchr/testify/require"
 )
@@ -18,7 +18,7 @@ const (
 
 // traced are the lines of a trace of one packet that passed the chain with the rule, if any.
 func traced(packet string, chain string, rule string) []string {
-	lines := []string{"trace id 1 inet PodkopTrace trace packet: iif \"br-lan\" " + packet, "trace id 1 " + chain + " packet: iif \"br-lan\" " + packet}
+	lines := []string{"trace id 1 inet ProhodTrace trace packet: iif \"br-lan\" " + packet, "trace id 1 " + chain + " packet: iif \"br-lan\" " + packet}
 	if rule != "" {
 		lines = append(lines, "trace id 1 "+chain+" rule "+rule)
 	}
@@ -41,9 +41,9 @@ func TestBrowserAnswer(t *testing.T) {
 		client string
 	}{
 		"all is well": {deviceFacts{result: &api.ProbeResult{DNS: true, Connection: true, Client: "192.168.78.10", Address: "198.18.0.9"}},
-			browserAnswer{DNS: true, Connection: true}, "✅ The DNS question of this device came to podkop", "192.168.78.10"},
+			browserAnswer{DNS: true, Connection: true}, "✅ The DNS question of this device came to prohod", "192.168.78.10"},
 		"the connection did not come": {deviceFacts{result: &api.ProbeResult{DNS: true, Address: "198.18.0.9"}, hooks: hooks},
-			browserAnswer{DNS: true}, "✅ The DNS question of this device came to podkop", ""},
+			browserAnswer{DNS: true}, "✅ The DNS question of this device came to prohod", ""},
 		"another DNS server": {deviceFacts{result: none, hooks: hooks, traced: traced(asksElsewhere, "inet fw4 forward", "")},
 			browserAnswer{Reason: "other_server", Device: asked, Server: "8.8.8.8"}, "asks the DNS server 8.8.8.8, not the router", "192.168.78.10"},
 		"the router does not pass them on": {deviceFacts{result: none, hooks: hooks, traced: traced(asksRouter, "inet fw4 input", "")},
@@ -52,7 +52,7 @@ func TestBrowserAnswer(t *testing.T) {
 			browserAnswer{Reason: "dropped", Device: asked, Server: "8.8.8.8", Rule: "inet fw4 forward: udp dport 53 drop"}, "❌ ", "192.168.78.10"},
 		"a rule drops those to the router": {deviceFacts{result: none, hooks: hooks, traced: traced(asksRouter, "inet fw4 input", "udp dport 53 drop (verdict drop)")},
 			browserAnswer{Reason: "dropped", Device: asked, Rule: "inet fw4 input: udp dport 53 drop"}, "❌ ", "192.168.78.10"},
-		"a rule sends those to another server past podkop": {deviceFacts{result: none, hooks: hooks, traced: traced(asksElsewhere, "inet foreign dstnat", "udp dport 53 dnat ip to 192.168.78.5 (verdict accept)")},
+		"a rule sends those to another server past prohod": {deviceFacts{result: none, hooks: hooks, traced: traced(asksElsewhere, "inet foreign dstnat", "udp dport 53 dnat ip to 192.168.78.5 (verdict accept)")},
 			browserAnswer{Reason: "redirected", Device: asked, Server: "8.8.8.8", Rule: "inet foreign dstnat: udp dport 53 dnat ip to 192.168.78.5"}, "❌ ", "192.168.78.10"},
 		"a rule sends those to the router to another server": {deviceFacts{result: none, hooks: hooks, traced: traced(asksRouter, "inet foreign dstnat", "udp dport 53 dnat ip to 192.168.78.5 (verdict accept)")},
 			browserAnswer{Reason: "redirected", Device: asked, Rule: "inet foreign dstnat: udp dport 53 dnat ip to 192.168.78.5"}, "❌ ", "192.168.78.10"},

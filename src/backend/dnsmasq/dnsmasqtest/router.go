@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/uci"
 	E "github.com/sagernet/sing/common/exceptions"
 )
 

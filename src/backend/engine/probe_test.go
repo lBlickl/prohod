@@ -25,7 +25,7 @@ import (
 	"time"
 
 	mDNS "github.com/miekg/dns"
-	"github.com/podkop-net/podkop-experimental/src/backend/detect"
+	"github.com/prohod/prohod/src/backend/detect"
 	"github.com/sagernet/quic-go"
 	"github.com/sagernet/sing-box/adapter"
 	boxTLS "github.com/sagernet/sing-box/common/tls"

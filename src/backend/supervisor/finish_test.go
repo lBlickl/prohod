@@ -11,8 +11,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/notice"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/notice"
 )
 
 // A firewall that could not be set up at a change is told, not called applied, and the regular check
@@ -34,7 +34,7 @@ func TestCheckFinishesAFailedFirewall(t *testing.T) {
 	result := s.Apply()
 	require.Equal(t, api.OutcomeIncomplete, result.Code)
 	require.False(t, result.OK)
-	require.Equal(t, "sing-box runs the settings, but podkop could not set up the firewall: the firewall fails; it is tried again by itself", result.Message)
+	require.Equal(t, "sing-box runs the settings, but prohod could not set up the firewall: the firewall fails; it is tried again by itself", result.Message)
 	require.Equal(t, result, s.Status().Last)
 	require.True(t, s.Running())
 	require.Equal(t, []string{"routing", "firewall update"}, system.take())
@@ -306,7 +306,7 @@ func TestCheckTellsWhatItCannotPutBack(t *testing.T) {
 			}
 			last := s.Status().Last
 			require.Equal(t, api.OutcomeIncomplete, last.Code)
-			require.Equal(t, "sing-box runs the settings, but podkop could not "+test.message+"; it is tried again by itself", last.Message)
+			require.Equal(t, "sing-box runs the settings, but prohod could not "+test.message+"; it is tried again by itself", last.Message)
 			require.NotContains(t, system.take(), "firewall", "the table is as it should be")
 			told := 0
 			for _, line := range log {
@@ -413,7 +413,7 @@ func TestCheckWritesAFileAgain(t *testing.T) {
 			result := s.Apply()
 			require.Len(t, fake.built, 1)
 			require.Equal(t, api.OutcomeIncomplete, result.Code)
-			require.Equal(t, "sing-box runs the settings, but podkop could not write the rule-set file "+path+": no space left on device; it is tried again by itself", result.Message)
+			require.Equal(t, "sing-box runs the settings, but prohod could not write the rule-set file "+path+": no space left on device; it is tried again by itself", result.Message)
 			system.take()
 			s.keepDataplane()
 			require.Equal(t, api.OutcomeIncomplete, s.Status().Last.Code)

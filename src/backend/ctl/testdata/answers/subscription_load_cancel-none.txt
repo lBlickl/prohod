@@ -1,4 +1,4 @@
-$ podkop subscription_load_cancel
+$ prohod subscription_load_cancel
 # no address or job
 exit 1
 --- stdout

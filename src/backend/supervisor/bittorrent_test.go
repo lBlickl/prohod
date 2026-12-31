@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/btstats"
-	"github.com/podkop-net/podkop-experimental/src/backend/firewall"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/btstats"
+	"github.com/prohod/prohod/src/backend/firewall"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/plan"
 
 	"github.com/stretchr/testify/require"
 )
@@ -45,7 +45,7 @@ func TestRouterUsersByTheClock(t *testing.T) {
 	host := &bitTorrentAsked{}
 	b := newBitTorrentRuntime(&Options{}, host)
 	settings := &model.Config{}
-	settings.Settings.BitTorrentRouterUsers = []string{"root", "no-such-user-of-podkop"}
+	settings.Settings.BitTorrentRouterUsers = []string{"root", "no-such-user-of-prohod"}
 	result := &plan.Result{}
 	result.Dataplane.BitTorrent.Mode = model.BitTorrentBypass
 	current := &running{settings: settings, result: result}
@@ -64,9 +64,9 @@ func TestRouterUsersByTheClock(t *testing.T) {
 	require.Equal(t, 1, host.applies, "BitTorrent is off")
 
 	// the only user it was built with is gone: no user is there now
-	settings.Settings.BitTorrentRouterUsers = []string{"no-such-user-of-podkop"}
+	settings.Settings.BitTorrentRouterUsers = []string{"no-such-user-of-prohod"}
 	result.Dataplane.BitTorrent.Mode = model.BitTorrentBypass
-	result.Facts.UserIDs = map[string]uint32{"no-such-user-of-podkop": 64999}
+	result.Facts.UserIDs = map[string]uint32{"no-such-user-of-prohod": 64999}
 	b.tick(current)
 	require.Equal(t, 2, host.applies, "a user went away")
 	b.tick(current)

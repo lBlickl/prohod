@@ -213,7 +213,7 @@ func TestSingBoxIDsOfTheLinks(t *testing.T) {
 		require.Equal(t, fromLink.ID, server.ID, name)
 		require.NotContains(t, server.Link, "packet_encoding", name)
 	}
-	require.Equal(t, "xudp", outboundAt(t, servers["vmess"], "packet_encoding"), "the decoder gives a VMess link XUDP (podkop-engine r35)")
+	require.Equal(t, "xudp", outboundAt(t, servers["vmess"], "packet_encoding"), "the decoder gives a VMess link XUDP (prohod-engine r35)")
 	// the control: another short id is another server
 	other := readSingBoxBody(t, `{"outbounds":[{"type":"vless","tag":"reality","server":"r.example.net","server_port":443,"uuid":"`+uuid+`","flow":"xtls-rprx-vision",
 		"tls":{"enabled":true,"server_name":"www.example.com","utls":{"enabled":true,"fingerprint":"chrome"},"reality":{"enabled":true,"public_key":"`+key+`","short_id":"4567"}}}]}`)
@@ -233,7 +233,7 @@ func TestSingBoxPolicy(t *testing.T) {
 	server := servers["T"]
 	require.True(t, server.Usable(), server.Reason)
 	require.Equal(t, []string{
-		"the provider connects it through relay; podkop connects it directly",
+		"the provider connects it through relay; prohod connects it directly",
 		"bind_interface is a setting of the provider's app and is left out",
 		"domain_resolver is a setting of the provider's app and is left out",
 		"domain_strategy is a setting of the provider's app and is left out",

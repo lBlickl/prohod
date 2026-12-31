@@ -1,4 +1,4 @@
-package podkop
+package prohod
 
 import (
 	"os"
@@ -18,7 +18,7 @@ func TestEngine(t *testing.T) {
 	if Naive {
 		build += ", naive"
 	}
-	require.Equal(t, "sing-box 1.14.3, podkop-engine r16, "+build+" (5d99dc7986cb)", Engine("1.14.3-pdk-5d99dc7986cb"))
+	require.Equal(t, "sing-box 1.14.3, prohod-engine r16, "+build+" (5d99dc7986cb)", Engine("1.14.3-pdk-5d99dc7986cb"))
 	EngineRelease = ""
 	require.Equal(t, "sing-box 1.14.3, "+build, Engine("1.14.3"))
 }
@@ -36,13 +36,13 @@ func TestNaiveOnlyWithTheFullOutbounds(t *testing.T) {
 func TestEngineReleaseOfGoMod(t *testing.T) {
 	goMod, err := os.ReadFile("go.mod")
 	require.NoError(t, err)
-	makefile, err := os.ReadFile("../../podkop/Makefile")
+	makefile, err := os.ReadFile("../../prohod/Makefile")
 	if os.IsNotExist(err) {
 		t.Skip("no Makefile of the package next to the backend")
 	}
 	require.NoError(t, err)
 	named := regexp.MustCompile(`(?m)^// podkop-net/sing-box \(podkop-engine (r[0-9]+(?:-rc[0-9]+)?),`).FindSubmatch(goMod)
-	require.NotNil(t, named, "go.mod names no release of podkop-engine above its replace")
+	require.NotNil(t, named, "go.mod names no release of prohod-engine above its replace")
 	written := regexp.MustCompile(`(?m)^ENGINE_RELEASE:=(r[0-9]+(?:-rc[0-9]+)?)$`).FindSubmatch(makefile)
 	require.NotNil(t, written, "the Makefile sets no ENGINE_RELEASE")
 	require.Equal(t, string(named[1]), string(written[1]))

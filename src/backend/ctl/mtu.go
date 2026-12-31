@@ -6,9 +6,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/netcfg"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/netcfg"
+	"github.com/prohod/prohod/src/backend/uci"
 )
 
 // wireGuardOverhead is what WireGuard puts around a packet of the tunnel: its header (16

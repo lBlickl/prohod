@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/uci"
 	E "github.com/sagernet/sing/common/exceptions"
 )
 
@@ -50,7 +50,7 @@ type line struct {
 // 1 and 2: no more questions reach the far servers, sing-box joins the repeats). dnsmasq has the
 // option since 2.88. With DNSSEC on, dnsmasq 2.91 and later asks again by itself, for 10 s.
 var retryLine = line{
-	file: "podkop-retry.conf", option: "fast-dns-retry", value: "100,3000", beside: []string{"dnssec"},
+	file: "prohod-retry.conf", option: "fast-dns-retry", value: "100,3000", beside: []string{"dnssec"},
 	set: func(first *uci.Section) string {
 		if first.Bool("dnssec", false) {
 			return "DNSSEC is on in its settings"
@@ -65,7 +65,7 @@ var retryLine = line{
 // without the line devices keep them for as long as they live, 300 s say, and go past podkop with
 // them after it is back; with it they ask again 10 s later at the latest, during a long update too.
 var awayLine = line{
-	file: "podkop-away.conf", option: "max-ttl", value: "10",
+	file: "prohod-away.conf", option: "max-ttl", value: "10",
 	set: func(first *uci.Section) string {
 		if first.Get("max_ttl") != "" {
 			return "its settings have max_ttl"
@@ -82,7 +82,7 @@ const (
 	// user's own (confdir) gets no line: it may be on flash.
 	linesFolders = "dnsmasq*.d"
 	// linesFiles are the files of the backend there.
-	linesFiles = "podkop-*.conf"
+	linesFiles = "prohod-*.conf"
 )
 
 // writtenFor is the configuration the init script writes for a section of dnsmasq at its start.
@@ -289,7 +289,7 @@ func forget(system System) {
 	if err != nil {
 		system.Tell("warn", "devices keep the addresses they get during the update for as long as those live: "+err.Error())
 	} else if kept != "" {
-		system.Tell("info", "devices keep the addresses they get during the update for as long as those live: dnsmasq gets no "+awayLine.option+" from podkop: "+kept)
+		system.Tell("info", "devices keep the addresses they get during the update for as long as those live: dnsmasq gets no "+awayLine.option+" from prohod: "+kept)
 	}
 }
 
@@ -320,7 +320,7 @@ func removeLines(system System, but ...line) {
 			continue
 		}
 		if err := system.Remove(file); err != nil {
-			system.Tell("warn", "take the line of podkop out of the configuration of dnsmasq: "+err.Error())
+			system.Tell("warn", "take the line of prohod out of the configuration of dnsmasq: "+err.Error())
 		}
 	}
 }
@@ -361,7 +361,7 @@ func dropRefused(system System) bool {
 		return false
 	}
 	removeLines(system)
-	system.Tell("warn", "dnsmasq does not run, for it has "+option+" twice, from podkop and in "+where+": podkop's is taken out")
+	system.Tell("warn", "dnsmasq does not run, for it has "+option+" twice, from prohod and in "+where+": prohod's is taken out")
 	return true
 }
 

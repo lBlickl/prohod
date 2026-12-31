@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/clock"
-	"github.com/podkop-net/podkop-experimental/src/backend/dnsmasq"
-	"github.com/podkop-net/podkop-experimental/src/backend/logbuf"
-	"github.com/podkop-net/podkop-experimental/src/backend/probe"
-	"github.com/podkop-net/podkop-experimental/src/backend/supervisor"
+	"github.com/prohod/prohod/src/backend/clock"
+	"github.com/prohod/prohod/src/backend/dnsmasq"
+	"github.com/prohod/prohod/src/backend/logbuf"
+	"github.com/prohod/prohod/src/backend/probe"
+	"github.com/prohod/prohod/src/backend/supervisor"
 	"github.com/stretchr/testify/require"
 )
 
@@ -30,7 +30,7 @@ func TestParentName(t *testing.T) {
 // so in the midst of it. Nothing else would tell: each of them works by itself.
 func TestOptionsOfTheInitScript(t *testing.T) {
 	t.Parallel()
-	content, err := os.ReadFile("../../../../podkop/files/etc/init.d/podkop")
+	content, err := os.ReadFile("../../../../prohod/files/etc/init.d/prohod")
 	require.NoError(t, err)
 	script := string(content)
 	require.Contains(t, script, "\nSTOP_REASON="+stopReasonPath+"\n")
@@ -61,7 +61,7 @@ func TestOptionsOfTheInitScript(t *testing.T) {
 // good, and nothing counts such an end. The two are the 5 s at least that lay between two starts before.
 func TestLockPatience(t *testing.T) {
 	t.Parallel()
-	content, err := os.ReadFile("../../../../podkop/files/etc/init.d/podkop")
+	content, err := os.ReadFile("../../../../prohod/files/etc/init.d/prohod")
 	require.NoError(t, err)
 	respawn := regexp.MustCompile(`procd_set_param respawn 600 (\d+) 0\n`).FindSubmatch(content)
 	require.NotNil(t, respawn)

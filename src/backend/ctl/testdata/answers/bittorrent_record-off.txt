@@ -1,4 +1,4 @@
-$ podkop bittorrent_record
+$ prohod bittorrent_record
 # BitTorrent is as the other traffic
 exit 1
 --- stdout

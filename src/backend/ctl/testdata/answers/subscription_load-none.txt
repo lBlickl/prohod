@@ -1,4 +1,4 @@
-$ podkop subscription_load
+$ prohod subscription_load
 # no address or job
 exit 1
 --- stdout

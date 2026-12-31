@@ -1,4 +1,4 @@
-$ podkop device 2001:db8:1::50
+$ prohod device 2001:db8:1::50
 # an IPv6 address in Only for devices of TV
 exit 0
 --- stdout

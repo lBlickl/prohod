@@ -5,7 +5,7 @@
 state: none, running false
 
 == Boot
-log warn: the settings were converted to the format 2: the old file is $DIR/podkop.pre-0.8.8
+log warn: the settings were converted to the format 2: the old file is $DIR/prohod.pre-0.8.8
 system LANAddress -> "192.168.1.1"
 system Devices [] -> none
 system NTPServerNames -> []
@@ -62,7 +62,7 @@ subscriptions: prov1 1 servers, next in 1h0m0s; prov2 busy; prov3 busy
 state: running, running true
 
 == Apply
-log warn: the settings were converted to the format 2: the old file is $DIR/podkop.pre-0.8.8
+log warn: the settings were converted to the format 2: the old file is $DIR/prohod.pre-0.8.8
 system LANAddress -> "192.168.1.1"
 system Devices [] -> none
 system NTPServerNames -> []

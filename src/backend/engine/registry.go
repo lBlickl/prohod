@@ -3,7 +3,7 @@ package engine
 import (
 	"context"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/engine/bittorrent"
+	"github.com/prohod/prohod/src/backend/engine/bittorrent"
 	box "github.com/sagernet/sing-box"
 	"github.com/sagernet/sing-box/include"
 )

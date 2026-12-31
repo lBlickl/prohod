@@ -1,6 +1,6 @@
 # The import edges between the packages of the backend: the files that are not tests, whatever
 # their build constraints (TestImportEdges, edges_test.go). A line is "from -> to", the directories
-# of the packages under src/backend ("." is the root package podkop), and a note after "#".
+# of the packages under src/backend ("." is the root package prohod), and a note after "#".
 #
 # A new edge fails the test, and so does a line whose edge the sources no longer have: the commit
 # that adds or removes an edge changes this list. go test -run TestImportEdges -update . writes it

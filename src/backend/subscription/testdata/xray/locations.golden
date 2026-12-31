@@ -132,7 +132,7 @@
       "name": "🇳🇱 Netherlands via Russia",
       "id": "f21d9abae4e555d14a432e24",
       "notes": [
-        "the provider connects it through RU_1_EXIT; podkop connects it directly"
+        "the provider connects it through RU_1_EXIT; prohod connects it directly"
       ],
       "link": "vless://c0ffee00-0000-4000-8000-000000000105@nl1.example.net:443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.example.com&fp=chrome&pbk=jYM97hnBoGvH3Wyf0ExRqCn75nTpzcUVIVb0_q18RvY&sid=05&type=tcp#%F0%9F%87%B3%F0%9F%87%B1%20Netherlands%20via%20Russia",
       "outbound": {

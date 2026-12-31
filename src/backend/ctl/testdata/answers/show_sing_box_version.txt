@@ -1,4 +1,4 @@
-$ podkop show_sing_box_version
+$ prohod show_sing_box_version
 # the version of sing-box
 exit 0
 --- stdout

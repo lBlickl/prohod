@@ -1,4 +1,4 @@
-$ podkop 
+$ prohod 
 # an empty name
 exit 1
 --- stdout

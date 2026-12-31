@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/uci"
 
 	"github.com/stretchr/testify/require"
 )

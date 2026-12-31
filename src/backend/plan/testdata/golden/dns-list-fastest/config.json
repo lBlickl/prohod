@@ -91,14 +91,14 @@
         "server": "fakeip-server",
         "rewrite_ttl": 60,
         "domain": [
-          "ready.fakeipchecker.podkop.net"
+          "ready.fakeipchecker.prohod.invalid"
         ]
       },
       {
         "action": "route",
         "server": "fakeip-server",
         "rewrite_ttl": 60,
-        "domain_suffix": "fakeipchecker.podkop.net"
+        "domain_suffix": "fakeipchecker.prohod.invalid"
       },
       {
         "action": "predefined",
@@ -206,7 +206,7 @@
       },
       {
         "action": "route-options",
-        "domain_suffix": "fakeipchecker.podkop.net",
+        "domain_suffix": "fakeipchecker.prohod.invalid",
         "override_address": "127.0.0.1",
         "override_port": 1603
       },
@@ -228,7 +228,7 @@
         "type": "local",
         "tag": "main-user-domains-ruleset",
         "format": "source",
-        "path": "/var/run/podkop/rulesets/main-user-domains-ruleset.json"
+        "path": "/var/run/prohod/rulesets/main-user-domains-ruleset.json"
       }
     ],
     "final": "direct-out",
@@ -240,7 +240,7 @@
   "experimental": {
     "cache_file": {
       "enabled": true,
-      "path": "/usr/share/podkop/cache.db",
+      "path": "/usr/share/prohod/cache.db",
       "store_fakeip": true
     },
     "clash_api": {

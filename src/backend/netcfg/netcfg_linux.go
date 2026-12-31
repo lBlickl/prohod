@@ -17,8 +17,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/uci"
 	"github.com/sagernet/netlink"
 	E "github.com/sagernet/sing/common/exceptions"
 

@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/notice"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/notice"
+	"github.com/prohod/prohod/src/backend/uci"
 
 	"github.com/stretchr/testify/require"
 )
@@ -252,7 +252,7 @@ func TestTorRestricted(t *testing.T) {
 		return result
 	}
 	const told = "the source Quiet (quiet): its Tor outbound may start another program than tor or open tor to others (extra_args: arguments for tor): the source has no server. " +
-		"The setting tor_unrestricted '1' permits it: only for an outbound you trust, podkop runs as root"
+		"The setting tor_unrestricted '1' permits it: only for an outbound you trust, prohod runs as root"
 
 	result := build("")
 	_, outbounds := outboundsOf(t, result)
@@ -1133,7 +1133,7 @@ func TestExitMistakes(t *testing.T) {
 		{row("server", "warp", "via one"), "rule x: the interface of the source awg0 (warp) does not connect through another source: the row takes no server"},
 		{row("server", "one", "via gone"), "rule x: there is no source gone to connect through: the row takes no server"},
 		{row("server", "one", "via empty"), "rule x: the source empty to connect through is not filled: the row takes no server"},
-		{row("server", "odd"), "rule x: the source odd is of a type podkop does not know (wireguard): its row takes no server"},
+		{row("server", "odd"), "rule x: the source odd is of a type prohod does not know (wireguard): its row takes no server"},
 	} {
 		settings := sources + "\nconfig source 'empty'\n\toption type 'links'\n\nconfig source 'odd'\n\toption type 'wireguard'\n" +
 			ruleText("x", testCase.rows, row("fallback", "direct")) + ruleText("y", row("server", "one"))

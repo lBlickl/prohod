@@ -1,4 +1,4 @@
-$ podkop clash_api get_group_latency
+$ prohod clash_api get_group_latency
 # no group
 exit 1
 --- stdout

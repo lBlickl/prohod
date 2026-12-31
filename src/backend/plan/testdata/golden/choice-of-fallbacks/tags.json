@@ -223,47 +223,47 @@
   "rule_sets": [
     {
       "tag": "order-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/order-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/order-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "fastest-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/fastest-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/fastest-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "loss-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/loss-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/loss-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "balance-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/balance-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/balance-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "twice-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/twice-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/twice-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "one-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/one-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/one-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "none-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/none-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/none-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "only-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/only-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/only-user-domains-ruleset.json",
       "format": "source"
     },
     {
       "tag": "unknown-user-domains-ruleset",
-      "path": "/var/run/podkop/rulesets/unknown-user-domains-ruleset.json",
+      "path": "/var/run/prohod/rulesets/unknown-user-domains-ruleset.json",
       "format": "source"
     }
   ],
@@ -300,14 +300,14 @@
     }
   ],
   "file_order": [
-    "/var/run/podkop/rulesets/order-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/fastest-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/loss-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/balance-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/twice-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/one-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/none-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/only-user-domains-ruleset.json",
-    "/var/run/podkop/rulesets/unknown-user-domains-ruleset.json"
+    "/var/run/prohod/rulesets/order-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/fastest-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/loss-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/balance-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/twice-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/one-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/none-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/only-user-domains-ruleset.json",
+    "/var/run/prohod/rulesets/unknown-user-domains-ruleset.json"
   ]
 }

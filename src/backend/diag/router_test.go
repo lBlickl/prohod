@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/sockets"
+	"github.com/prohod/prohod/src/backend/sockets"
 	"github.com/stretchr/testify/require"
 )
 

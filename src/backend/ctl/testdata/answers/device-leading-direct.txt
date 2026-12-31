@@ -1,4 +1,4 @@
-$ podkop device 192.168.1.30
+$ prohod device 192.168.1.30
 # in Only for devices of a direct rule at the top (bank)
 exit 0
 --- stdout

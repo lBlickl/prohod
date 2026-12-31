@@ -197,8 +197,8 @@ func Values(outbound []byte) []string {
 
 // The advice podkop gives for an outbound its build leaves out.
 const (
-	adviceFull    = ": podkop-exp-full has it"
-	adviceNowhere = ": no podkop-exp package has it for this router's architecture"
+	adviceFull    = ": prohod has it"
+	adviceNowhere = ": no prohod package has it for this router's architecture"
 )
 
 // naiveLeftOut is how sing-box tells that it has no naive outbound, in the slim build (without the
@@ -217,7 +217,7 @@ func refusal(text string) (message string, advice string) {
 
 // refusalOf is refusal on a router whose podkop-exp-full has naive or not.
 func refusalOf(text string, naiveInFull bool) (string, string) {
-	message, _, slim := strings.Cut(text, ", install podkop-engine-full")
+	message, _, slim := strings.Cut(text, ", install prohod-engine-full")
 	if slim {
 		message = strings.TrimSuffix(message, " (podkop_slim)")
 	} else {

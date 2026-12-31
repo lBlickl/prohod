@@ -91,7 +91,7 @@ func TestItemText(t *testing.T) {
 		item Item
 		text string
 	}{
-		{Item{Code: ServerNotInBuild, Names: []string{"NL 1"}, Count: 1, Args: []string{"vmess", FullHas}}, "Left out: NL 1. This package has no protocol vmess: the package podkop-exp-full has it."},
+		{Item{Code: ServerNotInBuild, Names: []string{"NL 1"}, Count: 1, Args: []string{"vmess", FullHas}}, "Left out: NL 1. This package has no protocol vmess: the package prohod has it."},
 		{Item{Code: ServerRefused, Rows: []int{2, 5}, Count: 9, Args: []string{"missing server port"}}, "Left out: #2, #5, …. sing-box does not take it: missing server port."},
 		{Item{Code: RuleLeftRefused, Count: 1}, "It has no server it can use: its connections are refused."},
 		{Item{Code: "new_one", Count: 1}, "new_one"},
@@ -139,7 +139,7 @@ func TestClean(t *testing.T) {
 		{"password 8JCsPssfgS8tiRwiMlhARg==", "password …"},
 		{"🇩🇪 Germany #2 @channel", "🇩🇪 Germany #2 @channel"},
 		{"Франкфурт | 10 Гбит/с | t.me/name", "Франкфурт | 10 Гбит/с | t.me/name"},
-		{"/etc/podkop/lists/work_2026-12-01.lst", "/etc/podkop/lists/work_2026-12-01.lst"},
+		{"/etc/prohod/lists/work_2026-12-01.lst", "/etc/prohod/lists/work_2026-12-01.lst"},
 		{"  two\nlines\t\x00 ", "two lines"},
 		{"", ""},
 	} {

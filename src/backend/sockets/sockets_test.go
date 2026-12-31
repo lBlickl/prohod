@@ -52,7 +52,7 @@ func TestList(t *testing.T) {
 	require.NoError(t, os.MkdirAll(filepath.Join(root, "proc/7600/fd"), 0o755))
 	require.NoError(t, os.MkdirAll(filepath.Join(root, "proc/4388/fd"), 0o755))
 	require.NoError(t, os.WriteFile(filepath.Join(root, "proc/7600/comm"), []byte("dnsmasq\n"), 0o644))
-	require.NoError(t, os.WriteFile(filepath.Join(root, "proc/4388/comm"), []byte("podkop\n"), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(root, "proc/4388/comm"), []byte("prohod\n"), 0o644))
 	for descriptor, target := range map[string]string{"proc/7600/fd/4": "socket:[101]", "proc/7600/fd/5": "socket:[106]", "proc/7600/fd/0": "/dev/null",
 		"proc/4388/fd/7": "socket:[103]", "proc/4388/fd/8": "socket:[104]"} {
 		require.NoError(t, os.Symlink(target, filepath.Join(root, descriptor)))
@@ -64,8 +64,8 @@ func TestList(t *testing.T) {
 		named = append(named, listener.Protocol+" "+listener.String())
 	}
 	require.ElementsMatch(t, []string{
-		"tcp dnsmasq (pid 7600) on 0.0.0.0:53", "tcp podkop (pid 4388) on 127.0.0.1:1602",
-		"udp podkop (pid 4388) on 127.0.0.42:53", "udp dnsmasq (pid 7600) on [::]:53",
+		"tcp dnsmasq (pid 7600) on 0.0.0.0:53", "tcp prohod (pid 4388) on 127.0.0.1:1602",
+		"udp prohod (pid 4388) on 127.0.0.42:53", "udp dnsmasq (pid 7600) on [::]:53",
 	}, named)
 
 	// the same sockets without their processes
@@ -99,7 +99,7 @@ func TestList(t *testing.T) {
 	}
 	require.Equal(t, "dnsmasq (pid 7600) on 0.0.0.0:53 and [::]:53",
 		Describe([]Listener{dnsmasq("tcp", "0.0.0.0:53"), dnsmasq("tcp", "[::]:53"), dnsmasq("udp", "0.0.0.0:53"), dnsmasq("udp", "[::]:53")}))
-	require.Equal(t, "dnsmasq (pid 7600) on 0.0.0.0:53; podkop (pid 4388) on 127.0.0.1:1602; a socket without a process on 127.0.0.1:9",
+	require.Equal(t, "dnsmasq (pid 7600) on 0.0.0.0:53; prohod (pid 4388) on 127.0.0.1:1602; a socket without a process on 127.0.0.1:9",
 		Describe([]Listener{tcp[0], {Protocol: "tcp", Address: netip.MustParseAddrPort("127.0.0.1:1602"), PID: 4388, Program: "podkop"}, tcp[0],
 			{Protocol: "udp", Address: netip.MustParseAddrPort("127.0.0.1:9")}}))
 }

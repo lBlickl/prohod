@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
-	"github.com/podkop-net/podkop-experimental/src/backend/firewall"
+	"github.com/prohod/prohod/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/firewall"
 	E "github.com/sagernet/sing/common/exceptions"
 
 	"go4.org/netipx"
@@ -101,7 +101,7 @@ func DeriveWith(sources []Source, read func(Source) ([]engine.AddressRule, error
 	for index, key := range keys {
 		group := groups[key]
 		// the name tells the protocol; the ports are in the rule
-		group.Set = fmt.Sprintf("podkop_subnets_%s_%d", protocolName(group.Protocol), index+1)
+		group.Set = fmt.Sprintf("prohod_subnets_%s_%d", protocolName(group.Protocol), index+1)
 		group.Ranges = firewall.Merge(group.Ranges)
 		group.Ranges6 = firewall.Merge6(group.Ranges6)
 		result.Groups = append(result.Groups, *group)

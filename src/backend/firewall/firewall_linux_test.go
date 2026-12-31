@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/dataplane"
 	"github.com/sagernet/nftables"
 	"github.com/stretchr/testify/require"
 
@@ -57,7 +57,7 @@ func shellBackendTable(t *testing.T, plan *Plan) {
 		"add table " + table,
 		"add set " + table + " localv4 { type ipv4_addr; flags interval; auto-merge; }",
 		"add element " + table + " localv4 { 0.0.0.0/8, 10.0.0.0/8, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.0.2.0/24, 192.88.99.0/24, 192.168.0.0/16, 198.51.100.0/24, 203.0.113.0/24, 224.0.0.0/4, 240.0.0.0-255.255.255.255 }",
-		"add set " + table + " podkop_subnets { type ipv4_addr; flags interval; auto-merge; }",
+		"add set " + table + " prohod_subnets { type ipv4_addr; flags interval; auto-merge; }",
 		"add set " + table + " interfaces { type ifname; flags interval; }",
 	}
 	for _, name := range plan.Interfaces {
@@ -75,8 +75,8 @@ func shellBackendTable(t *testing.T, plan *Plan) {
 		"add chain "+table+" mangle_output { type route hook output priority -150; policy accept; }",
 		"add chain "+table+" proxy { type filter hook prerouting priority -100; policy accept; }",
 		"add rule "+table+" mangle ct status dnat return",
-		"add rule "+table+" mangle iifname @interfaces ip daddr @podkop_subnets meta l4proto tcp fib daddr type != local meta mark set 0x00100000 counter",
-		"add rule "+table+" mangle iifname @interfaces ip daddr @podkop_subnets meta l4proto udp fib daddr type != local meta mark set 0x00100000 counter",
+		"add rule "+table+" mangle iifname @interfaces ip daddr @prohod_subnets meta l4proto tcp fib daddr type != local meta mark set 0x00100000 counter",
+		"add rule "+table+" mangle iifname @interfaces ip daddr @prohod_subnets meta l4proto udp fib daddr type != local meta mark set 0x00100000 counter",
 		"add rule "+table+" mangle iifname @interfaces ip daddr 198.18.0.0/15 meta l4proto tcp meta mark set 0x00100000 counter",
 		"add rule "+table+" mangle iifname @interfaces ip daddr 198.18.0.0/15 meta l4proto udp meta mark set 0x00100000 counter",
 		// the backend's own: FakeIP addresses asked by the devices of other networks that fw4
@@ -108,8 +108,8 @@ func shellBackendTable(t *testing.T, plan *Plan) {
 		}
 	}
 	lines = append(lines,
-		"add rule "+table+" mangle_output ip daddr @podkop_subnets meta l4proto tcp fib daddr type != local meta mark set 0x00400000 counter",
-		"add rule "+table+" mangle_output ip daddr @podkop_subnets meta l4proto udp fib daddr type != local meta mark set 0x00400000 counter",
+		"add rule "+table+" mangle_output ip daddr @prohod_subnets meta l4proto tcp fib daddr type != local meta mark set 0x00400000 counter",
+		"add rule "+table+" mangle_output ip daddr @prohod_subnets meta l4proto udp fib daddr type != local meta mark set 0x00400000 counter",
 		"add rule "+table+" mangle_output ip daddr 198.18.0.0/15 meta l4proto tcp meta mark set 0x00400000 counter",
 		"add rule "+table+" mangle_output ip daddr 198.18.0.0/15 meta l4proto udp meta mark set 0x00400000 counter",
 	)
@@ -124,10 +124,10 @@ func shellBackendTable(t *testing.T, plan *Plan) {
 		lines = append(lines,
 			"add set "+table+" localv6 { type ipv6_addr; flags interval; auto-merge; }",
 			"add element "+table+" localv6 { ::/127, ::ffff:0:0/96, 64:ff9b::/96, 64:ff9b:1::/48, 100::/64, 2001:db8::/32, fc00::/7, fe80::/10, ff00::/8 }",
-			"add set "+table+" podkop_subnets_v6 { type ipv6_addr; flags interval; auto-merge; }",
+			"add set "+table+" prohod_subnets_v6 { type ipv6_addr; flags interval; auto-merge; }",
 			"add rule "+table+" mangle meta nfproto ipv6 fib daddr type local return",
-			"add rule "+table+" mangle iifname @interfaces ip6 daddr @podkop_subnets_v6 meta l4proto tcp meta mark set 0x00100000 counter",
-			"add rule "+table+" mangle iifname @interfaces ip6 daddr @podkop_subnets_v6 meta l4proto udp meta mark set 0x00100000 counter",
+			"add rule "+table+" mangle iifname @interfaces ip6 daddr @prohod_subnets_v6 meta l4proto tcp meta mark set 0x00100000 counter",
+			"add rule "+table+" mangle iifname @interfaces ip6 daddr @prohod_subnets_v6 meta l4proto udp meta mark set 0x00100000 counter",
 			"add rule "+table+" proxy meta mark & 0x00100000 == 0x00100000 meta l4proto tcp tproxy ip6 to [::1]:1602 counter accept",
 			"add rule "+table+" proxy meta mark & 0x00100000 == 0x00100000 meta l4proto udp tproxy ip6 to [::1]:1602 counter accept",
 			"add rule "+table+" proxy meta mark & 0x00400000 == 0x00400000 meta l4proto tcp tproxy ip6 to [::1]:1602 counter accept",
@@ -137,8 +137,8 @@ func shellBackendTable(t *testing.T, plan *Plan) {
 			"add rule "+table+" mangle_output meta nfproto ipv6 fib daddr type local return",
 			"add rule "+table+" mangle_output meta nfproto ipv6 oifname @interfaces return",
 			"add rule "+table+" mangle_output meta nfproto ipv6 udp dport 123 return",
-			"add rule "+table+" mangle_output ip6 daddr @podkop_subnets_v6 meta l4proto tcp meta mark set 0x00400000 counter",
-			"add rule "+table+" mangle_output ip6 daddr @podkop_subnets_v6 meta l4proto udp meta mark set 0x00400000 counter",
+			"add rule "+table+" mangle_output ip6 daddr @prohod_subnets_v6 meta l4proto tcp meta mark set 0x00400000 counter",
+			"add rule "+table+" mangle_output ip6 daddr @prohod_subnets_v6 meta l4proto udp meta mark set 0x00400000 counter",
 		)
 	}
 	// the backend's own: what is marked for the proxy and found no socket of the engine is
@@ -239,7 +239,7 @@ func prefixes(texts ...string) []netip.Prefix {
 // backend makes with that program.
 func TestTableAsTheShellBackendMakesIt(t *testing.T) {
 	needNft(t)
-	discord := Group{Set: "podkop_discord_subnets", Protocol: 17, Ports: []PortRange{{19000, 20000}, {50000, 65535}},
+	discord := Group{Set: "prohod_discord_subnets", Protocol: 17, Ports: []PortRange{{19000, 20000}, {50000, 65535}},
 		Ranges: RangesOf(prefixes("104.16.0.0/12", "138.128.136.0/21", "162.158.0.0/15", "66.22.192.0/18"))}
 	discord6 := discord
 	discord6.Ranges6 = Merge6(ranges6("2606:4700::/32", "2a06:98c0::/29"))
@@ -366,7 +366,7 @@ func TestUpdate(t *testing.T) {
 		t.Fatal(err)
 	}
 	before = rules()
-	if !strings.Contains(before, "ip6 daddr @podkop_subnets_v6") || !strings.Contains(before, "ip6 daddr @voice_v6") {
+	if !strings.Contains(before, "ip6 daddr @prohod_subnets_v6") || !strings.Contains(before, "ip6 daddr @voice_v6") {
 		t.Fatalf("no rules of IPv6:\n%s", before)
 	}
 	fifth := &Plan{Intent: dataplane.Intent{Interfaces: []string{"br-lan"}, IPv6: true}, Subnets: second.Subnets, Subnets6: Merge6(ranges6("2001:67c:4e8::/48", "2001:b28:f23d::/48")),

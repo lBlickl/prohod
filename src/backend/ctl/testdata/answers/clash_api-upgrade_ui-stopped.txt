@@ -1,9 +1,9 @@
-$ podkop clash_api upgrade_ui
+$ prohod clash_api upgrade_ui
 # no backend answers
 exit 1
 --- stdout
 {
   "success": false,
   "http_code": 0,
-  "message": "the Clash API did not answer (YACD off, or podkop not running)"
+  "message": "the Clash API did not answer (YACD off, or prohod not running)"
 }

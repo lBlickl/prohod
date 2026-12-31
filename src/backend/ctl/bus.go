@@ -5,8 +5,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/ubus"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/ubus"
 )
 
 // ExecResult is the answer of "run", in the form of the answer of rpcd's file.exec, so that
@@ -17,10 +17,10 @@ type ExecResult struct {
 	Stderr string `json:"stderr"`
 }
 
-// BusObject is the object "podkop" the running backend publishes on ubus: the methods of the table
+// BusObject is the object "prohod" the running backend publishes on ubus: the methods of the table
 // that are on the bus. What they ask of the backend they ask it itself (direct).
 func BusObject(env Environment, direct api.Direct, methods []Method) ubus.Object {
-	object := ubus.Object{Name: "podkop", Methods: make(map[string]ubus.Method)}
+	object := ubus.Object{Name: "prohod", Methods: make(map[string]ubus.Method)}
 	for _, method := range methods {
 		if method.Bus == nil {
 			continue
@@ -37,32 +37,47 @@ func BusObject(env Environment, direct api.Direct, methods []Method) ubus.Object
 	return object
 }
 
-// runCommand is the method "run": it takes the command and its arguments as file.exec takes those
-// of a program ("command", "params") and answers ExecResult; a command that is not answered here is
-// StatusNotSupported, and the page runs the program instead.
+// runCommand is the method "run" of the bus: it answers only commands of Class Read that
+// the running backend answers itself (Method.InProcess), in the form of file.exec. A write
+// command is refused here even when InProcess is true: it belongs on run_write.
 var runCommand = &BusMethod{
 	Arguments: map[string]int{"command": ubus.TypeString, "params": ubus.TypeArray},
 	Call: func(c *Call, arguments map[string]any) (any, int) {
-		command, _ := arguments["command"].(string)
-		if method := find(c.methods, command); method == nil || !method.InProcess {
-			return nil, ubus.StatusNotSupported
+		return callBusCommand(c, arguments, Read)
+	},
+}
+
+// runWriteCommand is the method "run_write" of the bus: it answers commands of Class Write
+// that the backend answers in process. Commands it does not answer itself (service actions,
+// long checks) get StatusNotSupported so the page runs the program under write.file ACL.
+var runWriteCommand = &BusMethod{
+	Arguments: map[string]int{"command": ubus.TypeString, "params": ubus.TypeArray},
+	Call: func(c *Call, arguments map[string]any) (any, int) {
+		return callBusCommand(c, arguments, Write)
+	},
+}
+
+func callBusCommand(c *Call, arguments map[string]any, class Class) (any, int) {
+	command, _ := arguments["command"].(string)
+	method := find(c.methods, command)
+	if method == nil || !method.InProcess || method.Class != class {
+		return nil, ubus.StatusNotSupported
+	}
+	var line []string
+	if params, found := arguments["params"]; found {
+		list, isList := params.([]any)
+		if !isList {
+			return nil, ubus.StatusInvalidArgument
 		}
-		var line []string
-		if params, found := arguments["params"]; found {
-			list, isList := params.([]any)
-			if !isList {
+		for _, param := range list {
+			text, isText := param.(string)
+			if !isText {
 				return nil, ubus.StatusInvalidArgument
 			}
-			for _, param := range list {
-				text, isText := param.(string)
-				if !isText {
-					return nil, ubus.StatusInvalidArgument
-				}
-				line = append(line, text)
-			}
+			line = append(line, text)
 		}
-		return runSafely(&Call{Name: command, Arguments: line, Context: context.Background(), methods: c.methods, env: c.env, client: c.client}), ubus.StatusOK
-	},
+	}
+	return runSafely(&Call{Name: command, Arguments: line, Context: context.Background(), methods: c.methods, env: c.env, client: c.client}), ubus.StatusOK
 }
 
 // InProcess answers, inside the backend, a command it answers itself (Method.InProcess), as the

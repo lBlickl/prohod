@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/model"
 	E "github.com/sagernet/sing/common/exceptions"
 )
 

@@ -63,7 +63,7 @@ func TestDeviceLabelAddressFromTheDeviceTree(t *testing.T) {
 	require.Equal(t, "Xiaomi Mi Router AX3000T", device.Model)
 	require.Equal(t, "24.10.4", device.Release)
 	header := device.Headers("0.8.5", Custom{})
-	require.Equal(t, "podkop/0.8.5", header.Get("User-Agent"))
+	require.Equal(t, "prohod/0.8.5", header.Get("User-Agent"))
 	require.Equal(t, device.HWID, header.Get("x-hwid"))
 	require.Equal(t, "OpenWrt", header.Get("x-device-os"))
 	require.Equal(t, "24.10.4", header.Get("x-ver-os"))
@@ -130,7 +130,7 @@ func TestDeviceRandomIsKept(t *testing.T) {
 	require.Equal(t, "random", first.Source)
 	second := ReadDevice(root)
 	require.Equal(t, first.HWID, second.HWID)
-	content, err := os.ReadFile(filepath.Join(root, "etc/podkop/hwid"))
+	content, err := os.ReadFile(filepath.Join(root, "etc/prohod/hwid"))
 	require.NoError(t, err)
 	require.Contains(t, string(content), first.Value)
 }

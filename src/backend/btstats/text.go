@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
+	"github.com/prohod/prohod/src/backend/model"
 )
 
 // KindName is how the page and the global check name a kind.
@@ -17,7 +17,7 @@ func KindName(kind Kind) string {
 	case KindTCP:
 		return "TCP to peers"
 	case KindLate:
-		return "TCP told by its handshake in podkop"
+		return "TCP told by its handshake in prohod"
 	case KindChecked:
 		return "TCP to uncommon ports"
 	case KindIncoming:
@@ -33,9 +33,9 @@ func WayName(way Way, rule string) string {
 	case WayRelay:
 		return "through sing-box, straight out"
 	case WayPast:
-		return "past podkop"
+		return "past prohod"
 	case WayUntouched:
-		return "not through podkop"
+		return "not through prohod"
 	case WayRule:
 		return "through the rule " + rule
 	case WayChecked:
@@ -48,13 +48,13 @@ func WayName(way Way, rule string) string {
 
 // ModeName is the mode of a report as the settings name it.
 func ModeName(report Report) string {
-	scope := "only what podkop takes"
+	scope := "only what prohod takes"
 	if report.LAN {
 		scope = "the whole LAN"
 	}
 	switch report.Mode {
 	case model.BitTorrentBypass:
-		return "past podkop"
+		return "past prohod"
 	case model.BitTorrentBlock:
 		return "block, " + scope
 	case model.BitTorrentSection:

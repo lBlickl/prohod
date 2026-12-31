@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/diag"
-	"github.com/podkop-net/podkop-experimental/src/backend/logbuf"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/diag"
+	"github.com/prohod/prohod/src/backend/logbuf"
+	"github.com/prohod/prohod/src/backend/model"
 	"github.com/stretchr/testify/require"
 )
 
@@ -74,10 +74,10 @@ func TestOutboundReport(t *testing.T) {
 		Items: []outboundItem{{Line: "✅ a: 1 ms"}, {Line: "⏳ b: not tested in time, its test goes on in the background"}},
 		Lines: []string{"✅ a: 1 ms", "⏳ b: not tested in time, its test goes on in the background", "⛔ c: its sources name no server now, and its connections are refused"}}}
 	require.Equal(t, []string{"✅ a: 1 ms", "⏳ b: not tested in time, its test goes on in the background", "⛔ c: its sources name no server now, and its connections are refused",
-		"⏳ 1 of 2 not tested in time: their tests go on in the background (podkop outbound_check_state 0123456789ab)"}, outboundReport(check))
+		"⏳ 1 of 2 not tested in time: their tests go on in the background (prohod outbound_check_state 0123456789ab)"}, outboundReport(check))
 	check.Pending = 0
 	require.Equal(t, check.Lines, outboundReport(check))
-	require.Equal(t, []string{"⏳ The outbounds were not tested in time: podkop has not told its servers yet; their tests go on in the background (podkop outbound_check_state 0123456789ab)"},
+	require.Equal(t, []string{"⏳ The outbounds were not tested in time: prohod has not told its servers yet; their tests go on in the background (prohod outbound_check_state 0123456789ab)"},
 		outboundReport(outboundCheck{ID: "0123456789ab"}))
 }
 
@@ -126,7 +126,7 @@ func TestOutboundsByHandsOnWhatHasNotEnded(t *testing.T) {
 	require.Len(t, lines, 3, "%q", lines)
 	require.Equal(t, "⏳ Main: not tested in time, its test goes on in the background", lines[0])
 	require.True(t, strings.HasPrefix(lines[1], "✅ direct (without a proxy): 120 ms"), lines[1])
-	found := regexp.MustCompile(`^⏳ 1 of 2 not tested in time: their tests go on in the background \(podkop outbound_check_state ([0-9a-f]{12})\)$`).FindStringSubmatch(lines[2])
+	found := regexp.MustCompile(`^⏳ 1 of 2 not tested in time: their tests go on in the background \(prohod outbound_check_state ([0-9a-f]{12})\)$`).FindStringSubmatch(lines[2])
 	require.NotNil(t, found, lines[2])
 	// the page asks the backend itself (run on ubus), as here
 	var check outboundCheck

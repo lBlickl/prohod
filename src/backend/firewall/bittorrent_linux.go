@@ -9,7 +9,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/dataplane"
 	"github.com/sagernet/nftables"
 	"github.com/sagernet/nftables/binaryutil"
 	"github.com/sagernet/nftables/expr"
@@ -407,7 +407,7 @@ func bitTorrentKept() map[string][]nftables.SetElement {
 // podkop (its stop removes the table) keeps the devices, sockets and peers it knew. In RAM: a reboot
 // starts from nothing, as the clients do (0.8.18, after the field's reports: testers restart podkop
 // to start the statistics again, and a client's first connections after it went by the lists).
-var bitTorrentSaved = "/var/run/podkop-bittorrent-sets.json"
+var bitTorrentSaved = "/var/run/prohod-bittorrent-sets.json"
 
 type savedSets struct {
 	Saved time.Time                 `json:"saved"`

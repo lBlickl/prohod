@@ -1,4 +1,4 @@
-$ podkop community_lists
+$ prohod community_lists
 # a release kept: the built-in names, then its new ones
 exit 0
 --- stdout

@@ -1,4 +1,4 @@
-$ podkop device 192.168.9.9
+$ prohod device 192.168.9.9
 # a device no rule takes
 exit 0
 --- stdout

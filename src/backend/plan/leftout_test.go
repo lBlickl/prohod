@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/notice"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/notice"
+	"github.com/prohod/prohod/src/backend/uci"
 
 	"github.com/stretchr/testify/require"
 )
@@ -67,7 +67,7 @@ func jsonSource(name string, outbound string) string {
 	return "\nconfig source '" + name + "'\n\toption label '" + name + "'\n\toption type 'json'\n\toption outbound_json '" + outbound + "'\n"
 }
 
-var notInSlim = Refusal{Reason: "vmess outbound is not included in this build: podkop-exp-full has it", Protocol: "vmess", Full: true}
+var notInSlim = Refusal{Reason: "vmess outbound is not included in this build: prohod has it", Protocol: "vmess", Full: true}
 
 // One server the engine refuses, or one link that cannot be read, takes nothing with it: the other
 // servers of its source keep their tags, the other rules run, and the page is told at the source.
@@ -91,8 +91,8 @@ func TestLeftOutServers(t *testing.T) {
 	}, result.Notices)
 	require.Equal(t, []string{
 		"the source own: the proxy link 2 Bad is left out: not a link",
-		"the source own: the proxy link 3 VM is left out: vmess outbound is not included in this build: podkop-exp-full has it",
-		"the source prov: the server prov: DE is left out: vmess outbound is not included in this build: podkop-exp-full has it",
+		"the source own: the proxy link 3 VM is left out: vmess outbound is not included in this build: prohod has it",
+		"the source prov: the server prov: DE is left out: vmess outbound is not included in this build: prohod has it",
 	}, result.Warnings)
 }
 

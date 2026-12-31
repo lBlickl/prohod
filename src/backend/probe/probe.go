@@ -23,12 +23,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/engine"
 )
 
 const (
 	// Suffix is the domain of the check names.
-	Suffix = "fakeipchecker.podkop.net"
+	Suffix = "fakeipchecker.prohod.invalid"
 	// DeadEndAddress and DeadEndPort are where the configuration sends the connections to
 	// check names: ServeDeadEnd accepts them there and closes them.
 	DeadEndAddress = "127.0.0.1"

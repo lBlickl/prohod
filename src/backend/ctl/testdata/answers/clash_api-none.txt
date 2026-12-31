@@ -1,4 +1,4 @@
-$ podkop clash_api
+$ prohod clash_api
 # no action
 exit 1
 --- stdout

@@ -19,20 +19,20 @@ import (
 	"sync"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/btstats"
-	"github.com/podkop-net/podkop-experimental/src/backend/dataplane"
-	"github.com/podkop-net/podkop-experimental/src/backend/diag"
-	"github.com/podkop-net/podkop-experimental/src/backend/dnsmasq"
-	"github.com/podkop-net/podkop-experimental/src/backend/engine"
-	"github.com/podkop-net/podkop-experimental/src/backend/lists"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/notice"
-	"github.com/podkop-net/podkop-experimental/src/backend/plan"
-	"github.com/podkop-net/podkop-experimental/src/backend/probe"
-	"github.com/podkop-net/podkop-experimental/src/backend/subscription"
-	"github.com/podkop-net/podkop-experimental/src/backend/uci"
-	"github.com/podkop-net/podkop-experimental/src/backend/yacd"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/btstats"
+	"github.com/prohod/prohod/src/backend/dataplane"
+	"github.com/prohod/prohod/src/backend/diag"
+	"github.com/prohod/prohod/src/backend/dnsmasq"
+	"github.com/prohod/prohod/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/lists"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/notice"
+	"github.com/prohod/prohod/src/backend/plan"
+	"github.com/prohod/prohod/src/backend/probe"
+	"github.com/prohod/prohod/src/backend/subscription"
+	"github.com/prohod/prohod/src/backend/uci"
+	"github.com/prohod/prohod/src/backend/yacd"
 )
 
 // Environment is what the commands need to know of where they run.
@@ -112,7 +112,7 @@ const FeatureFullOutbounds = "outbounds.full"
 const FeatureNaiveOutbound = "outbounds.naive"
 
 // serviceActionVariable marks the script of the service run by start, stop and restart.
-const serviceActionVariable = "PODKOP_SERVICE_ACTION"
+const serviceActionVariable = "PROHOD_SERVICE_ACTION"
 
 const singBoxAutostartPath = "/etc/rc.d/S99sing-box"
 
@@ -402,7 +402,7 @@ func (c *Call) loadJob(ask func(of string, request api.ListRequest) (*api.LoadJo
 		job = &api.LoadJob{State: "failed", Attempts: []api.Attempt{}, Preview: notRunning()}
 		if _, down := c.client.Status(); down == nil {
 			// the backend runs: the job ended long ago, or the backend started anew
-			job.Preview = &api.SubscriptionPreview{Servers: []api.PreviewServer{}, Error: "the download is not known to podkop: it ended long ago, or podkop restarted", ErrorCode: "nojob"}
+			job.Preview = &api.SubscriptionPreview{Servers: []api.PreviewServer{}, Error: "the download is not known to prohod: it ended long ago, or prohod restarted", ErrorCode: "nojob"}
 		}
 	}
 	return job, nil
@@ -441,9 +441,9 @@ func (c *Call) updateSubscriptions() int {
 	states, err := c.client.UpdateSubscriptions(c.argument(0))
 	if err != nil {
 		if _, down := c.client.Status(); down == nil {
-			return c.fail("podkop runs, its downloads go on: the wait for them ended (" + err.Error() + ")")
+			return c.fail("prohod runs, its downloads go on: the wait for them ended (" + err.Error() + ")")
 		}
-		return c.fail("podkop does not run: " + err.Error())
+		return c.fail("prohod does not run: " + err.Error())
 	}
 	return c.print(strings.Join(subscriptionLines(states, names, time.Now()), "\n") + "\n")
 }
@@ -571,7 +571,7 @@ func (c *Call) globalCheck() int {
 	started := processStarted()
 	deadline := started.Add(checkDeadline)
 	var marks func(stage string)
-	if os.Getenv("PODKOP_CHECK_TIMES") != "" {
+	if os.Getenv("PROHOD_CHECK_TIMES") != "" {
 		marks = func(stage string) {
 			fmt.Fprintf(c.Errors, "%s %.2f s\n", stage, time.Since(started).Seconds())
 		}
@@ -623,7 +623,7 @@ func (c *Call) globalCheck() int {
 
 func (c *Call) showDevice() int {
 	if len(c.Arguments) == 0 {
-		return c.fail("the address of the device is missing: podkop device <address>")
+		return c.fail("the address of the device is missing: prohod device <address>")
 	}
 	lines, ok := deviceReport(c.config(), routerFacts(c.env), c.Arguments[0])
 	c.print(strings.Join(lines, "\n") + "\n")
@@ -760,7 +760,7 @@ func (c *Call) serviceAction() int {
 	// (the shell backend's, kept by apk as an edited file, with this package's beside
 	// it as .apk-new): the two would call each other until the memory runs out.
 	if os.Getenv(serviceActionVariable) != "" {
-		return c.fail("the script " + c.env.ServicePath + " calls podkop back: it is not the script of this backend (" +
+		return c.fail("the script " + c.env.ServicePath + " calls prohod back: it is not the script of this backend (" +
 			"compare it with " + c.env.ServicePath + ".apk-new); " + c.Name + " is not done")
 	}
 	command := exec.Command(c.env.ServicePath, c.Name)
@@ -871,7 +871,7 @@ func newest(lines []string) []string {
 // sing-box's own lines there carry what clients tried in failed logins of a mixed proxy:
 // masked here as in the backend's log (engine.MaskLogin).
 func systemLog() []string {
-	system, err := exec.Command("logread", "-e", "podkop").Output()
+	system, err := exec.Command("logread", "-e", "prohod").Output()
 	if err != nil || len(system) == 0 {
 		return nil
 	}
@@ -1114,7 +1114,7 @@ func (c *Call) clashUpgrade(caller *engineCaller) int {
 		c.printJSON(`{"success":true}`)
 		return 0
 	}
-	message := "the Clash API did not answer (YACD off, or podkop not running)"
+	message := "the Clash API did not answer (YACD off, or prohod not running)"
 	if status != 0 {
 		var answer struct {
 			Message string `json:"message"`

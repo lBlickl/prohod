@@ -1,4 +1,4 @@
-$ podkop check_browser_dns
+$ prohod check_browser_dns
 # no label
 exit 1
 --- stdout

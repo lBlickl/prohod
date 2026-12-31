@@ -1,4 +1,4 @@
-$ podkop device 192.168.1.10
+$ prohod device 192.168.1.10
 # in Only for devices of one rule (TV), and of a rule that is off
 exit 0
 --- stdout

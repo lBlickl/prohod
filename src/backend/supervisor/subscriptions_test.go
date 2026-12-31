@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/api"
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
-	"github.com/podkop-net/podkop-experimental/src/backend/subscription"
+	"github.com/prohod/prohod/src/backend/api"
+	"github.com/prohod/prohod/src/backend/model"
+	"github.com/prohod/prohod/src/backend/subscription"
 
 	"github.com/stretchr/testify/require"
 )
@@ -142,7 +142,7 @@ func TestSubscriptionLists(t *testing.T) {
 	require.Contains(t, config, `"prov1: NL 1"`)
 	require.NotContains(t, config, `"prov1: DE 1"`, "a server the group does not choose has no outbound")
 	require.Equal(t, "0123456789abcdef0123456789abcdef", source.headers[0].Get("x-hwid"))
-	require.Equal(t, "podkop/0.8.5", source.headers[0].Get("User-Agent"))
+	require.Equal(t, "prohod/0.8.5", source.headers[0].Get("User-Agent"))
 	states := s.subscriptionStates()
 	require.Len(t, states, 1)
 	require.Equal(t, 2, states[0].Servers)
@@ -906,7 +906,7 @@ func TestLabelRenamesWhileRunning(t *testing.T) {
 
 	settings, err := os.ReadFile(options.SettingsPath)
 	require.NoError(t, err)
-	require.Contains(t, string(settings), "option label 'prov1'", "podkop migrate labels the subscription")
+	require.Contains(t, string(settings), "option label 'prov1'", "prohod migrate labels the subscription")
 	require.NoError(t, os.WriteFile(options.SettingsPath, []byte(strings.Replace(string(settings), "option label 'prov1'", "option label 'Lab'", 1)), 0o644))
 	result := s.Apply()
 	require.True(t, result.OK, result.Message)

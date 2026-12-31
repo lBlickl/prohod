@@ -1,4 +1,4 @@
-$ podkop restore_routing
+$ prohod restore_routing
 # what the backend put back
 exit 0
 --- stdout

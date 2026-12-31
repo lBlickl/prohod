@@ -3,7 +3,7 @@ package diag
 import (
 	"slices"
 
-	"github.com/podkop-net/podkop-experimental/src/backend/model"
+	"github.com/prohod/prohod/src/backend/model"
 
 	mDNS "github.com/miekg/dns"
 )

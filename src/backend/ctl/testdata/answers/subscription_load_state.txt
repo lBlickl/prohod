@@ -1,4 +1,4 @@
-$ podkop subscription_load_state job1
+$ prohod subscription_load_state job1
 # the job has ended with its preview
 exit 0
 --- stdout
