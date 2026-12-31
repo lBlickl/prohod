@@ -21,7 +21,7 @@ env:
   GOFLAGS: -buildvcs=false
   GOMODCACHE: /cache/mod
   GOCACHE: /cache/build
-  # the tags of build.yml's test job: SLIM is the build of the package podkop-exp (podkop_slim),
+  # the tags of build.yml's test job: SLIM is the build of the package prohod (podkop_slim),
   # PFULL the one of podkop-exp-full (podkop_full), FULL has every protocol of podkop-engine
   FULL: with_quic,with_utls,with_clash_api,badlinkname,tfogo_checklinkname0
   SLIM: with_quic,with_utls,with_clash_api,podkop_slim,badlinkname,tfogo_checklinkname0

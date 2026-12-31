@@ -9,7 +9,7 @@ import * as removeGuard from '../removeGuard';
 import { cleanDomain, cleanDomainText } from '../../helpers/cleanDomain';
 import { parseValueList } from '../../helpers/parseValueList';
 
-// A hand-written view of the page (luci-app-podkop/.../view/podkop/*.js) run as LuCI runs it:
+// A hand-written view of the page (luci-app-prohod/.../view/prohod/*.js) run as LuCI runs it:
 // its text is the body of a function that gets the modules it requires. LuCI itself is faked as
 // far as the views use it while their options are made and their methods are called: form's
 // options and sections, uci, the elements of E() and the document. The bundle (main) is the

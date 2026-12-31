@@ -158,7 +158,7 @@ func TestDNSStateLines(t *testing.T) {
 	}
 }
 
-// The page has the same sentence for each state, and the same colours: fe-app-podkop keeps them by the
+// The page has the same sentence for each state, and the same colours: fe-app-prohod keeps them by the
 // words of diag.DNSState in checks/dnsState.ts.
 func TestDNSStateTexts(t *testing.T) {
 	t.Parallel()

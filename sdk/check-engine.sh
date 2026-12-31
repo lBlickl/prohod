@@ -3,7 +3,7 @@
 # replaces sing-box with must be SB_1_14_FORK_COMMIT of the podkop-engine tag
 # v<sing-box version>-<ENGINE_RELEASE> (a release rN or a pre-release rN-rcM), and go.mod must
 # have every replace the go.mod of that fork commit has. prohod/files/LICENSE.cronet, the notices of the
-# library podkop-exp-full links, must be the file of that tag (sdk/cronet-license.sh), and the changes of
+# library prohod links, must be the file of that tag (sdk/cronet-license.sh), and the changes of
 # Go in sdk/golang-patches must be those of the tag (openwrt/golang-patches), file for file and byte for
 # byte: the engine is tested and measured with the runtime they make. prohod/files/NOTICE.mipsle, the notices of
 # the assembly in the packages for mipsel, must be the file of the tag too.
@@ -56,7 +56,7 @@ theirs=$(mktemp)
 tree=$(mktemp -d)
 trap 'rm -rf "$theirs" "$tree"' EXIT
 curl -fsSL --retry 3 -o "$theirs" "$url/$tag/openwrt/podkop-engine/files/LICENSE.cronet" || {
-  echo "$tag has no openwrt/podkop-engine/files/LICENSE.cronet: no notices for the cronet of podkop-exp-full" >&2; exit 1; }
+  echo "$tag has no openwrt/podkop-engine/files/LICENSE.cronet: no notices for the cronet of prohod" >&2; exit 1; }
 sh sdk/cronet-license.sh < "$theirs" | cmp -s - "$notices" || {
   echo "$notices is not that of $repo $tag: make it with sdk/cronet-license.sh" >&2; exit 1; }
 echo "$notices is that of $repo $tag"

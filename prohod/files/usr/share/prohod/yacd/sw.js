@@ -1,4 +1,4 @@
-// The dashboard of podkop-exp has no service worker. One that Yacd-meta registered at this
+// The dashboard of Prohod has no service worker. One that Yacd-meta registered at this
 // address before (on https or localhost) serves its own copy from its cache; when the browser
 // looks for an update of it, it gets this one: the caches are emptied, the worker goes, and
 // the open pages are loaded again from the router.

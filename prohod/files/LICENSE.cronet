@@ -1,6 +1,6 @@
-podkop-exp-full: the copyright notices and licences of cronet
+prohod: the copyright notices and licences of cronet
 
-/usr/bin/podkop of this package contains cronet, the network code of Chromium 154.0.8037.49: the static library
+/usr/bin/prohod of this package contains cronet, the network code of Chromium 154.0.8037.49: the static library
 libcronet.a of the Go modules github.com/sagernet/cronet-go/lib/linux_*_musl v0.0.0-20261126082848-2767273ce7ab,
 which NaiveProxy uses. sing-box and cronet-go are under the GPL-3.0-or-later. The library is built from
 https://github.com/SagerNet/naiveproxy/tree/467414d80e1158e1a98dbd8b5b315ea860ec30f8

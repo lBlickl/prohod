@@ -13,9 +13,9 @@ import (
 
 // The commands are in one table (Methods: the help, Run and the commands the running backend
 // answers itself are made from it; the actions of clash_api in clashActions), their names once more
-// on the side of the page: the commands it runs (fe-app-podkop: the methods of methods/shell, and
+// on the side of the page: the commands it runs (fe-app-prohod: the methods of methods/shell, and
 // the bundle of them the package ships, main.js), the methods of ubus it calls (rpc.declare) and the
-// ACL of rpcd that grants them (luci-app-podkop.json). TestCommandLists holds them together: a
+// ACL of rpcd that grants them (luci-app-prohod.json). TestCommandLists holds them together: a
 // command the page runs that is none, or that the ACL does not let it run, a grant of the ACL that
 // names nothing the page calls, a command that acts and that the page may call under a grant to
 // read. The methods of the object podkop on ubus and their grants are held by TestBusMethodsInACL

@@ -1,4 +1,4 @@
-// Versions of podkop-exp as the packages and the releases write them: v0.8.20 (a tag, and the
+// Versions of prohod as the packages and the releases write them: v0.8.20 (a tag, and the
 // version of an opkg package), 0.8.20 (an apk package), 0.8.19.3 (a candidate of a release),
 // 0.20112026 (a build without a tag, named by its date). A package release (-r1) is dropped.
 const VERSION = /^v?(\d+(?:\.\d+)*)(?:-r\d+)?$/;

@@ -178,7 +178,7 @@ type System struct {
 	DeviceModel         string
 }
 
-// the releases of podkop-exp; podkop of itdoginfo/podkop is another package (a variable for
+// the releases of Prohod from its own GitHub repository (a variable for
 // the tests)
 var latestReleaseURL = "https://api.github.com/repos/OWNER/prohod/releases/latest"
 

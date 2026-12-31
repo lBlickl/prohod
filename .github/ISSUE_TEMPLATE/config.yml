@@ -1,11 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 💬 Если у вас что-то не работает, прежде всего прочитайте README проекта
-    url: https://github.com/podkop-net/podkop-experimental
-    about: README проекта
-  - name: 📚 Руководство podkop-exp
-    url: https://github.com/podkop-net/podkop-experimental/blob/main/docs/GUIDE.ru.md
+  - name: 📚 README проекта Prohod
+    url: https://github.com/OWNER/prohod
+    about: Установка, переезд с podkop и описание пакетов Prohod
+  - name: 📚 Руководство Prohod
+    url: https://github.com/OWNER/prohod/blob/main/docs/GUIDE.ru.md
     about: Вкладки страницы и что делать, если что-то не работает
-  - name: 📚 Документация podkop
-    url: https://podkop.net
-    about: Документация podkop, на котором основан podkop-exp
