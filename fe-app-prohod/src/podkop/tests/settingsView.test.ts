@@ -51,6 +51,11 @@ describe('the inner tabs of Settings', () => {
       'rule_dns_type',
       'rule_dns_server',
       'dont_touch_dhcp',
+      'bootstrap_dns_server',
+      'dns_detour_enabled',
+      'dns_detour_section',
+      'unmatched_dns_mode',
+      'static_hosts_text',
     ],
     network: [
       'source_network_interfaces',
@@ -118,6 +123,7 @@ describe('the inner tabs of Settings', () => {
     expect(kept(true)).toEqual([
       'rule_dns_type',
       'rule_dns_server',
+      'dns_detour_section',
       'urltest_download_url',
       'mask_list_url',
       'yacd_interfaces',
@@ -327,5 +333,95 @@ describe('the texts of Settings', () => {
     expect(cacheNote({ ram: '/tmp/cache.db' })?.title).toContain(
       '(Settings → Advanced → Cache File Path)',
     );
+  });
+});
+
+describe('the new DNS settings on the DNS tab', () => {
+  it('offers only engine group strategies for dns_mode and direct/prohod for unmatched DNS', () => {
+    const { section } = open();
+    expect(section.lookup('dns_mode').keylist).toEqual(['order', 'fastest']);
+    const unmatched = section.lookup('unmatched_dns_mode');
+    expect(unmatched.keylist).toEqual(['prohod', 'direct']);
+    expect(unmatched.default).toBe('prohod');
+    expect(unmatched.deps).toBeUndefined();
+  });
+
+  it('toggles the route section selector and lists route sections with stale values kept', () => {
+    const { section } = open({
+      settings: { '.type': 'settings' },
+      main: { '.type': 'section', label: 'My proxy', enabled: '1' },
+      offsec: { '.type': 'section', label: 'Off proxy', enabled: '0' },
+    });
+    const flag = section.lookup('dns_detour_enabled');
+    expect(flag.default).toBe('0');
+    const choice = section.lookup('dns_detour_section');
+    expect(choice.deps).toEqual([{ dns_detour_enabled: '1' }]);
+    expect(choice.retain).toBe(true);
+    expect(choice.keylist).toEqual(['main', 'offsec']);
+    choice.renderWidget('settings', 0, 'vanished');
+    expect(choice.keylist).toContain('vanished');
+    expect(choice.validate.call(choice, 'settings', '')).not.toBe(true);
+    expect(choice.validate.call(choice, 'settings', 'main')).toBe(true);
+  });
+
+  it('validates bootstrap items as literal IPs and caps the list at 4', () => {
+    const { section } = open();
+    const field = section.lookup('bootstrap_dns_server');
+    expect(field.call('validate', 'settings', '1.1.1.1')).toBe(true);
+    expect(field.call('validate', 'settings', '[2001:db8::1]:5353')).toBe(true);
+    expect(field.call('validate', 'settings', 'udp://9.9.9.9:5353')).toBe(true);
+    expect(field.call('validate', 'settings', 'dns.example')).not.toBe(true);
+    expect(field.call('validate', 'settings', 'tls://1.1.1.1')).not.toBe(true);
+    field.window.settings = [
+      '1.1.1.1',
+      '2.2.2.2',
+      '3.3.3.3',
+      '4.4.4.4',
+      '5.5.5.5',
+    ];
+    expect(field.call('validate', 'settings', '1.1.1.1')).toContain('4');
+  });
+
+  it('validates static hosts lines in both forms with comments and friendly errors', () => {
+    const { section } = open();
+    const field = section.lookup('static_hosts_text');
+    expect(field.call('validate', 'settings', '')).toBe(true);
+    expect(
+      field.call(
+        'validate',
+        'settings',
+        '# hosts\n192.168.1.2 nas.lan nas2.lan\nnas3.lan 192.168.1.3 2001:db8::3\n',
+      ),
+    ).toBe(true);
+    expect(field.call('validate', 'settings', 'nas.lan not-an-ip')).not.toBe(
+      true,
+    );
+    expect(field.call('validate', 'settings', '*.wild.lan 1.2.3.4')).not.toBe(
+      true,
+    );
+  });
+
+  it('supports tcp in the DNS server table and URI addresses with schemes', () => {
+    const view = open({
+      settings: { '.type': 'settings' },
+      one: { '.type': 'dns_server', type: 'tcp', server: 'udp://1.1.1.1:5353' },
+    });
+    const rows = view.section.lookup('_dns_servers').subsection!;
+    const typeColumn = rows.find('type')!;
+    expect(typeColumn.keylist).toContain('tcp');
+    const serverColumn = rows.find('server')!;
+    expect(serverColumn.call('validate', 'one', 'udp://1.1.1.1:5353')).toBe(
+      true,
+    );
+    expect(serverColumn.call('validate', 'one', 'tcp://9.9.9.9:53')).toBe(true);
+    expect(serverColumn.call('validate', 'one', 'tls://dns.example:853')).toBe(
+      true,
+    );
+    expect(
+      serverColumn.call('validate', 'one', 'quic://dns.example:853'),
+    ).toContain('QUIC');
+    expect(
+      serverColumn.call('validate', 'one', 'https://u:p@dns.example/q'),
+    ).not.toBe(true);
   });
 });

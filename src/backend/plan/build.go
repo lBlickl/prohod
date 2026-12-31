@@ -38,6 +38,9 @@ const (
 	tagBootstrapProvider  = "bootstrap-provider"
 	tagBootstrapLast      = "bootstrap-last"
 	tagFakeIPServer       = "fakeip-server"
+	tagStaticHostsServer  = "static-hosts-server"
+	tagDirectDNSServer    = "direct-dns-server"
+	tagDirectDNSProvider  = "direct-dns-provider"
 
 	urlCommunityLists = "https://github.com/itdoginfo/allow-domains/releases/latest/download"
 	// urlCommunityRelease/<tag>/<name>.srs is the file of a list in the release of the tag
@@ -706,6 +709,9 @@ func build(config *model.Config, facts Facts, options Options) (*Result, *builde
 	if options.DecodeLink == nil {
 		return nil, nil, E.New("no decoder of proxy links")
 	}
+	if err := config.ValidateDNS(); err != nil {
+		return nil, nil, err
+	}
 	b := &builder{config: config, facts: facts, options: options, experimental: new(object), files: make(map[string]*object),
 		subscriptionTags: make(map[string][]string), decoded: make(map[string]*object), sourceCache: make(map[string][]sourceServer), servers: make(map[string]bool), groups: make(map[string]bool),
 		swappable: make(map[string]bool), refused: make(map[string]bool), exits: make(map[string]RuleExit), takesNothing: make(map[string]string), otherTypesOf: make(map[string]*rule),
@@ -732,6 +738,9 @@ func build(config *model.Config, facts Facts, options Options) (*Result, *builde
 	b.buildExperimental()
 	err = b.buildAdditionalInbounds()
 	if err != nil {
+		return nil, nil, err
+	}
+	if err = b.buildExtraDNS(); err != nil {
 		return nil, nil, err
 	}
 
@@ -767,7 +776,11 @@ func build(config *model.Config, facts Facts, options Options) (*Result, *builde
 	}
 	// the servers at the end as well: a rule asked for one of its own with its lists (otherTypes),
 	// and those that resolve the names of DNS servers are there when a server points to them
-	b.dnsServers = append(b.dnsServers, b.bootstrapServers()...)
+	bootstrap, err := b.bootstrapServers()
+	if err != nil {
+		return nil, nil, err
+	}
+	b.dnsServers = append(b.dnsServers, bootstrap...)
 	dns.set("servers", listOrEmpty(b.dnsServers))
 	dns.set("rules", listOrEmpty(dnsRules))
 	var routeRules []any
@@ -967,9 +980,11 @@ func dnsServer(serverType string, tag string, server string, resolver string, de
 	switch serverType {
 	case "udp":
 		transport, defaultPort = "udp", 53
-	case "dot":
+	case "tcp":
+		transport, defaultPort = "tcp", 53
+	case "dot", "tls":
 		transport, defaultPort = "tls", 853
-	case "doh":
+	case "doh", "https":
 		transport, defaultPort = "https", 443
 	default:
 		return nil, E.New("unsupported DNS server type \"", serverType, "\"")
@@ -1042,18 +1057,53 @@ type dnsListRow struct {
 // provider (podkop-engine's "provider", the servers netifd knows), or a server of its own,
 // whose name the bootstrap servers resolve (bootstrapServers).
 func upstreamServer(upstream model.DNSUpstream, tag string) (*object, error) {
+	return upstreamServerDetour(upstream, tag, "")
+}
+
+// upstreamServerDetour builds a DNS server of the list, optionally dialed through the
+// outbound tag detour. A provider row has no detour of its own (it is direct already).
+// Rows of dns_server (and dns_rule) parse Server as a strict URI; the synthesized legacy
+// row keeps the lenient shell split (Legacy).
+func upstreamServerDetour(upstream model.DNSUpstream, tag string, detour string) (*object, error) {
 	if upstream.Type == model.DNSTypeProvider {
 		return newObject("type", "provider", "tag", tag), nil
 	}
-	host, _, _ := splitServer(upstream.Server)
-	if host == "" {
-		return nil, E.New("a DNS server of the list has no address")
+	if upstream.Legacy {
+		host, _, _ := splitServer(upstream.Server)
+		if host == "" {
+			return nil, E.New("a DNS server of the list has no address")
+		}
+		var resolver string
+		if !model.IsIP(host) {
+			resolver = tagBootstrapDNSServer
+		}
+		return dnsServer(upstream.Type, tag, upstream.Server, resolver, detour)
+	}
+	parsed, err := model.ParseDNSServer(upstream.Server, upstream.Type)
+	if err != nil {
+		return nil, err
 	}
 	var resolver string
-	if !model.IsIP(host) {
+	if !model.IsLiteralIP(parsed.Host) {
 		resolver = tagBootstrapDNSServer
 	}
-	return dnsServer(upstream.Type, tag, upstream.Server, resolver, "")
+	return parsedDNSServer(parsed, tag, resolver, detour), nil
+}
+
+// parsedDNSServer writes the sing-box object of a parsed DNS server address. Keys go in
+// the order dnsServer writes them: detour before domain_resolver.
+func parsedDNSServer(parsed model.DNSServerAddress, tag string, resolver string, detour string) *object {
+	result := newObject("type", parsed.Transport, "tag", tag, "server", parsed.Host, "server_port", parsed.Port)
+	if parsed.Transport == "https" && parsed.Path != "" {
+		result.set("path", parsed.Path)
+	}
+	if detour != "" {
+		result.set("detour", detour)
+	}
+	if resolver != "" {
+		result.set("domain_resolver", resolver)
+	}
+	return result
 }
 
 // buildDNSServers puts in the DNS servers of the list under the tag every rule goes to: the one
@@ -1091,8 +1141,16 @@ func (b *builder) buildDNSServers() error {
 		b.tell(notice.Notice{Code: notice.DNSNoRowLeft, Section: notice.SectionSettings, Field: "dns_server"}, "no DNS server of the list can be used: the DNS servers of the internet provider are asked")
 		upstreams = []model.DNSUpstream{{Type: model.DNSTypeProvider}}
 	}
+	var detour string
+	if settings.DNSDetourEnabled {
+		tag, err := b.dnsDetourTag(settings.DNSDetourSection, "")
+		if err != nil {
+			return err
+		}
+		detour = tag
+	}
 	if len(upstreams) == 1 {
-		server, err := upstreamServer(upstreams[0], tagDNSServer)
+		server, err := upstreamServerDetour(upstreams[0], tagDNSServer, detour)
 		if err != nil {
 			return err
 		}
@@ -1106,7 +1164,7 @@ func (b *builder) buildDNSServers() error {
 	var members []string
 	for index, upstream := range upstreams {
 		tag := tagDNSServer + "-" + strconv.Itoa(index+1)
-		server, err := upstreamServer(upstream, tag)
+		server, err := upstreamServerDetour(upstream, tag, detour)
 		if err != nil {
 			return E.Cause(err, "DNS server ", index+1)
 		}
@@ -1122,6 +1180,9 @@ func (b *builder) buildDNS() (*object, error) {
 	settings := &b.config.Settings
 	if err := b.buildDNSServers(); err != nil {
 		return nil, err
+	}
+	if settings.UnmatchedDNSMode == model.DNSUnmatchedDirect {
+		b.buildDirectUnmatchedServers()
 	}
 	b.dnsServers = append(b.dnsServers, newObject("type", "fakeip", "tag", tagFakeIPServer, "inet4_range", dataplane.FakeIPRange))
 
@@ -1143,7 +1204,11 @@ func (b *builder) buildDNS() (*object, error) {
 	if names := b.facts.NTPServerNames; len(names) > 0 {
 		// the NTP of the router goes past the proxy (firewall): a name of a list would have
 		// it sent to a FakeIP address, and through the proxy, which the clock may break
-		b.dnsRules = append(b.dnsRules, &rule{fields: newObject("action", "route", "server", tagDNSServer, "domain", stringsToAny(names))})
+		ntpServer := tagDNSServer
+		if settings.UnmatchedDNSMode == model.DNSUnmatchedDirect {
+			ntpServer = tagDirectDNSServer
+		}
+		b.dnsRules = append(b.dnsRules, &rule{fields: newObject("action", "route", "server", ntpServer, "domain", stringsToAny(names))})
 	}
 	b.dnsRules = append(b.dnsRules,
 		b.fakeIPRule,
@@ -1184,7 +1249,11 @@ func (b *builder) buildDNS() (*object, error) {
 		b.otherTypesRule = &rule{fields: newObject("action", "predefined", "rcode", "NOERROR")}
 		b.dnsRules = append(b.dnsRules, b.otherTypesRule)
 	}
-	result := newObject("servers", nil, "rules", nil, "final", tagDNSServer)
+	final := tagDNSServer
+	if settings.UnmatchedDNSMode == model.DNSUnmatchedDirect {
+		final = tagDirectDNSServer
+	}
+	result := newObject("servers", nil, "rules", nil, "final", final)
 	b.dnsAddresses(result)
 	return result, nil
 }
@@ -1283,8 +1352,13 @@ func (b *builder) buildRoute() (*object, error) {
 	// What sing-box opens goes where the routing of the router sends it (mwan3, a route
 	// of a host, a tunnel's included), with the mark that keeps it out of the proxy
 	// (ledger item 11). The interface of the settings binds it.
+	defaultResolver := tagDNSServer
+	if settings.DNSDetourEnabled {
+		// bootstrap stays direct, so a proxied DNS server never resolves its name in a circle
+		defaultResolver = tagBootstrapDNSServer
+	}
 	route := newObject("rules", nil, "rule_set", nil, "final", tagDirectOutbound,
-		"default_mark", dataplane.OutboundMark, "default_domain_resolver", tagDNSServer)
+		"default_mark", dataplane.OutboundMark, "default_domain_resolver", defaultResolver)
 	if settings.OutputNetworkInterface != "" {
 		route.set("default_interface", b.device(settings.OutputNetworkInterface))
 	}

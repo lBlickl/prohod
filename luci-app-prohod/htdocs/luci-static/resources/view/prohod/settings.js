@@ -181,6 +181,7 @@ function dnsServersTable(section) {
   column.value("doh", _("DNS over HTTPS (DoH)"));
   column.value("dot", _("DNS over TLS (DoT)"));
   column.value("udp", _("UDP (Unprotected DNS)"));
+  column.value("tcp", _("TCP (Unprotected DNS over TCP)"));
   column.value("provider", _("The provider's DNS"));
   column.default = "doh";
   column.rmempty = false;
@@ -192,19 +193,373 @@ function dnsServersTable(section) {
     column.value(key, _(label));
   });
   // the provider's row has no address of its own
-  ["doh", "dot", "udp"].forEach((type) => column.depends("type", type));
+  ["doh", "dot", "udp", "tcp"].forEach((type) => column.depends("type", type));
   column.rmempty = false;
   keepUndrawn(column);
   rowOfProgram(column);
   column.validate = function (section_id, value) {
-    const validation = main.validateDNS(value);
-
-    if (validation.valid) {
-      return true;
-    }
-
-    return validation.message;
+    const rowType = currentDnsRowType(
+      this.map,
+      section_id,
+      PROGRAM_ROW,
+      programServer().type,
+    );
+    const problem = dnsServerUriProblem(value, rowType);
+    return problem === null ? true : problem;
   };
+}
+
+function currentDnsRowType(map, section_id, programRow, fallback) {
+  if (section_id === programRow) {
+    const existing = uci.get("prohod", section_id, "type");
+    return existing || fallback;
+  }
+  const found =
+    map && map.lookupOption ? map.lookupOption("type", section_id) : null;
+  if (found) {
+    const value = found[0].formvalue(found[1]);
+    if (value != null && value !== "") return value;
+    const loaded = found[0].load(found[1]);
+    if (loaded) return loaded;
+  }
+  const stored = uci.get("prohod", section_id, "type");
+  return stored || fallback;
+}
+
+// dnsServerUriProblem mirrors model.ParseDNSServer: null when the setting is a usable
+// DNS server (UDP, TCP, DoT, DoH; custom port, IPv6 brackets and DoH path kept), or the
+// error text to show. QUIC DNS is stubbed out of this build and named as such.
+function dnsServerUriProblem(raw, defaultType) {
+  const text = String(raw == null ? "" : raw).trim();
+  if (!text) return _("DNS server address cannot be empty");
+  if (text.includes("#"))
+    return _("A DNS server address cannot contain a # fragment");
+  if (text.includes("@"))
+    return _(
+      "Login and password (user:password@) are not allowed in a DNS server address",
+    );
+  if (/\s/.test(text)) return _("A DNS server address cannot contain spaces");
+
+  const schemes = {
+    udp: { transport: "udp", port: 53 },
+    tcp: { transport: "tcp", port: 53 },
+    tls: { transport: "tls", port: 853 },
+    dot: { transport: "tls", port: 853 },
+    https: { transport: "https", port: 443 },
+    doh: { transport: "https", port: 443 },
+  };
+  let transport;
+  let defaultPort;
+  let rest = text;
+  const schemeMatch = text.match(/^([A-Za-z][A-Za-z0-9+.-]*):\/\/(.*)$/);
+  if (schemeMatch) {
+    const scheme = schemeMatch[1].toLowerCase();
+    if (["quic", "h3", "http3"].includes(scheme)) {
+      return _(
+        "QUIC DNS is not included in this build: use udp://, tcp://, tls:// or https://",
+      );
+    }
+    if (!schemes[scheme]) {
+      return _(
+        "Unsupported DNS scheme. Use udp://, tcp://, tls:// or https://",
+      );
+    }
+    transport = schemes[scheme].transport;
+    defaultPort = schemes[scheme].port;
+    rest = schemeMatch[2];
+  } else if (defaultType === "doh" || defaultType === "https") {
+    transport = "https";
+    defaultPort = 443;
+  } else if (defaultType === "dot" || defaultType === "tls") {
+    transport = "tls";
+    defaultPort = 853;
+  } else if (defaultType === "tcp") {
+    transport = "tcp";
+    defaultPort = 53;
+  } else {
+    transport = "udp";
+    defaultPort = 53;
+  }
+
+  const slash = rest.indexOf("/");
+  const authority = slash >= 0 ? rest.slice(0, slash) : rest;
+  const path = slash >= 0 ? rest.slice(slash) : "";
+  if (path.includes("?")) {
+    return _(
+      "Query parameters (?...) are not supported in DoH URLs by sing-box: use the path without a query",
+    );
+  }
+  if (path && transport !== "https") {
+    return _("A path (/...) is only used for DoH (https://) servers");
+  }
+
+  const ipv6 = (v) => {
+    if (!v || !v.includes(":") || v.includes("%")) return false;
+    const halves = v.split("::");
+    if (halves.length > 2) return false;
+    const groups = (t) => (t === "" ? [] : t.split(":"));
+    const all = [
+      ...groups(halves[0]),
+      ...(halves.length === 2 ? groups(halves[1]) : []),
+    ];
+    if (!all.every((g) => /^[0-9a-fA-F]{1,4}$/.test(g))) return false;
+    return halves.length === 2 ? all.length <= 7 : all.length === 8;
+  };
+  const ipv4 = (v) => {
+    const parts = v.split(".");
+    if (parts.length !== 4) return false;
+    return parts.every(
+      (p) =>
+        /^\d{1,3}$/.test(p) &&
+        !(p.length > 1 && p[0] === "0") &&
+        Number(p) <= 255,
+    );
+  };
+  const validPort = (p) =>
+    /^\d+$/.test(p) && Number(p) >= 1 && Number(p) <= 65535;
+
+  let host = "";
+  let port;
+  if (authority.startsWith("[")) {
+    const end = authority.indexOf("]");
+    if (end < 0) return _("Invalid IPv6 address in brackets");
+    host = authority.slice(1, end);
+    if (!ipv6(host.split("%")[0])) return _("Invalid IPv6 address in brackets");
+    const after = authority.slice(end + 1);
+    if (after) {
+      if (!after.startsWith(":"))
+        return _(
+          "Unexpected text after the closing bracket of the IPv6 address",
+        );
+      port = after.slice(1);
+    }
+  } else {
+    const colons = authority.split(":").length - 1;
+    if (colons === 0) host = authority;
+    else if (colons === 1) {
+      const at = authority.indexOf(":");
+      host = authority.slice(0, at);
+      port = authority.slice(at + 1);
+    } else if (ipv6(authority)) host = authority;
+    else
+      return _(
+        "An IPv6 address with a port must be written in brackets ([addr]:port)",
+      );
+  }
+  if (!host) return _("DNS server host cannot be empty");
+  if (
+    !ipv4(host) &&
+    !ipv6(host.split("%")[0]) &&
+    !/^[A-Za-z0-9._-]+$/.test(host)
+  ) {
+    return _("Invalid DNS server host");
+  }
+  if (port !== undefined && !validPort(port)) {
+    return _("The port must be a number from 1 to 65535");
+  }
+  return null;
+}
+
+function bootstrapDnsProblem(value) {
+  const text = String(value == null ? "" : value).trim();
+  if (text.includes("://") && !text.startsWith("udp://")) {
+    return _(
+      "Bootstrap DNS must be a literal IP address over plain UDP (no scheme or udp://)",
+    );
+  }
+  const problem = dnsServerUriProblem(text, "udp");
+  if (problem) return problem;
+  const rest = text.startsWith("udp://") ? text.slice(6) : text;
+  if (rest.includes("/")) return _("Bootstrap DNS must not have a path");
+  let host = rest;
+  if (rest.startsWith("[")) {
+    const end = rest.indexOf("]");
+    host = end >= 0 ? rest.slice(1, end) : rest;
+  } else if (rest.split(":").length === 2) {
+    host = rest.split(":")[0];
+  }
+  const octets = host.split(".");
+  const isV4 =
+    octets.length === 4 &&
+    octets.every((o) => /^\d{1,3}$/.test(o) && Number(o) <= 255);
+  const isV6 = host.includes(":");
+  if (!isV4 && !isV6)
+    return _(
+      "Bootstrap DNS must be a literal IPv4 or IPv6 address (not a domain name)",
+    );
+  if (host.includes("%"))
+    return _("Bootstrap DNS must not have an IPv6 zone (%interface)");
+  if (
+    isV4 &&
+    (Number(octets[0]) === 127 ||
+      Number(octets[0]) === 0 ||
+      Number(octets[0]) >= 224)
+  ) {
+    return _("Bootstrap DNS must not be a loopback or multicast address");
+  }
+  return null;
+}
+
+function isValidHostDomain(text) {
+  const name = String(text).toLowerCase().replace(/^\./, "");
+  if (!name || name.length > 253) return false;
+  return name
+    .split(".")
+    .every(
+      (label) =>
+        label.length > 0 &&
+        label.length <= 63 &&
+        !label.startsWith("-") &&
+        !label.endsWith("-") &&
+        /^[a-z0-9-]+$/.test(label),
+    );
+}
+
+// staticHostsProblem checks static_hosts_text as model.ParseStaticHosts does:
+// "IP domain [domain...]" or "domain ip [ip...]", '#' comments, blank lines, 1000 lines.
+function staticHostsProblem(text) {
+  const input = String(text == null ? "" : text).replace(/\r\n/g, "\n");
+  if (!input.trim()) return null;
+  const cleanDomainJs = (token) => {
+    let host = token.toLowerCase();
+    const scheme = host.indexOf("://");
+    if (scheme >= 0) {
+      const s = host.slice(0, scheme);
+      if (["http", "https", "ws", "wss", "ftp"].includes(s)) {
+        host = host.slice(scheme + 3).split(/[/?#]/)[0];
+        host = host.slice(host.lastIndexOf("@") + 1);
+      } else return token;
+    } else {
+      host = host.split(/[/?#]/)[0];
+    }
+    host = host
+      .replace(/^([^:]*):\d+$/, "$1")
+      .replace(/^\*\./, "")
+      .replace(/\.$/, "");
+    return host;
+  };
+  const isIpv4 = (t) => {
+    const parts = t.split(".");
+    return (
+      parts.length === 4 &&
+      parts.every(
+        (p) =>
+          /^\d{1,3}$/.test(p) &&
+          !(p.length > 1 && p[0] === "0") &&
+          Number(p) <= 255,
+      )
+    );
+  };
+  const isIpv6Plain = (t) => {
+    if (!t || !t.includes(":") || t.includes("%")) return false;
+    const halves = t.split("::");
+    if (halves.length > 2) return false;
+    const groups = (s) => (s === "" ? [] : s.split(":"));
+    const all = [
+      ...groups(halves[0]),
+      ...(halves.length === 2 ? groups(halves[1]) : []),
+    ];
+    if (!all.every((g) => /^[0-9a-fA-F]{1,4}$/.test(g))) return false;
+    return halves.length === 2 ? all.length <= 7 : all.length === 8;
+  };
+  const isIp = (t) => isIpv4(t) || isIpv6Plain(t);
+  let count = 0;
+  const lines = input.split("\n");
+  for (let index = 0; index < lines.length; index++) {
+    const tokens = lines[index]
+      .split("#")[0]
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (!tokens.length) continue;
+    count++;
+    if (count > 1000) return _("Static hosts: at most 1000 lines are allowed");
+    const checkDomain = (token) => {
+      if (token.includes("*"))
+        return _(
+          "Line %s: wildcards (*.) are not supported for static hosts",
+        ).format(index + 1);
+      if (isIp(token))
+        return _("Line %s: %s is an IP address, expected a domain").format(
+          index + 1,
+          token,
+        );
+      const cleaned = cleanDomainJs(token).replace(/^\./, "");
+      if (!isValidHostDomain(cleaned))
+        return _("Line %s: %s is not a valid domain name").format(
+          index + 1,
+          token,
+        );
+      return null;
+    };
+    if (isIp(tokens[0])) {
+      if (tokens.length < 2)
+        return _(
+          "Line %s: an IP address needs at least one domain after it",
+        ).format(index + 1);
+      for (const token of tokens.slice(1)) {
+        const error = checkDomain(token);
+        if (error) return error;
+      }
+      if (tokens.length - 1 > 32)
+        return _("Line %s: too many domains on one line (max 32)").format(
+          index + 1,
+        );
+    } else {
+      const error = checkDomain(tokens[0]);
+      if (error) return error;
+      const rest = tokens.slice(1);
+      if (!rest.length || rest.some((token) => !isIp(token))) {
+        return _(
+          'Line %s: give "domain IP [IP...]" with at least one valid IP address',
+        ).format(index + 1);
+      }
+    }
+  }
+  return null;
+}
+
+// routeSectionList fills a ListValue of route sections at draw time and keeps a saved
+// value that is gone or off visible, so saving another field never drops or swaps it.
+function fillRouteSectionChoices(field) {
+  field.keylist = [];
+  field.vallist = [];
+  uci.sections("prohod", "section").forEach((rule) => {
+    const label = String(rule.label || "").trim() || rule[".name"];
+    field.value(
+      rule[".name"],
+      rule.enabled === "0" ? _("%s (off)").format(label) : label,
+    );
+  });
+}
+
+function routeSectionListValue(
+  section,
+  tab,
+  option,
+  title,
+  description,
+  dependsField,
+) {
+  const o = section.taboption(tab, form.ListValue, option, title, description);
+  fillRouteSectionChoices(o);
+  const baseRender = form.ListValue.prototype.renderWidget;
+  o.renderWidget = function (section_id, option_index, cfgvalue) {
+    fillRouteSectionChoices(this);
+    if (cfgvalue && !this.keylist.includes(cfgvalue)) {
+      this.value(cfgvalue, _("%s (deleted)").format(cfgvalue));
+    }
+    if (typeof baseRender === "function") {
+      return baseRender.call(this, section_id, option_index, cfgvalue);
+    }
+    return null;
+  };
+  if (dependsField) {
+    o.depends(dependsField, "1");
+    o.retain = true;
+  }
+  o.rmempty = false;
+  return o;
 }
 
 // DNS: which servers are asked and what the devices get
@@ -320,6 +675,86 @@ function dnsTab(section) {
   );
   o.default = "0";
   o.rmempty = false;
+
+  o = section.taboption(
+    "dns",
+    form.DynamicList,
+    "bootstrap_dns_server",
+    _("Bootstrap DNS servers"),
+    _(
+      "1 to 4 literal IPv4 or IPv6 addresses (optional port, UDP only): they resolve the names of the DoH and DoT servers above and stay direct when main DNS goes through a route section. Leave the default if unsure",
+    ),
+  );
+  o.default = "77.88.8.8";
+  o.rmempty = true;
+  o.validate = function (section_id, value) {
+    const problem = bootstrapDnsProblem(value);
+    if (problem) return problem;
+    const all =
+      typeof this.formvalue === "function" ? this.formvalue(section_id) : null;
+    if (Array.isArray(all) && all.length > 4) {
+      return _("At most 4 bootstrap DNS servers are supported");
+    }
+    return true;
+  };
+
+  o = section.taboption(
+    "dns",
+    form.Flag,
+    "dns_detour_enabled",
+    _("Send main DNS through a rule"),
+    _(
+      "The DNS servers above are reached through the outbound of a route section. Bootstrap DNS, the provider DNS and FakeIP stay direct so proxy and DNS server names never resolve in a circle",
+    ),
+  );
+  o.default = "0";
+  o.rmempty = false;
+
+  routeSectionListValue(
+    section,
+    "dns",
+    "dns_detour_section",
+    _("Route section for DNS"),
+    _(
+      "A route section with servers (not Direct or Block only). Its selector outbound carries the queries of the DNS servers above",
+    ),
+    "dns_detour_enabled",
+  ).validate = function (section_id, value) {
+    if (!value) return _("Choose a route section for the DNS servers");
+    return true;
+  };
+
+  o = section.taboption(
+    "dns",
+    form.ListValue,
+    "unmatched_dns_mode",
+    _("DNS of names outside the lists"),
+    _(
+      "Where names not matched by DNS rules are resolved. Direct sends them straight to the bootstrap and provider DNS servers (never through dnsmasq, so no loop); main DNS sends them to the DNS servers above",
+    ),
+  );
+  o.value("prohod", _("Through the main DNS servers above (default)"));
+  o.value(
+    "direct",
+    _("Directly through bootstrap and provider DNS (bypass main DNS group)"),
+  );
+  o.default = "prohod";
+  o.rmempty = false;
+
+  o = section.taboption(
+    "dns",
+    form.TextValue,
+    "static_hosts_text",
+    _("Static hosts"),
+    _(
+      'Fixed IP answers for exact names, one entry per line: either "IP domain [domain...]" as in /etc/hosts or "domain IP [IP...]". \'#\' starts a comment. These answers win over FakeIP and DNS rules',
+    ),
+  );
+  o.rmempty = true;
+  o.validate = function (section_id, value) {
+    const problem = staticHostsProblem(value);
+    return problem === null ? true : problem;
+  };
 }
 
 // Network: whose traffic podkop takes, what it leaves alone, and the way out of its own

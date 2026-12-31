@@ -47,12 +47,22 @@ func OwnDNSRows(settings *model.Settings, atRouter []netip.Prefix) []int {
 	}
 	var rows []int
 	for index, upstream := range settings.DNSUpstreams {
-		if upstream.Type != "udp" {
-			continue
-		}
-		host, portText, _ := splitServer(upstream.Server)
-		if port, err := dnsPort(portText, 53); err != nil || port != 53 {
-			continue
+		host := ""
+		if upstream.Legacy {
+			if upstream.Type != "udp" {
+				continue
+			}
+			var portText string
+			host, portText, _ = splitServer(upstream.Server)
+			if port, err := dnsPort(portText, 53); err != nil || port != 53 {
+				continue
+			}
+		} else {
+			parsed, err := model.ParseDNSServer(upstream.Server, upstream.Type)
+			if err != nil || parsed.Transport != "udp" || parsed.Port != 53 {
+				continue
+			}
+			host = parsed.Host
 		}
 		address, err := netip.ParseAddr(host)
 		if err != nil {

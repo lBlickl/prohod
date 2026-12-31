@@ -32,6 +32,9 @@ type Config struct {
 	// UnreadCures counts the "cure" sections left out: half-written, or of a kind this build
 	// does not know (oob of the hand-over builds)
 	UnreadCures int
+	// DNSRules are the "config dns_rule" blocks: DNS-only routing rules of names to
+	// resolvers, without a route rule of their own
+	DNSRules []DNSRule
 }
 
 // Source is a "config source" block: where servers come from.
@@ -223,8 +226,12 @@ const (
 // DNSUpstream is a "config dns_server" block: a DNS server of the list, in the order of the
 // file.
 type DNSUpstream struct {
-	Type   string // udp, dot, doh, provider
-	Server string // host[:port][/path]; "" for provider
+	Type   string // udp, tcp, dot, doh, provider (a URI scheme in Server overrides it)
+	Server string // host[:port][/path] or scheme://host[:port][/path]; "" for provider
+	// Legacy is set for the server made from the old single options dns_type/dns_server
+	// of settings without dns_server rows: its address keeps the lenient shell reading
+	// (userinfo, query and scheme ignored). Rows of dns_server get strict URI parsing.
+	Legacy bool
 }
 
 // Settings is the section "settings".
@@ -241,7 +248,20 @@ type Settings struct {
 	EmptyDNSRows       int
 	DNSMode            string
 	BootstrapDNSServer string
-	DNSRewriteTTL      string // a number is expected; kept as written
+	// BootstrapDNSServers are the items of bootstrap_dns_server (an option or a list):
+	// 1 to 4 IP literals (optional port). BootstrapDNSServer is the first item
+	BootstrapDNSServers []string
+	// DNSDetourEnabled and DNSDetourSection ("dns_detour_enabled", "dns_detour_section")
+	// send the main upstream DNS servers through a route section's selector outbound;
+	// bootstrap, provider and FakeIP stay direct
+	DNSDetourEnabled bool
+	DNSDetourSection string
+	// UnmatchedDNSMode ("unmatched_dns_mode") is DNSUnmatchedProhod (default, main DNS
+	// group) or DNSUnmatchedDirect (unmatched queries to direct bootstrap/provider)
+	UnmatchedDNSMode string
+	// StaticHostsText is "static_hosts_text": lines of "IP domain..." or "domain ip..."
+	StaticHostsText string
+	DNSRewriteTTL   string // a number is expected; kept as written
 	// DNSAddresses is which addresses the DNS gives the LAN and the router's own lookups
 	// ("dns_addresses"): DNSAddressesPreferIPv4 (IPv4, and the IPv6 addresses of a name only
 	// when it has no IPv4 one: the way of 0.8.4 on), DNSAddressesIPv4Only, DNSAddressesBoth
@@ -463,7 +483,10 @@ func Load(parsed *uci.Package) (*Config, error) {
 		DNSType:                 get(settings, "dns_type", "doh"),
 		DNSServer:               get(settings, "dns_server", DefaultDNSServer),
 		DNSMode:                 get(settings, "dns_mode", DNSModeOrder),
-		BootstrapDNSServer:      get(settings, "bootstrap_dns_server", DefaultBootstrapDNSServer),
+		DNSDetourEnabled:        settings.Bool("dns_detour_enabled", false),
+		DNSDetourSection:        strings.TrimSpace(settings.Get("dns_detour_section")),
+		UnmatchedDNSMode:        get(settings, "unmatched_dns_mode", DNSUnmatchedProhod),
+		StaticHostsText:         settings.Get("static_hosts_text"),
 		DNSRewriteTTL:           get(settings, "dns_rewrite_ttl", "60"),
 		DNSAddresses:            get(settings, "dns_addresses", DNSAddressesPreferIPv4),
 		DNSOtherTypes:           get(settings, "dns_other_types", DNSOtherTypesEmpty),
@@ -561,6 +584,14 @@ func Load(parsed *uci.Package) (*Config, error) {
 			HelloCut:                section.Bool("hello_cut", false),
 		})
 	}
+	bootList := words(settings, "bootstrap_dns_server")
+	if len(bootList) == 0 {
+		config.Settings.BootstrapDNSServer = DefaultBootstrapDNSServer
+		config.Settings.BootstrapDNSServers = []string{DefaultBootstrapDNSServer}
+	} else {
+		config.Settings.BootstrapDNSServer = bootList[0]
+		config.Settings.BootstrapDNSServers = bootList
+	}
 	for _, row := range parsed.SectionsOfType("dns_server") {
 		server := strings.TrimSpace(row.Get("server"))
 		if row.Get("type") == "" && server == "" {
@@ -572,7 +603,23 @@ func Load(parsed *uci.Package) (*Config, error) {
 		})
 	}
 	if len(config.Settings.DNSUpstreams) == 0 {
-		config.Settings.DNSUpstreams = []DNSUpstream{{Type: config.Settings.DNSType, Server: config.Settings.DNSServer}}
+		config.Settings.DNSUpstreams = []DNSUpstream{{Type: config.Settings.DNSType, Server: config.Settings.DNSServer, Legacy: true}}
+	}
+	for _, section := range parsed.SectionsOfType("dns_rule") {
+		if strings.TrimSpace(section.Get("only_devices")) != "" {
+			return nil, E.New("dns_rule ", section.Name, ": only_devices is not supported on DNS rules (dnsmasq forwards LAN queries from 127.0.0.1, so a source device matcher would never match); match domains instead")
+		}
+		config.DNSRules = append(config.DNSRules, DNSRule{
+			Name:                section.Name,
+			Label:               section.Get("label"),
+			Enabled:             section.Bool("enabled", true),
+			UserDomains:         words(section, "user_domains"),
+			UserDomainsText:     section.Get("user_domains_text"),
+			DNSServers:          words(section, "dns_server"),
+			DNSFallbackStrategy: get(section, "dns_fallback_strategy", DNSModeOrder),
+			DNSDetourEnabled:    section.Bool("dns_detour_enabled", false),
+			DNSDetourSection:    strings.TrimSpace(section.Get("dns_detour_section")),
+		})
 	}
 	for _, member := range parsed.SectionsOfType("member") {
 		rule := config.Section(member.Get("section"))
@@ -609,6 +656,9 @@ func Load(parsed *uci.Package) (*Config, error) {
 			}
 		}
 		config.Cures = append(config.Cures, cure)
+	}
+	if err := config.ValidateDNS(); err != nil {
+		return nil, err
 	}
 	return config, nil
 }
