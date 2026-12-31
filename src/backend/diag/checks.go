@@ -250,7 +250,10 @@ var secretOptions = []string{"option proxy_string", "option outbound_json", "lis
 	// the links of a source of servers
 	"list link", "option link",
 	// the login of the mixed proxy of a rule
-	"option mixed_proxy_username", "option mixed_proxy_password"}
+	"option mixed_proxy_username", "option mixed_proxy_password",
+	// VPN server clients' logins, UUIDs and keys, Reality and VLESS Encryption private keys
+	"option password", "option uuid", "option reality_private_key", "option reality_public_key",
+	"option vless_decryption", "option vless_encryption_private_key", "option vless_encryption_public_key"}
 
 // the extra headers of a subscription: the name is shown, the value may be a key of the provider.
 // "list header" for the page, "option header" for a header set by uci set
@@ -369,7 +372,7 @@ var secretKeys = []string{"uuid", "server", "server_name", "password", "public_k
 var secretKeysBelow = map[string][]string{
 	"outbounds":              outboundSecrets,
 	"endpoints":              outboundSecrets,
-	"inbounds":               {"username"},
+	"inbounds":               {"username", "private_key", "decryption"},
 	"dns.servers":            {"path", "headers"},
 	"experimental.clash_api": {"secret"},
 }

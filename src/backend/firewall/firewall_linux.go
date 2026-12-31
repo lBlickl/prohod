@@ -221,7 +221,7 @@ type PortRange struct {
 // structure tells the rules of two plans apart: everything but what the sets hold.
 func (p *Plan) structure() string {
 	var text strings.Builder
-	fmt.Fprint(&text, p.Interfaces, p.Others, p.ExcludeNTP, p.Sources, p.ClashAPIInterfaces, p.BitTorrent, p.IPv6, p.OwnMarks)
+	fmt.Fprint(&text, p.Interfaces, p.Others, p.ExcludeNTP, p.Sources, p.ClashAPIInterfaces, p.BitTorrent, p.IPv6, p.OwnMarks, p.ServerPorts)
 	for _, group := range p.Groups {
 		fmt.Fprint(&text, group.Set, group.Protocol, group.Ports)
 	}
@@ -817,6 +817,18 @@ func Apply(plan *Plan) error {
 			}, returns)
 		}
 		add(guard, toAPI(), []expr.Any{&expr.Counter{}, &expr.Verdict{Kind: expr.VerdictDrop}})
+	}
+	// VPN server ports: an input base chain at priority -10 (filter - 10), before fw4's
+	// filter input chain, replaced whole with the table when ServerPorts changes. Only
+	// enabled servers with open_firewall contribute ports (plan builds ServerPorts).
+	if matches := serverInputMatches(plan.ServerPorts); len(matches) > 0 {
+		inputServers := conn.AddChain(&nftables.Chain{
+			Name: inputServersChain, Table: table, Type: nftables.ChainTypeFilter,
+			Hooknum: nftables.ChainHookInput, Priority: nftables.ChainPriorityRef(nftables.ChainPriority(-10)), Policy: &accept,
+		})
+		for _, match := range matches {
+			add(inputServers, serverInputRuleExprs(match))
+		}
 	}
 	err = conn.Flush()
 	if err != nil {

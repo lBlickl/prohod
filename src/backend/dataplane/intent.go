@@ -52,6 +52,18 @@ type Intent struct {
 	// firewall and the routing then have their IPv6 rules, and sing-box the inbound of IPv6;
 	// without it the table has nothing of IPv6, and IPv6 goes past the proxy.
 	IPv6 bool
+	// ServerPorts are the TCP and UDP destination ports of enabled VPN servers whose
+	// open_firewall option is on. The firewall accepts them in an input base chain of
+	// ProhodTable before fw4, never by editing /etc/config/firewall.
+	ServerPorts []ServerPortGroup
+}
+
+// ServerPortGroup is one group's ports and the incoming interfaces to allow them on
+// (none in Interfaces: every interface).
+type ServerPortGroup struct {
+	TCPPorts   []uint16
+	UDPPorts   []uint16
+	Interfaces []string
 }
 
 // BitTorrent is the mode of the BitTorrent detector of the firewall.

@@ -32,6 +32,12 @@ type Config struct {
 	// UnreadCures counts the "cure" sections left out: half-written, or of a kind this build
 	// does not know (oob of the hand-over builds)
 	UnreadCures int
+	// Servers are the VPN servers ("config server"), each with its enabled and disabled
+	// client rows ("config server_client") in Clients.
+	Servers []Server
+	// OrphanServerClients are "config server_client" rows naming a server that is not in
+	// the file. They are preserved and never fail Load on their own.
+	OrphanServerClients []ServerClient
 }
 
 // Source is a "config source" block: where servers come from.
@@ -610,7 +616,31 @@ func Load(parsed *uci.Package) (*Config, error) {
 		}
 		config.Cures = append(config.Cures, cure)
 	}
+	if err := loadServers(parsed, config); err != nil {
+		return nil, err
+	}
 	return config, nil
+}
+
+// HasEnabledServers tells whether at least one VPN server is turned on, even when no
+// traffic routing rule of the LAN routes anything.
+func (c *Config) HasEnabledServers() bool {
+	for index := range c.Servers {
+		if c.Servers[index].Enabled {
+			return true
+		}
+	}
+	return false
+}
+
+// Server returns the VPN server of the UCI section name, or nil.
+func (c *Config) Server(name string) *Server {
+	for index := range c.Servers {
+		if c.Servers[index].Name == name {
+			return &c.Servers[index]
+		}
+	}
+	return nil
 }
 
 // words returns the items of a list option without the empty ones and the spaces around

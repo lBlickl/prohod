@@ -466,6 +466,9 @@ func InterfaceNames(config *model.Config) []string {
 			names = append(names, config.Sources[index].Interface)
 		}
 	}
+	for index := range config.Servers {
+		names = append(names, config.Servers[index].ListenInterfaces...)
+	}
 	result := names[:0]
 	for _, name := range names {
 		if name != "" && !slices.Contains(result, name) {
@@ -540,6 +543,21 @@ func (b *builder) dataplane() dataplane.Intent {
 				result.Sources = append(result.Sources, device.Prefix)
 			}
 		}
+	}
+	for index := range b.config.Servers {
+		srv := &b.config.Servers[index]
+		if !srv.Enabled || !srv.OpenFirewall || srv.PortNumber() == 0 {
+			continue
+		}
+		group := dataplane.ServerPortGroup{Interfaces: b.devices(srv.ListenInterfaces)}
+		tcp, udp := srv.FirewallPorts()
+		if tcp {
+			group.TCPPorts = []uint16{srv.PortNumber()}
+		}
+		if udp {
+			group.UDPPorts = []uint16{srv.PortNumber()}
+		}
+		result.ServerPorts = append(result.ServerPorts, group)
 	}
 	if host, port, err := net.SplitHostPort(result.ClashAPI); err == nil {
 		if address, err := netip.ParseAddr(host); err == nil && address.IsUnspecified() {
@@ -651,6 +669,9 @@ type builder struct {
 	// with check URLs of its own (addServer: "<tag> for <rule>"): where a detour that names the
 	// server goes when no rule takes it without such URLs (detoursToCheckCopies)
 	checkCopies map[string]string
+
+	// vpnServerTags are the inbound tags of enabled VPN servers by UCI section name (server.go).
+	vpnServerTags map[string]string
 
 	// what the rules were given (exits.go): the tags of the servers of each subscription,
 	// the outbounds of the servers decoded so far, the servers of each source, the servers
@@ -866,6 +887,7 @@ func (b *builder) buildInbounds() {
 		b.inbounds = append(b.inbounds, newObject("type", "tproxy", "tag", tagTProxyInbound6, "listen", dataplane.TProxyAddress6, "listen_port", dataplane.TProxyPort, "tcp_fast_open", true, "udp_fragment", true))
 	}
 	b.buildBitTorrentInbound()
+	b.buildServerInbounds()
 }
 
 // ipv6Routing tells whether IPv6 goes through podkop (Dataplane.IPv6), and warns of settings
@@ -1293,7 +1315,11 @@ func (b *builder) buildRoute() (*object, error) {
 	// what they send to such an address goes out directly by the name the address stands for, as
 	// it went without podkop (F26). Nothing is sniffed of it: the name is the address's.
 	b.addRouteRule("", newObject("action", "route", "inbound", tagOthersInbound, "outbound", tagDirectOutbound))
-	b.addRouteRule("", newObject("action", "sniff", "inbound", append(append(b.tproxyInbounds(), tagDNSInbound), b.bitTorrentSniffed()...)))
+	sniffInbounds := append(append(b.tproxyInbounds(), tagDNSInbound), b.bitTorrentSniffed()...)
+	if tags := b.serverInboundTags(); len(tags) > 0 {
+		sniffInbounds = append(sniffInbounds, stringsToAny(tags)...)
+	}
+	b.addRouteRule("", newObject("action", "sniff", "inbound", sniffInbounds))
 	b.addRouteRule("", newObject("action", "hijack-dns", "protocol", "dns"))
 	if settings.DisableQUIC {
 		var inbound any = tagTProxyInbound
@@ -1301,6 +1327,9 @@ func (b *builder) buildRoute() (*object, error) {
 			inbound = b.tproxyInbounds()
 		}
 		b.addRouteRule("", newObject("action", "reject", "inbound", inbound, "protocol", "quic"))
+		if tags := b.serverInboundTags(); len(tags) > 0 {
+			b.addRouteRule("", newObject("action", "reject", "inbound", stringsToAny(tags), "protocol", "quic"))
+		}
 	}
 	if names := b.options.CheckNames; names.Suffix != "" {
 		// Before every rule of a section and of a proxy inbound: a connection to a check
@@ -1314,6 +1343,7 @@ func (b *builder) buildRoute() (*object, error) {
 	// BitTorrent before the devices and the lists: the firewall sent it here, or the sniffer
 	// named it in a connection the proxy had taken
 	b.addBitTorrentRoutes()
+	serverRulesAt := len(b.routeRules)
 
 	// The rules of direct and block at the top go before the devices left out and the devices
 	// routed whole, as the block and exclusion sections of 0.8 did (the conversion puts those
@@ -1358,6 +1388,10 @@ func (b *builder) buildRoute() (*object, error) {
 		if err != nil {
 			return nil, E.Cause(err, "section ", b.config.Sections[index].Name)
 		}
+	}
+	if serverRules := b.buildServerRouteRules(); len(serverRules) > 0 {
+		rest := append([]*rule(nil), b.routeRules[serverRulesAt:]...)
+		b.routeRules = append(b.routeRules[:serverRulesAt:serverRulesAt], append(serverRules, rest...)...)
 	}
 	return route, nil
 }

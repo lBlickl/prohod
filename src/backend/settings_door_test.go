@@ -43,7 +43,7 @@ var settingsDoors = map[string][]string{
 const settingsWriter = "src/backend/uci/edit.go"
 
 var settingsEdits = []string{
-	"src/backend/dnsmasq/dnsmasq.go", "src/backend/migrate/file.go", "src/backend/migrate/steps.go", "src/backend/supervisor/cure.go", "src/backend/supervisor/router_linux.go",
+	"src/backend/dnsmasq/dnsmasq.go", "src/backend/migrate/file.go", "src/backend/migrate/steps.go", "src/backend/model/server_secrets.go", "src/backend/supervisor/cure.go", "src/backend/supervisor/router_linux.go",
 }
 
 var (
@@ -264,6 +264,22 @@ func uciRun(arguments []ast.Expr) (string, bool) {
 }
 
 // settingsUsesOfScript returns what a script uses of what would write the settings, sorted.
+// VPN server credentials go through uci.Edit in model/server_secrets.go alone, never by
+// writing /etc/config/prohod or running the uci program.
+func TestServerSecretsUseTheSettingsDoor(t *testing.T) {
+	const file = "model/server_secrets.go"
+	if !slices.Contains(settingsEdits, "src/backend/"+file) {
+		t.Fatalf("%s is not listed in settingsEdits", file)
+	}
+	uses, edit, err := settingsUses(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !edit || len(uses) != 0 {
+		t.Fatalf("%s: edit=%v uses=%v, want uci.Edit alone", file, edit, uses)
+	}
+}
+
 func settingsUsesOfScript(content string) []string {
 	var uses []string
 	for _, line := range strings.Split(content, "\n") {
