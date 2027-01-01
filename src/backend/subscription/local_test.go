@@ -51,7 +51,7 @@ func TestReadLocalBoundsAndStat(t *testing.T) {
 	dir := t.TempDir()
 	file := filepath.Join(dir, "sub.txt")
 	require.NoError(t, os.WriteFile(file, bytes.Repeat([]byte("x"), 4096), 0o600))
-	info, err := origStat(file)
+	_, err := origStat(file)
 	require.NoError(t, err)
 	mtime := time.Unix(12345, 0)
 	require.NoError(t, os.Chtimes(file, mtime, mtime))
@@ -62,7 +62,7 @@ func TestReadLocalBoundsAndStat(t *testing.T) {
 	const address = "/etc/prohod/sub.txt"
 	stamp, err := StatLocal(address)
 	require.NoError(t, err)
-	require.Equal(t, LocalStamp{Exists: true, Size: 4096, ModTime: info.ModTime().UnixNano()}, stamp)
+	require.Equal(t, LocalStamp{Exists: true, Size: 4096, ModTime: mtime.UnixNano()}, stamp)
 	body, err := ReadLocal(address)
 	require.NoError(t, err)
 	require.Len(t, body, 4096)

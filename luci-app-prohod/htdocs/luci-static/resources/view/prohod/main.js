@@ -582,6 +582,95 @@ function validateNaiveUrl(url) {
   return valid();
 }
 
+// src/validators/validateTtMieruUrl.ts
+function validateTrustTunnelUrl(url) {
+  const text = url.trim();
+  const start = wrongStart(text, ["tt"]);
+  if (start) return invalid("TrustTunnel", start);
+  const body = text.slice("tt://".length).split("#")[0] ?? "";
+  if (!body.startsWith("?")) {
+    return invalid(
+      "TrustTunnel",
+      _("must be tt://? followed by base64url settings")
+    );
+  }
+  const encoded = body.slice(1);
+  if (!/^[A-Za-z0-9_-]+={0,2}$/.test(encoded)) {
+    return invalid("TrustTunnel", _("settings after tt://? are not base64url"));
+  }
+  const decoded2 = decodeBase64(encoded);
+  if (decoded2 === void 0 || decoded2.length === 0) {
+    return invalid(
+      "TrustTunnel",
+      _("settings after tt://? are empty or not base64")
+    );
+  }
+  return valid();
+}
+function validateMieruConfigUrl(url) {
+  const text = url.trim();
+  const start = wrongStart(text, ["mieru"]);
+  if (start) return invalid("Mieru", start);
+  const encoded = text.slice("mieru://".length).split("#")[0] ?? "";
+  if (!encoded || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) {
+    return invalid(
+      "Mieru",
+      _("mieru:// must be followed by base64 of the client config")
+    );
+  }
+  const decoded2 = decodeBase64(encoded);
+  if (decoded2 === void 0 || decoded2.length === 0) {
+    return invalid("Mieru", _("invalid base64 in mieru:// link"));
+  }
+  return valid();
+}
+function validMieruPortItem(text) {
+  const parts = text.split("-");
+  if (parts.length === 1) return validPort(parts[0] ?? "");
+  if (parts.length !== 2) return false;
+  const lo = parts[0] ?? "";
+  const hi = parts[1] ?? "";
+  return validPort(lo) && validPort(hi) && Number(lo) <= Number(hi);
+}
+function validateMieruSimpleUrl(url) {
+  const text = url.trim();
+  const start = wrongStart(text, ["mierus"]);
+  if (start) return invalid("Mieru", start);
+  const server = readServer(text, false);
+  if (typeof server === "string") return invalid("Mieru", server);
+  const user = server.user ?? "";
+  const colon = user.indexOf(":");
+  if (colon <= 0 || user.slice(colon + 1) === "") {
+    return invalid("Mieru", _("needs a user name and a password before @"));
+  }
+  const query = new URLSearchParams(linkParts(text).query);
+  if (!query.get("profile")) {
+    return invalid("Mieru", _("needs the profile parameter (?profile=...)"));
+  }
+  const ports = query.getAll("port");
+  const protocols = query.getAll("protocol");
+  if (!ports.length || ports.length !== protocols.length) {
+    return invalid(
+      "Mieru",
+      _("needs the same non-zero number of port and protocol parameters")
+    );
+  }
+  for (let i = 0; i < ports.length; i++) {
+    if (!validMieruPortItem(ports[i] ?? "")) {
+      return invalid("Mieru", _("invalid port in the port parameter"));
+    }
+    const protocol = protocols[i] ?? "";
+    if (protocol !== "TCP" && protocol !== "UDP") {
+      return invalid("Mieru", _("protocol must be TCP or UDP"));
+    }
+  }
+  const mtu = query.get("mtu");
+  if (mtu && (!/^\d+$/.test(mtu) || Number(mtu) < 1 || Number(mtu) > 65535)) {
+    return invalid("Mieru", _("mtu must be a number from 1 to 65535"));
+  }
+  return valid();
+}
+
 // src/validators/validateProxyUrl.ts
 var VALIDATORS = {
   vless: validateVlessUrl,
@@ -601,7 +690,10 @@ var VALIDATORS = {
   tuic: validateTuicUrl,
   anytls: validateAnytlsUrl,
   "naive+https": validateNaiveUrl,
-  "naive+quic": validateNaiveUrl
+  "naive+quic": validateNaiveUrl,
+  tt: validateTrustTunnelUrl,
+  mieru: validateMieruConfigUrl,
+  mierus: validateMieruSimpleUrl
 };
 var PROXY_LINK_SCHEMES = Object.keys(VALIDATORS);
 function validateProxyUrl(url) {
@@ -615,7 +707,7 @@ function validateProxyUrl(url) {
   if (!validator) {
     return {
       valid: false,
-      message: `${_("Unsupported link type")}: ${scheme ? scheme + "://" : link.slice(0, 12)}. ${_("Supported")}: vless, vmess, trojan, ss, socks, http(s), hysteria2/hy2, hysteria, tuic, anytls, naive+https/naive+quic`
+      message: `${_("Unsupported link type")}: ${scheme ? scheme + "://" : link.slice(0, 12)}. ${_("Supported")}: vless, vmess, trojan, ss, socks, http(s), hysteria2/hy2, hysteria, tuic, anytls, naive+https/naive+quic, tt, mieru/mierus`
     };
   }
   return validator(link);
@@ -907,6 +999,133 @@ function sameRequest(agent, lines, otherAgent, otherLines, preset, otherPreset) 
 function loadArguments(address, request) {
   const asked = request?.user_agent_preset || request?.user_agent || request?.headers?.length;
   return asked ? [address, JSON.stringify(request)] : [address];
+}
+
+// src/validators/validatePorts.ts
+function parseToken(token) {
+  const parts = token.split("-");
+  if (parts.length > 2) return null;
+  const fromText = parts[0] ?? "";
+  const toText = parts.length === 2 ? parts[1] ?? "" : fromText;
+  if (!/^\d+$/.test(fromText) || !/^\d+$/.test(toText)) return null;
+  const from = Number(fromText);
+  const to = Number(toText);
+  if (from < 1 || to > 65535 || from > to) return null;
+  return { from, to };
+}
+function toTokens(value) {
+  if (value == null || value === "") return { tokens: [], ok: true };
+  const values = Array.isArray(value) ? value : [value];
+  const tokens = [];
+  for (const item of values) {
+    if (typeof item === "number") {
+      tokens.push(String(item));
+      continue;
+    }
+    if (typeof item !== "string") return { tokens: [], ok: false };
+    tokens.push(...item.split(/[\s,]+/).filter(Boolean));
+  }
+  return { tokens, ok: true };
+}
+function parsePorts(value) {
+  const { tokens, ok: ok2 } = toTokens(value);
+  if (!ok2) {
+    return { ports: [], error: _("Ports must be numbers or text") };
+  }
+  if (!tokens.length) return { ports: [] };
+  const spans = [];
+  for (const token of tokens) {
+    const span = parseToken(token);
+    if (!span) {
+      return {
+        ports: [],
+        error: _("Invalid port or range") + `: ${token} (${_("expected 443 or 8000-9000, ports 1-65535, start not above end")})`
+      };
+    }
+    spans.push(span);
+  }
+  spans.sort((a, b) => a.from - b.from || a.to - b.to);
+  const merged = [spans[0]];
+  for (const next of spans.slice(1)) {
+    const last = merged[merged.length - 1];
+    if (next.from <= last.to + 1) {
+      if (next.to > last.to) last.to = next.to;
+      continue;
+    }
+    merged.push(next);
+  }
+  return {
+    ports: merged.map(
+      (span) => span.from === span.to ? String(span.from) : `${span.from}-${span.to}`
+    )
+  };
+}
+function normalizePorts(value) {
+  return parsePorts(value).ports;
+}
+function validatePorts(value) {
+  const parsed = parsePorts(value);
+  return parsed.error ? { valid: false, message: parsed.error } : { valid: true, message: _("Valid") };
+}
+
+// src/validators/validateSubscriptionPath.ts
+var LOCAL_SUBSCRIPTION_PREFIXES = [
+  "/etc/prohod/",
+  "/etc/subscriptions/"
+];
+function hasControlChars(text) {
+  for (let i = 0; i < text.length; i++) {
+    if (text.charCodeAt(i) < 32) return true;
+  }
+  return false;
+}
+function validateSubscriptionPath(value) {
+  const text = String(value ?? "").trim();
+  if (!text || hasControlChars(text) || text.length > 1024) {
+    return {
+      valid: false,
+      message: _("A local subscription path must be a single-line file path")
+    };
+  }
+  const segments = text.split("/");
+  if (!text.startsWith("/") || segments.slice(1).some((part) => part === "" || part === "." || part === "..")) {
+    return {
+      valid: false,
+      message: _(
+        "The local subscription path is not a clean absolute file path"
+      )
+    };
+  }
+  if (!LOCAL_SUBSCRIPTION_PREFIXES.some((prefix) => text.startsWith(prefix))) {
+    return {
+      valid: false,
+      message: _(
+        "A local subscription file must be inside /etc/prohod/ or /etc/subscriptions/"
+      )
+    };
+  }
+  return { valid: true, message: _("Valid") };
+}
+function validateSubscriptionUrl(value) {
+  const text = String(value ?? "").trim();
+  if (text.startsWith("/")) return validateSubscriptionPath(text);
+  if (!text || /\s/.test(text)) {
+    return {
+      valid: false,
+      message: _("An address of HTTP or HTTPS is expected")
+    };
+  }
+  try {
+    const address = new URL(text);
+    if ((address.protocol === "https:" || address.protocol === "http:") && address.hostname) {
+      return { valid: true, message: _("Valid") };
+    }
+  } catch (_e) {
+  }
+  return {
+    valid: false,
+    message: _("An address of HTTP or HTTPS is expected")
+  };
 }
 
 // src/helpers/parseValueList.ts
@@ -1471,7 +1690,8 @@ var SOURCE_KINDS = [
   "subscription",
   "links",
   "json",
-  "interface"
+  "interface",
+  "tunnel"
 ];
 var ROW_DIRECT = "direct";
 var ROW_BLOCK = "block";
@@ -1497,6 +1717,8 @@ function sourceFilled(source) {
       return !!String(source?.outbound_json ?? "").trim();
     case "interface":
       return true;
+    case "tunnel":
+      return String(source?.tunnel_conf ?? "").trim().length > 0;
   }
   return false;
 }
@@ -1538,7 +1760,9 @@ var PROTOCOLS = {
   anytls: "AnyTLS",
   naive: "Naive",
   socks: "SOCKS",
-  http: "HTTP"
+  http: "HTTP",
+  trusttunnel: "TrustTunnel",
+  mieru: "Mieru"
 };
 var PROTOCOL_SCHEMES = /* @__PURE__ */ new Map([
   ["ss", "shadowsocks"],
@@ -1549,7 +1773,9 @@ var PROTOCOL_SCHEMES = /* @__PURE__ */ new Map([
   ["socks4", "socks"],
   ["socks4a", "socks"],
   ["socks5", "socks"],
-  ["socks5h", "socks"]
+  ["socks5h", "socks"],
+  ["tt", "trusttunnel"],
+  ["mierus", "mieru"]
 ]);
 var OFFERED_PROTOCOLS = [
   "vless",
@@ -1592,7 +1818,7 @@ function takesProtocol(protocol, protocols) {
 }
 function choosesProtocols(source) {
   const kind = sourceKind(source);
-  return kind !== "" && kind !== "interface";
+  return kind !== "" && kind !== "interface" && kind !== "tunnel";
 }
 function decoded(text) {
   try {
@@ -1632,8 +1858,11 @@ function parseOutbound(text) {
 function sourceAutoLabel(source) {
   const name = source[".name"];
   switch (sourceKind(source)) {
-    case "subscription":
-      return hostOf(String(source.url ?? "").trim()) || name;
+    case "subscription": {
+      const address = String(source.url ?? "").trim();
+      if (address.startsWith("/")) return address;
+      return hostOf(address) || name;
+    }
     case "links": {
       const links = sourceLinks(source);
       if (links.length === 1) {
@@ -1648,6 +1877,8 @@ function sourceAutoLabel(source) {
     }
     case "interface":
       return source.interface || _("Main route");
+    case "tunnel":
+      return _("Tunnel");
   }
   return name;
 }
@@ -11742,6 +11973,361 @@ function guardRemoval(remove) {
   };
 }
 
+// src/podkop/tunnelConf.ts
+var MAX_CONF_BYTES = 256 * 1024;
+var MAX_PEERS = 64;
+var MAX_I_VALUE_LEN = 4096;
+var INT_AMNEZIA_KEYS = {
+  jc: "Jc",
+  jmin: "Jmin",
+  jmax: "Jmax",
+  s1: "S1",
+  s2: "S2",
+  s3: "S3",
+  s4: "S4"
+};
+var RANGE_AMNEZIA_KEYS = {
+  h1: "H1",
+  h2: "H2",
+  h3: "H3",
+  h4: "H4",
+  contentpaddingaddition: "ContentPaddingAddition",
+  rekeyaftertime: "RekeyAfterTime",
+  rekeytimeout: "RekeyTimeout",
+  rejectaftertime: "RejectAfterTime",
+  keepalivetimeout: "KeepaliveTimeout",
+  maxhandshakeattempts: "MaxHandshakeAttempts"
+};
+var PACKET_AMNEZIA_KEYS = {
+  i1: "I1",
+  i2: "I2",
+  i3: "I3",
+  i4: "I4",
+  i5: "I5"
+};
+var BOOL_AMNEZIA_KEYS = {
+  randomtrailers: "RandomTrailers",
+  disablecookies: "DisableCookies"
+};
+var PLAIN_INTERFACE_KEYS = {
+  privatekey: "PrivateKey",
+  address: "Address",
+  mtu: "MTU",
+  listenport: "ListenPort",
+  dns: "DNS",
+  table: "Table",
+  fwmark: "FwMark",
+  headerprotectionkey: "HeaderProtectionKey"
+};
+var HOOK_KEYS = /* @__PURE__ */ new Set(["postup", "postdown", "preup", "predown"]);
+var PEER_KEYS = {
+  publickey: "PublicKey",
+  presharedkey: "PresharedKey",
+  endpoint: "Endpoint",
+  allowedips: "AllowedIPs",
+  persistentkeepalive: "PersistentKeepalive",
+  reserved: "Reserved"
+};
+function canonicalInterfaceKey(key) {
+  const lower = key.toLowerCase();
+  if (PLAIN_INTERFACE_KEYS[lower]) return PLAIN_INTERFACE_KEYS[lower];
+  if (INT_AMNEZIA_KEYS[lower]) return "int:" + INT_AMNEZIA_KEYS[lower];
+  if (RANGE_AMNEZIA_KEYS[lower]) return "range:" + RANGE_AMNEZIA_KEYS[lower];
+  if (PACKET_AMNEZIA_KEYS[lower]) return "packet:" + PACKET_AMNEZIA_KEYS[lower];
+  if (BOOL_AMNEZIA_KEYS[lower]) return "bool:" + BOOL_AMNEZIA_KEYS[lower];
+  return void 0;
+}
+function uintText(text, max) {
+  if (!/^\d+$/.test(text)) return void 0;
+  const value = Number(text);
+  if (!Number.isSafeInteger(value) || value < 0 || value > max)
+    return void 0;
+  return value;
+}
+function checkRange(text) {
+  const dash = text.indexOf("-");
+  if (dash < 0) return uintText(text, 4294967295) !== void 0;
+  const from = uintText(text.slice(0, dash), 4294967295);
+  const to = uintText(text.slice(dash + 1), 4294967295);
+  return from !== void 0 && to !== void 0 && from <= to;
+}
+function decodeKey32(text) {
+  if (!text) return void 0;
+  let padded;
+  if (/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(
+    text
+  )) {
+    padded = text;
+  } else if (/^[A-Za-z0-9+/]+$/.test(text) && text.length % 4 !== 1) {
+    padded = text + "=".repeat((4 - text.length % 4) % 4);
+  } else {
+    return void 0;
+  }
+  try {
+    const binary = globalThis.atob(padded);
+    if (binary.length !== 32) return void 0;
+    if (globalThis.btoa(binary) !== padded) return void 0;
+    return padded;
+  } catch (_e) {
+    return void 0;
+  }
+}
+function isIPv4(text) {
+  const parts = text.split(".");
+  if (parts.length !== 4) return false;
+  return parts.every(
+    (part) => /^(?:0|[1-9]\d{0,2})$/.test(part) && Number(part) <= 255
+  );
+}
+function isIPv62(text) {
+  if (!text.includes(":") || text.includes("%")) return false;
+  const halves = text.split("::");
+  if (halves.length > 2) return false;
+  const countSide = (side, lastSide) => {
+    if (!side) return 0;
+    const groups = side.split(":");
+    for (let index = 0; index < groups.length; index++) {
+      const group = groups[index];
+      if (group.includes(".")) {
+        if (!lastSide || index !== groups.length - 1 || !isIPv4(group))
+          return -1;
+      } else if (!/^[0-9a-fA-F]{1,4}$/.test(group)) {
+        return -1;
+      }
+    }
+    return groups.reduce(
+      (sum, group) => sum + (group.includes(".") ? 2 : 1),
+      0
+    );
+  };
+  const left = countSide(halves[0], halves.length === 1);
+  const right = halves.length === 2 ? countSide(halves[1], true) : 0;
+  if (left < 0 || right < 0) return false;
+  return halves.length === 1 ? left === 8 : left + right < 8;
+}
+function isIP(text) {
+  return isIPv4(text) || isIPv62(text);
+}
+function normalizePrefixes(text, fallback, required) {
+  if (!text.trim()) return fallback ? [fallback] : required ? void 0 : [];
+  const result = [];
+  for (const part of text.split(",")) {
+    const item = part.trim();
+    if (!item) return void 0;
+    let normalized = "";
+    if (item.includes("/")) {
+      const pieces = item.split("/");
+      if (pieces.length !== 2) return void 0;
+      const ip = pieces[0];
+      const prefix = uintText(pieces[1], ip.includes(":") ? 128 : 32);
+      if (!isIP(ip) || prefix === void 0 || ip.includes(":") && !isIPv62(ip))
+        return void 0;
+      if (!ip.includes(":") && prefix > 32) return void 0;
+      normalized = `${ip}/${prefix}`;
+    } else {
+      if (!isIP(item)) return void 0;
+      normalized = `${item}/${isIPv4(item) ? 32 : 128}`;
+    }
+    if (!result.includes(normalized)) result.push(normalized);
+  }
+  return result;
+}
+function hasControlChars2(text) {
+  for (let index = 0; index < text.length; index++) {
+    const code = text.charCodeAt(index);
+    if (code < 32 || code === 127) return true;
+  }
+  return false;
+}
+function validHost2(host) {
+  if (!host || host.length > 253 || /\s/.test(host)) return false;
+  if (hasControlChars2(host) || host.split("").some((ch) => " /@?#[]".includes(ch)))
+    return false;
+  if (isIP(host)) return true;
+  return stringsLabelsValid(host);
+}
+function stringsLabelsValid(host) {
+  const labels = host.replace(/\.$/, "").split(".");
+  return labels.every(
+    (label) => label.length > 0 && label.length <= 63 && !label.startsWith("-") && !label.endsWith("-") && /^[A-Za-z0-9-]+$/.test(label)
+  );
+}
+function splitEndpoint(text) {
+  let host = "";
+  let portText = "";
+  if (text.startsWith("[")) {
+    const close = text.indexOf("]");
+    if (close < 0 || text[close + 1] !== ":") return void 0;
+    host = text.slice(1, close);
+    portText = text.slice(close + 2);
+  } else {
+    const pieces = text.split(":");
+    if (pieces.length !== 2) return void 0;
+    host = pieces[0];
+    portText = pieces[1];
+  }
+  const port = uintText(portText, 65535);
+  if (!validHost2(host) || port === void 0 || port === 0) return void 0;
+  return { host, port };
+}
+function fail(error) {
+  return { ok: false, error };
+}
+function parseWireGuardConfText(text) {
+  if (typeof text !== "string" || text.length === 0) {
+    return fail("Paste a WireGuard or AmneziaWG .conf profile");
+  }
+  if (new TextEncoder().encode(text).length > MAX_CONF_BYTES) {
+    return fail("Configuration is larger than 256 KiB");
+  }
+  if (text.includes("\0")) {
+    return fail("Configuration contains a NUL byte");
+  }
+  const normalized = text.replace(/^\ufeff/, "").replace(/\r/g, "");
+  let iface = null;
+  let current = null;
+  let section = "";
+  let peerCount = 0;
+  const peerValues = [];
+  let seen = /* @__PURE__ */ new Set();
+  const lines = normalized.split("\n");
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index].trim();
+    if (!line || line.startsWith("#") || line.startsWith(";")) continue;
+    const lineNo = index + 1;
+    if (line.startsWith("[") || line.endsWith("]")) {
+      if (line.length < 2 || !line.startsWith("[") || !line.endsWith("]")) {
+        return fail(`Line ${lineNo}: malformed section header ${line}`);
+      }
+      const name = line.slice(1, -1);
+      seen = /* @__PURE__ */ new Set();
+      if (name === "Interface") {
+        if (iface) return fail("Section [Interface] appears more than once");
+        iface = {};
+        current = iface;
+        section = "Interface";
+      } else if (name === "Peer") {
+        if (peerCount >= MAX_PEERS)
+          return fail(`More than ${MAX_PEERS} [Peer] sections`);
+        const peer = {};
+        peerValues.push(peer);
+        peerCount++;
+        current = peer;
+        section = "Peer";
+      } else {
+        return fail(`Line ${lineNo}: unknown section [${name}]`);
+      }
+      continue;
+    }
+    if (!current) return fail(`Line ${lineNo}: key outside a section`);
+    const eq = line.indexOf("=");
+    if (eq < 0) return fail(`Line ${lineNo}: expected Key = value`);
+    const rawKey = line.slice(0, eq).trim();
+    const value = line.slice(eq + 1).trim();
+    if (!rawKey) return fail(`Line ${lineNo}: empty key`);
+    const lower = rawKey.toLowerCase();
+    if (section === "Interface" && HOOK_KEYS.has(lower)) {
+      return fail(
+        `Line ${lineNo}: ${rawKey} hook is a script: hooks are not executed by Prohod`
+      );
+    }
+    const canonical = section === "Interface" ? canonicalInterfaceKey(rawKey) : PEER_KEYS[lower];
+    if (!canonical)
+      return fail(`Line ${lineNo}: unknown key ${rawKey} in [${section}]`);
+    if (seen.has(canonical))
+      return fail(`Line ${lineNo}: duplicate key ${canonical} in [${section}]`);
+    seen.add(canonical);
+    current[canonical] = value;
+  }
+  if (!iface) return fail("Missing [Interface] section");
+  if (peerValues.length === 0)
+    return fail("Configuration has no [Peer] section");
+  if (!decodeKey32(iface.PrivateKey || ""))
+    return fail("PrivateKey must be 32 bytes in base64");
+  const addresses = normalizePrefixes(iface.Address || "", "", true);
+  if (!addresses || addresses.length === 0)
+    return fail("[Interface] needs at least one valid Address");
+  if (iface.MTU !== void 0) {
+    const mtu = uintText(iface.MTU, 65535);
+    if (mtu === void 0 || mtu < 1280)
+      return fail("MTU must be a whole number from 1280 to 65535");
+  }
+  if (iface.ListenPort !== void 0) {
+    const port = uintText(iface.ListenPort, 65535);
+    if (port === void 0 || port === 0)
+      return fail("ListenPort must be a port from 1 to 65535");
+  }
+  if (iface.FwMark !== void 0) {
+    const raw = iface.FwMark;
+    let mark = NaN;
+    if (/^\d+$/.test(raw)) mark = Number(raw);
+    else if (/^0[xX][0-9a-fA-F]+$/.test(raw)) mark = parseInt(raw, 16);
+    if (!Number.isSafeInteger(mark) || mark < 0 || mark > 4294967295)
+      return fail(`FwMark must be a non-negative integer, got ${raw}`);
+    if (mark !== 0)
+      return fail(
+        "FwMark is not supported: Prohod marks tunnel sockets with its own bypass mark"
+      );
+  }
+  let hasAmnezia = false;
+  for (const key of Object.keys(iface)) {
+    if (key.startsWith("int:") || key.startsWith("range:")) {
+      hasAmnezia = true;
+      const value = iface[key];
+      const label = key.slice(key.indexOf(":") + 1);
+      if (key.startsWith("int:")) {
+        if (uintText(value, 2147483647) === void 0)
+          return fail(`${label} must be a whole number from 0 to 2147483647`);
+      } else if (!checkRange(value)) {
+        return fail(`${label}: expected uint32 integer or N-M with N <= M`);
+      }
+    } else if (key.startsWith("packet:")) {
+      hasAmnezia = true;
+      const value = iface[key];
+      if (!value.trim() || value.length > MAX_I_VALUE_LEN || hasControlChars2(value))
+        return fail(
+          `${key.slice(7)} packet description must be non-empty, at most ${MAX_I_VALUE_LEN} characters, without control characters`
+        );
+    } else if (key.startsWith("bool:")) {
+      hasAmnezia = true;
+      const value = iface[key].toLowerCase();
+      if (!["1", "true", "0", "false"].includes(value))
+        return fail(`${key.slice(5)} must be 1 or 0 (true or false)`);
+    } else if (key === "HeaderProtectionKey") {
+      hasAmnezia = true;
+      if (!decodeKey32(iface[key]))
+        return fail("HeaderProtectionKey must be 32 bytes in base64");
+    }
+  }
+  for (let i = 0; i < peerValues.length; i++) {
+    const values = peerValues[i];
+    const number = i + 1;
+    if (!decodeKey32(values.PublicKey || ""))
+      return fail(`Peer ${number}: PublicKey must be 32 bytes in base64`);
+    if (values.PresharedKey && !decodeKey32(values.PresharedKey))
+      return fail(`Peer ${number}: PresharedKey must be 32 bytes in base64`);
+    if (!splitEndpoint(values.Endpoint || ""))
+      return fail(
+        `Peer ${number}: Endpoint must be host:port or [IPv6]:port with port 1-65535`
+      );
+    if (!normalizePrefixes(values.AllowedIPs || "", "0.0.0.0/0", false))
+      return fail(`Peer ${number}: AllowedIPs has an invalid IP or prefix`);
+    if (values.PersistentKeepalive !== void 0 && !checkRange(values.PersistentKeepalive))
+      return fail(
+        `Peer ${number}: PersistentKeepalive must be a uint32 or N-M range`
+      );
+    if (values.Reserved !== void 0) {
+      const parts = values.Reserved.split(",").map((part) => part.trim());
+      if (parts.length !== 3 || parts.some((p) => uintText(p, 255) === void 0))
+        return fail(`Peer ${number}: Reserved must be three bytes 0-255`);
+    }
+  }
+  return {
+    ok: true,
+    summary: { peerCount, hasAmnezia, addresses }
+  };
+}
+
 // src/styles.ts
 var GlobalStyles = `
 ${BitTorrentTab.styles}
@@ -12236,6 +12822,7 @@ return baseclass.extend({
   FETCH_TIMEOUT,
   FULL_OFFERED_PROTOCOLS,
   IN_RUSSIA_INSIDE,
+  LOCAL_SUBSCRIPTION_PREFIXES,
   Logger,
   MAX_AGENT,
   MAX_CUSTOM,
@@ -12321,16 +12908,19 @@ return baseclass.extend({
   narrower,
   newRecord,
   noServerLink,
+  normalizePorts,
   noticeBlock,
   noticeCodes,
   noticeText,
   noticeWords,
   offeredProtocols,
   onMount,
+  parsePorts,
   parseQueryString,
   parseRecord,
   parseRequest,
   parseValueList,
+  parseWireGuardConfText,
   preserveScrollForPage,
   presetName,
   protocolLabel,
@@ -12386,11 +12976,14 @@ return baseclass.extend({
   validateIP,
   validateIPV4,
   validateIPV6,
+  validateMieruConfigUrl,
+  validateMieruSimpleUrl,
   validateMixedProxyPassword,
   validateMixedProxyUser,
   validateNaiveUrl,
   validateOutboundJson,
   validatePath,
+  validatePorts,
   validateProxyUrl,
   validateRequestHeader,
   validateRoutingMark,
@@ -12398,7 +12991,10 @@ return baseclass.extend({
   validateSocksUrl,
   validateSubnet,
   validateSubnet4,
+  validateSubscriptionPath,
+  validateSubscriptionUrl,
   validateTrojanUrl,
+  validateTrustTunnelUrl,
   validateTuicUrl,
   validateUrl,
   validateUserAgent,

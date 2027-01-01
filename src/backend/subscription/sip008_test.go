@@ -37,12 +37,12 @@ func TestSIP008ArrayAndObject(t *testing.T) {
 	require.Equal(t, "Second SS", two.Name)
 	require.Equal(t, "obfs=http;obfs-host=h.example.com", outboundMap(t, two)["plugin_opts"])
 
-	for i, name := range []string{"", "", "", "", "Tag Name"} {
-		idx := i + 2
+	for _, idx := range []int{2, 3, 4, 5} {
 		require.False(t, list.Servers[idx].Usable(), "index %d", idx)
 		require.NotEmpty(t, list.Servers[idx].Reason, "index %d", idx)
-		_ = name
 	}
+	require.True(t, list.Servers[6].Usable(), list.Servers[6].Reason)
+	require.Equal(t, "Tag Name", list.Servers[6].Name)
 
 	obj := `{"version":"1","servers":[` + `{"server":"one.example.net","server_port":8388,"method":"aes-256-gcm","password":"pw1","remarks":"First SS"}` + `]}`
 	objList, err := ParseList(context.Background(), []byte(obj), realCodec)

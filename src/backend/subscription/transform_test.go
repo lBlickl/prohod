@@ -33,7 +33,7 @@ func TestTransformFiltersRenameAndIDStability(t *testing.T) {
 		FilterMode:     FilterModeInclude,
 		IncludeRegex:   []string{`^NL `, `^DE `},
 		ExcludeRegex:   []string{`NL 2`}, // not used in include mode
-		OverrideRename: []string{`^NL (\d) => Holland $1`, `Holland $1 => Europa $1`},
+		OverrideRename: []string{`^NL (\d) => Holland $1`, `^Holland (\d) => Europa $1`},
 		OverridePrefix: "🇪🇺 ",
 		OverrideSuffix: " [fast]",
 	})

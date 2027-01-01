@@ -21,8 +21,12 @@ config settings 'settings'
 	option cache_path '/usr/share/podkop/cache.db'
 	option urltest_testing_url 'https://www.gstatic.com/generate_204'
 	option urltest_check_interval '3m'
-	option proxy_string 'socks5://user:secretpass@192.0.2.10:1080'
+
+config section 'main'
 	option connection_type 'proxy'
+	option proxy_config_type 'url'
+	option proxy_string 'socks5://user:secretpass@192.0.2.10:1080'
+	list community_lists 'russia_inside'
 `
 
 func modelCheck(parsed *uci.Package) error {

@@ -78,8 +78,8 @@ const (
 )
 
 func TestCommandLists(t *testing.T) {
-	if _, err := os.Stat(filepath.Join(repository, pageACL)); os.IsNotExist(err) {
-		t.Skip("no page of the package next to the backend")
+	if _, err := os.Stat(filepath.Join(repository, pageACL)); err != nil {
+		t.Fatalf("page ACL %s must exist next to the backend: %v", filepath.Join(repository, pageACL), err)
 	}
 	commands := commandNames(t)
 	if len(commands) < 30 {

@@ -91,12 +91,14 @@ func TestParseRefusesWhatIsNoList(t *testing.T) {
 		`{"outbounds":"none"}`:                "json",
 		`{"outbounds":[{"tag":"x"}]}`:         "json",
 		`{"outbounds":[`:                      "json",
-		"proxies:\n  - name: a\n":             "clash",
+		"proxies: invalid-list\n":             "clash",
 		"just some words\n":                   "nolinks",
 		base64.StdEncoding.EncodeToString([]byte("<html></html>")): "page",
 	} {
 		_, err := Parse([]byte(body), fakeDecode)
-		require.Equal(t, code, err.(*Failure).Code, body)
+		failure, ok := err.(*Failure)
+		require.True(t, ok, "expected failure %s for %q, got %v", code, body, err)
+		require.Equal(t, code, failure.Code, body)
 	}
 }
 

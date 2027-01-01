@@ -122,6 +122,7 @@ func TestSingBoxDeniedAgreesWithTheDecoder(t *testing.T) {
 		"shadowsocks": option.ShadowsocksOutboundOptions{}, "socks": option.SOCKSOutboundOptions{}, "http": option.HTTPOutboundOptions{},
 		"hysteria": option.HysteriaOutboundOptions{}, "hysteria2": option.Hysteria2OutboundOptions{}, "tuic": option.TUICOutboundOptions{},
 		"anytls": option.AnyTLSOutboundOptions{}, "naive": option.NaiveOutboundOptions{},
+		"trusttunnel": option.TrustTunnelOutboundOptions{}, "mieru": option.MieruOutboundOptions{},
 	}
 	require.Len(t, singBoxTypes, len(types))
 	for kind, options := range types {

@@ -158,7 +158,7 @@ config server_client 'cc'
 				require.Equal(t, "sniff", r["action"])
 				sniffSeen = true
 			}
-			if hasTProxy {
+			if hasTProxy && r["action"] != "sniff" {
 				require.False(t, hasServer, "server tags must not be added to general LAN rules")
 			}
 		}

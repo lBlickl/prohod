@@ -122,7 +122,7 @@ func placeCase(t *testing.T, name string, root string) Request {
 		t.Fatal(err)
 	}
 	settings := filepath.Join(t.TempDir(), "podkop")
-	err = os.WriteFile(settings, files["prohod.uci"], 0o644)
+	err = os.WriteFile(settings, files["podkop.uci"], 0o644)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -204,7 +204,7 @@ func TestCases(t *testing.T) {
 			}
 			// what the shell backend wrote, with the differences the generator has on
 			// purpose (plan/ledger.go)
-			parsed, err := uci.Parse(cases(t)[name]["prohod.uci"])
+			parsed, err := uci.Parse(cases(t)[name]["podkop.uci"])
 			if err != nil {
 				t.Fatal(err)
 			}

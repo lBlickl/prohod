@@ -79,11 +79,8 @@ func readWriteMethodsFromTable(t *testing.T) []string {
 }
 
 func TestFrontendWriteCommandsAndACLContract(t *testing.T) {
-	aclRaw, err := os.ReadFile("../luci-app-prohod/root/usr/share/rpcd/acl.d/luci-app-prohod.json")
-	if os.IsNotExist(err) {
-		t.Skip("package ACL not next to src/backend")
-	}
-	require.NoError(t, err)
+	aclRaw, err := os.ReadFile("../../luci-app-prohod/root/usr/share/rpcd/acl.d/luci-app-prohod.json")
+	require.NoError(t, err, "package ACL must exist at luci-app-prohod/root/usr/share/rpcd/acl.d/luci-app-prohod.json relative to the repository root")
 	var acl map[string]struct {
 		Read struct {
 			File map[string][]string `json:"file"`
@@ -111,7 +108,7 @@ func TestFrontendWriteCommandsAndACLContract(t *testing.T) {
 	require.Equal(t, []string{"exec"}, group.Write.File["/etc/init.d/prohod"])
 
 	// Menu entry and UCI config package name
-	menuRaw, err := os.ReadFile("../luci-app-prohod/root/usr/share/luci/menu.d/luci-app-prohod.json")
+	menuRaw, err := os.ReadFile("../../luci-app-prohod/root/usr/share/luci/menu.d/luci-app-prohod.json")
 	require.NoError(t, err)
 	require.Contains(t, string(menuRaw), `"admin/services/prohod"`)
 	require.Contains(t, string(menuRaw), `"title": "Prohod"`)
@@ -119,7 +116,7 @@ func TestFrontendWriteCommandsAndACLContract(t *testing.T) {
 	require.Contains(t, string(menuRaw), `"luci-app-prohod"`)
 
 	// Frontend WRITE_COMMANDS matches the backend Write-class commands exactly.
-	ts, err := os.ReadFile("../fe-app-prohod/src/helpers/executeShellCommand.ts")
+	ts, err := os.ReadFile("../../fe-app-prohod/src/helpers/executeShellCommand.ts")
 	require.NoError(t, err)
 	m := regexp.MustCompile(`WRITE_COMMANDS[^=]*=\s*\[([\s\S]*?)\]`).FindSubmatch(ts)
 	require.NotNil(t, m, "WRITE_COMMANDS array not found in executeShellCommand.ts")

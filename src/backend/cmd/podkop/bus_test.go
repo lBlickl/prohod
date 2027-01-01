@@ -163,9 +163,6 @@ func TestBusForceDetect(t *testing.T) {
 func TestBusMethodsInACL(t *testing.T) {
 	const path = "luci-app-prohod/root/usr/share/rpcd/acl.d/luci-app-prohod.json"
 	content, err := os.ReadFile("../../../../" + path)
-	if os.IsNotExist(err) {
-		t.Skip("no ACL of the package next to the backend")
-	}
 	require.NoError(t, err)
 	var acl map[string]struct {
 		Read struct {

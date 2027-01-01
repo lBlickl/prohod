@@ -16,7 +16,7 @@ Prohod может принимать входящие клиентские по�
 | `protocol` | `vless` | `vless`, `trojan`, `shadowsocks`, `hysteria2`, `tuic`, `vmess`, `anytls`, `mixed`, `http`, `socks`, `trusttunnel`, `mieru` |
 | `listen` | `0.0.0.0` | IP адреса прослушивания (`::` для IPv6/двойного стека на ядрах с IPv6) |
 | `listen_port` | — | Обязателен (1..65535) для включённого сервера; запрещены порты Prohod (53, 9090, 1602–1608), порты настроенных `mixed_proxy_port` и одинаковый числовой порт у двух включённых серверов |
-| `open_firewall` | `1` | Открывать порты в таблице `ProhodTable` (см. ниже) |
+| `open_firewall` | `1` | Открывать порты через include `31-prohod-servers.nft` в chain `input` fw4 (см. ниже) |
 | `listen_interfaces` | пусто (все) | Список имён интерфейсов/устройств (`1..15` символов `A-Za-z0-9_.:@-`), с которых разрешён порт; пусто — со всех интерфейсов |
 | `public_address` | — | Внешний домен или IP, к которому подключаются клиенты (не `0.0.0.0` и не `::`). Обязателен для ссылок; на время можно передать переопределение в команду/окно ссылок |
 | `security` | `reality` для `vless`, `tls` для `trojan`/`hysteria2`/`tuic`/`anytls`/`trusttunnel`, иначе `none` | Доступно: `vless` — `none`/`tls`/`reality`; `trojan` — `none`/`tls`/`reality`; `vmess` — `none`/`tls`; `hysteria2`, `tuic`, `anytls`, `trusttunnel` — только `tls`; `shadowsocks`, `mieru`, `mixed`, `http`, `socks` — только `none` |
@@ -68,7 +68,7 @@ Prohod может принимать входящие клиентские по�
 - Per-client `direct`/`section` матчат `"inbound": "<tag>", "auth_user": "<Username>"`. Используется именно `auth_user` (`option.RawDefaultRule.AuthUser`, JSON-тег `auth_user`), потому что поле `user` (`User`) в sing-box означает системного пользователя процесса и отвергается правилом маршрутизации. Значение `metadata.User` протокольные inbound заполняют из имени пользователя (`name`/`username`, для `auth.User` — username, для mieru — `UserName`).
 - `routing_mode: direct` — catch-all правило сервера в `direct-out`.
 - `routing_mode: section` — catch-all в селектор `routing_section`.
-- `routing_mode: rules` — клоны правил списков каждого включённого маршрутизирующегося правила с `rule_set` (без `source_ip_cidr` устройств LAN и с `inbound` сервера), затем catch-all на `routing_section` (если задан) или `direct-out`. Так клиенты сервера не проваливаются в чужие правила по IP источника или общий `final`.
+- `routing_mode: rules` — клоны всех правил списков и портов каждого включённого маршрутизирующегося правила (`rule_set`, `port`/`port_range`, включая секции только из портов; без `source_ip_cidr` устройств LAN и с `inbound` сервера), затем catch-all на `routing_section` (если задан) или `direct-out`. Так клиенты сервера не проваливаются в чужие правила по IP источника или общий `final` и сохраняют сужение по портам секции.
 
 Петля невозможна благодаря общему `route.default_mark = OutboundMark` (`0x200000`) на соединения sing-box: их пакеты пропускаются мимо TPROXY в `mangle_output` как и остальные исходящие движка.
 
@@ -80,9 +80,13 @@ Prohod может принимать входящие клиентские по�
 - TCP только: `vless`, `trojan`, `vmess`, `anytls`, `mixed`, `http`, `socks` (inbound SOCKS в движке TCP-only); `mieru` с `TCP`; `trusttunnel` с `tcp`.
 - TCP и UDP: `shadowsocks`, `trusttunnel` с `tcp_udp`.
 
-`firewall` создаёт в `inet ProhodTable` базовую chain `input_servers` (`type filter hook input priority filter - 10`, `policy accept`) с правилами `l4proto` + `dport` + `fib daddr type local` (+ `iifname`, если задан) + `counter accept`. Если открытых портов нет, chain не создаётся и таблица побайтово прежняя. `ServerPorts` входит в `Plan.structure()`, поэтому изменение портов заменяет таблицу атомарно и не оставляет порт выключенного сервера. Файл `/etc/config/firewall` и ACL `firewall` не используются.
+Порты открываются через сгенерированный include-файл fw4 `/usr/share/nftables.d/chain-pre/input/31-prohod-servers.nft` (`firewall.SyncServerPorts`), а не отдельной базовой chain. В `ruleset.uc` fw4 каталог `/usr/share/nftables.d/chain-pre/input/*.nft` вставляется командой `include` прямо внутрь тела chain `input` сразу после принятия loopback и до `ct state vmap`, переходов в зоны и политики `policy drop`. Поэтому правила вида:
 
-Замечание о семантике nftables: verdict `accept` в базовой chain завершает текущую chain, но пакет продолжает обход следующих базовых chain того же хука (при `drop` пакет уничтожается сразу). Поэтому, если зона `wan` в fw4 всё равно отбрасывает входящие до конца своей `input` chain, дополнительно проверьте прохождение на реальном роутере или используйте собственное правило fw4 с `open_firewall = 0`.
+`meta l4proto tcp tcp dport { 443, 8443 } iifname { "br-lan", "pppoe-wan" } fib daddr type local counter accept comment "prohod: vpn server ports"`
+
+(для одного порта или интерфейса — без фигурных скобок; имена интерфейсов строго проверяются по `A-Za-z0-9_.:@-` и берутся в кавычки; группа, у которой все интерфейсы невалидны, отбрасывается целиком и никогда не расширяется до всех интерфейсов) принимают пакет внутри самой chain `input` fw4. Отдельная базовая chain здесь не подходит: verdict `accept` в одной базовой chain не останавливает обход следующих базовых chain того же хука, и пакет всё равно попал бы в `policy drop` chain `input` fw4.
+
+Файл пишется атомарно (временный файл в том же каталоге + `rename`, права `0644`) только при изменении содержимого. Если открытых портов нет, файл удаляется. Только когда содержимое или наличие файла действительно изменилось и таблица `inet fw4` загружена (`nft list table inet fw4`), Prohod выполняет `/etc/init.d/firewall reload` (массив argv без оболочки). Ошибка reload только логируется и не валит запуск Prohod: файл уже лежит на диске и порты откроются при следующей загрузке fw4. При чистой остановке демона (`firewall.Remove`) include удаляется с reload fw4 (если он запущен); при удалении пакета `prerm` удаляет файл (кроме обновления: `PKG_UPGRADE`/`$1 = upgrade`), а `postrm` перезагружает fw4 при отсутствии файла. `/etc/config/firewall` UCI, статический `30-prohod.nft` и ACL `firewall` не используются. Проверено исходниками `firewall4` (`root/usr/share/firewall4/templates/ruleset.uc`, `fw4.uc`) и kernel-тестом `TestServerPortsFw4IncludeKernel` в изолированном network namespace.
 
 ## Команда `server_links` и ссылки
 

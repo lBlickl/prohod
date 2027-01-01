@@ -11,7 +11,7 @@ import (
 
 func TestNormalizePorts(t *testing.T) {
 	t.Parallel()
-	ranges, err := NormalizePorts([]string{"443", "443", "8000-9000", "9000-9010", "7000, 7005-7010", "443-443"})
+	ranges, err := NormalizePorts([]string{"443", "443", "8000-9000", "9000-9010", "7000, 7005-7010", "7000-7006", "443-443"})
 	require.NoError(t, err)
 	require.Equal(t, []PortRange{{From: 443, To: 443}, {From: 7000, To: 7010}, {From: 8000, To: 9010}}, ranges)
 	require.Equal(t, []string{"443", "7000-7010", "8000-9010"}, PortRangeTexts(ranges))
@@ -58,7 +58,7 @@ config source 's'
 	s := cfg.Section("r")
 	require.Equal(t, []string{"443", "8000-9001"}, s.Ports)
 	require.False(t, s.HasEnabledLists())
-	require.Equal(t, "all", cfg.Source("s").FilterMode)
+	require.Empty(t, cfg.Source("s").FilterMode)
 	require.Empty(t, cfg.Source("s").IncludeRegex)
 
 	_, err = loadWithExtra(t, "config section 'r'\n\tlist ports '70000'\n")

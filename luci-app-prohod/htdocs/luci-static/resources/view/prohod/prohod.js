@@ -14,6 +14,11 @@
 "require view.prohod.source as source";
 "require view.prohod.rules as rules";
 
+// Tunnels, DNS-only rules and in-router VPN servers content
+"require view.prohod.tunnels as tunnels";
+"require view.prohod.dnsrules as dnsrules";
+"require view.prohod.servers as vpnservers";
+
 // BitTorrent content
 "require view.prohod.bittorrent as bittorrent";
 
@@ -49,7 +54,12 @@ function freeName(prefix, onRouter) {
       ...[...uci.sections("prohod"), ...Object.values(onRouter)].map((item) =>
         item[".type"] === "member"
           ? [item.section, item.source, item.via]
-          : [jsonDetour(item.outbound_json)],
+          : [
+              jsonDetour(item.outbound_json),
+              item.server,
+              item.routing_section,
+              item.dns_detour_section,
+            ].filter((name) => typeof name === "string" && name !== ""),
       ),
     ),
   );
@@ -268,6 +278,73 @@ function gridSection(grid, prefix, hooks) {
   };
 }
 
+// LuCI's GridSection renders data-tab = sectiontype and data-tab-title = title, and
+// ui.tabs.initTabGroup groups panes by data-tab. Two GridSections on sectiontype "source"
+// would otherwise share the "source" tab. Keep sectiontype (cfgsections() uses it for the
+// UCI type lookup) and set only the rendered root node's tab attributes.
+function onCustomTab(grid, tabId, tabTitle) {
+  const renderContents = grid.renderContents;
+  grid.renderContents = function (...args) {
+    return Promise.resolve(renderContents.apply(this, args)).then((node) => {
+      const nodes = Array.isArray(node) ? node : [node];
+      nodes.forEach((item) => {
+        if (item && typeof item.setAttribute === "function") {
+          item.setAttribute("data-tab", tabId);
+          item.setAttribute("data-tab-title", tabTitle);
+        } else if (item && item.attrs) {
+          item.attrs["data-tab"] = tabId;
+          item.attrs["data-tab-title"] = tabTitle;
+        }
+      });
+      return node;
+    });
+  };
+  return grid;
+}
+
+// Several GridSections inside ONE tab pane (one menu entry, one data-tab on the wrapper).
+// Sibling panes with the same data-tab would each get their own <li> in ui.tabs.initTabGroup;
+// rendering the extra grids inside this wrapper and returning null from their own render()
+// leaves one pane in .cbi-map-tabbed. Inner section roots get no data-tab/data-tab-title of
+// their own (LuCI CSS hides [data-tab-title] until data-tab-active="true").
+function onSharedTab(grid, otherGrids, tabId, tabTitle) {
+  const renderContents = grid.renderContents;
+  const others = otherGrids.map((other) => {
+    const render = other.render;
+    other.render = function () {
+      return Promise.resolve(null);
+    };
+    return () => render.apply(other, []);
+  });
+  grid.renderContents = function (...args) {
+    return Promise.all([
+      Promise.resolve(renderContents.apply(this, args)),
+      ...others.map((call) => call()),
+    ]).then(([node, ...rest]) => {
+      [node, ...rest].forEach((item) => {
+        if (!item) return;
+        if (typeof item.removeAttribute === "function") {
+          item.removeAttribute("data-tab");
+          item.removeAttribute("data-tab-title");
+        } else if (item.attrs) {
+          delete item.attrs["data-tab"];
+          delete item.attrs["data-tab-title"];
+        }
+      });
+      return E(
+        "div",
+        {
+          class: "prohod-shared-tab",
+          "data-tab": tabId,
+          "data-tab-title": tabTitle,
+        },
+        [node, ...rest],
+      );
+    });
+  };
+  return grid;
+}
+
 // The values of the file as the page staged them
 function configModel() {
   const of = (type) => uci.sections("prohod", type);
@@ -284,6 +361,8 @@ function ruleTitle(name) {
 }
 
 const EntryPoint = {
+  onCustomTab,
+  onSharedTab,
   async render() {
     main.injectGlobalStyles();
     if (main.keepOrder) {
@@ -333,6 +412,26 @@ const EntryPoint = {
       waiting: () => source.sourceWaiting(),
     });
 
+    // Tunnels tab: WireGuard / AmneziaWG .conf profiles (still UCI type "source")
+    const tunnelsSection = prohodMap.section(
+      form.GridSection,
+      "source",
+      _("Tunnels"),
+      _(
+        "WireGuard and AmneziaWG tunnels from .conf profiles. Add a tunnel to a rule's servers like a subscription, or connect one tunnel through another in its settings.",
+      ),
+    );
+    tunnelsSection.hidetitle = true;
+    tunnelsSection.anonymous = true;
+    tunnelsSection.addremove = true;
+    tunnelsSection.sortable = true;
+    tunnels.createTunnelsContent(tunnelsSection);
+    onCustomTab(tunnelsSection, "tunnels", _("Tunnels"));
+    gridSection(tunnelsSection, "tun", {
+      added: (name) => tunnels.tunnelAdded(name),
+      removed: (name) => tunnels.tunnelRemoved(name),
+    });
+
     // Rules tab: which sites go through which servers
     const rulesSection = prohodMap.section(
       form.GridSection,
@@ -357,6 +456,58 @@ const EntryPoint = {
       added: (name) => rules.ruleAdded(name),
       removed: (name) => rules.ruleRemoved(name),
     });
+
+    // DNS rules tab: DNS-only domain routing rules (UCI type "dns_rule")
+    const dnsRulesSection = prohodMap.section(
+      form.GridSection,
+      "dns_rule",
+      _("DNS rules"),
+      _(
+        "Send names matching chosen domains to specific DNS servers without adding a traffic routing rule.",
+      ),
+    );
+    dnsRulesSection.hidetitle = true;
+    dnsRulesSection.anonymous = false;
+    dnsRulesSection.addremove = true;
+    dnsRulesSection.sortable = false;
+    dnsrules.createDnsRulesContent(dnsRulesSection);
+    gridSection(dnsRulesSection, "dns", {});
+
+    // VPN tab: two tables (VPN servers and their clients) inside one tab pane.
+    // Names of their sections use prefixes srv/cl (letters and digits: valid UCI names).
+    const vpnServers = prohodMap.section(
+      form.GridSection,
+      "server",
+      _("VPN servers"),
+      _("VPN servers running on this router that remote clients connect to."),
+    );
+    vpnServers.hidetitle = false;
+    vpnServers.anonymous = true;
+    vpnServers.addremove = true;
+    vpnServers.sortable = false;
+    vpnservers.createServersContent(vpnServers);
+    gridSection(vpnServers, "srv", {
+      added: (name) => vpnservers.serverAdded(name),
+    });
+
+    const vpnClients = prohodMap.section(
+      form.GridSection,
+      "server_client",
+      _("VPN clients"),
+      _(
+        "Users of the in-router VPN servers and their optional per-client routing.",
+      ),
+    );
+    vpnClients.hidetitle = false;
+    vpnClients.anonymous = true;
+    vpnClients.addremove = true;
+    vpnClients.sortable = false;
+    vpnservers.createServerClientsContent(vpnClients);
+    gridSection(vpnClients, "cl", {
+      added: (name) => vpnservers.clientAdded(name),
+    });
+
+    onSharedTab(vpnServers, [vpnClients], "vpn", _("VPN"));
 
     // Settings tab
     const settingsSection = prohodMap.section(
@@ -474,15 +625,27 @@ const EntryPoint = {
         return option ? option.stripTags(String(option.title || "")) : "";
       };
       if (type === "source" || type === "section") {
-        const grid = type === "source" ? sourcesSection : rulesSection;
+        const isTunnel =
+          type === "source" &&
+          (item.type === "tunnel" ||
+            field === "tunnel_conf" ||
+            field === "tunnel_detour");
+        const tab = isTunnel ? "tunnels" : type;
+        const grid = isTunnel
+          ? tunnelsSection
+          : type === "source"
+            ? sourcesSection
+            : rulesSection;
         return {
           heading:
             type === "source"
-              ? _("Servers") + " · " + main.sourceLabel(item)
+              ? (isTunnel ? _("Tunnels") : _("Servers")) +
+                " · " +
+                main.sourceLabel(item)
               : _("Rules") + " · " + ruleTitle(section),
           field: titleIn(grid),
           show: () =>
-            openWindow(type, grid, section).then(() =>
+            openWindow(tab, grid, section).then(() =>
               main.showField(
                 L.dom.findClassInstance(grid.getActiveModalMap()),
                 field,

@@ -32,6 +32,7 @@ var singBoxGroups = map[string]bool{"selector": true, "urltest": true, "direct":
 var singBoxTypes = map[string]bool{
 	"vless": true, "vmess": true, "trojan": true, "shadowsocks": true, "socks": true, "http": true,
 	"hysteria": true, "hysteria2": true, "tuic": true, "anytls": true, "naive": true,
+	"trusttunnel": true, "mieru": true,
 }
 
 // singBoxDenied are the options a link does not set, by their names at any depth, as the
@@ -159,6 +160,9 @@ func (c *singBoxConversion) refuse(reason string) {
 
 // convertSingBox makes the server of an outbound of a sing-box configuration.
 func convertSingBox(content json.RawMessage, kind string, name string, kinds map[string]string, codec Codec) Server {
+	if kind == "trusttunnel" || kind == "mieru" {
+		return convertExtendedOutbound(content, kind, name, codec)
+	}
 	conversion := &singBoxConversion{codec: codec}
 	link, normal := conversion.link(content, kind, name, kinds)
 	if conversion.odd {
@@ -228,6 +232,12 @@ func (c *singBoxConversion) link(content json.RawMessage, kind string, name stri
 	normal := c.normalize(kind, fields)
 	if normal == nil {
 		return nil, nil
+	}
+	if kind == "vless" {
+		if reason := vlessFlowProblem(normal); reason != "" {
+			c.refuse(reason)
+			return nil, nil
+		}
 	}
 	written, err := decodeTree(mustJSON(normal))
 	if err != nil {

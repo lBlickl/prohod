@@ -1311,6 +1311,14 @@ const VALUE_OPTIONS = [
 ];
 
 function createSourceContent(section) {
+  // Tunnels live on their own tab (Tunnels), which filters type 'tunnel'.
+  const previousFilter = section.filter;
+  section.filter = function (section_id) {
+    return (
+      uci.get("prohod", section_id, "type") !== "tunnel" &&
+      (previousFilter ? previousFilter.call(this, section_id) : true)
+    );
+  };
   // LuCI makes a text of the title (stripTags) and writes that as HTML: two rounds of reading, so the
   // name is escaped twice. It may be a stranger's, the one of a pasted link or an outbound JSON: once
   // read, "&lt;img onerror=...&gt;" ran in the session of the administrator.

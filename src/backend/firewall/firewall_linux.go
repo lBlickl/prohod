@@ -233,6 +233,9 @@ func (p *Plan) structure() string {
 // differs (updateSet), with the rules left as they are, counters included. With no
 // previous plan the table is made anew, whatever is there.
 func Update(previous *Plan, next *Plan) error {
+	if err := SyncServerPorts(next.ServerPorts); err != nil {
+		return E.Cause(err, "sync the VPN server port include")
+	}
 	if previous == nil || previous.structure() != next.structure() {
 		return Apply(next)
 	}
@@ -356,6 +359,10 @@ func rangesDifferUpTo(before []Range, after []Range, limit int) (gone []Range, c
 // Apply makes the table anew, in one transaction: what a previous run left is replaced
 // whole, and the kernel never has a half of it.
 func Apply(plan *Plan) error {
+	// open the VPN server ports in fw4's input chain before the table (and its checks) is made
+	if err := SyncServerPorts(plan.ServerPorts); err != nil {
+		return E.Cause(err, "sync the VPN server port include")
+	}
 	// what the detector of BitTorrent learned goes into the new table (bitTorrentKept), read
 	// before the transaction that replaces the old one
 	var kept map[string][]nftables.SetElement
@@ -823,18 +830,8 @@ func Apply(plan *Plan) error {
 		}
 		add(guard, toAPI(), []expr.Any{&expr.Counter{}, &expr.Verdict{Kind: expr.VerdictDrop}})
 	}
-	// VPN server ports: an input base chain at priority -10 (filter - 10), before fw4's
-	// filter input chain, replaced whole with the table when ServerPorts changes. Only
-	// enabled servers with open_firewall contribute ports (plan builds ServerPorts).
-	if matches := serverInputMatches(plan.ServerPorts); len(matches) > 0 {
-		inputServers := conn.AddChain(&nftables.Chain{
-			Name: inputServersChain, Table: table, Type: nftables.ChainTypeFilter,
-			Hooknum: nftables.ChainHookInput, Priority: nftables.ChainPriorityRef(nftables.ChainPriority(-10)), Policy: &accept,
-		})
-		for _, match := range matches {
-			add(inputServers, serverInputRuleExprs(match))
-		}
-	}
+	// VPN server ports are opened by SyncServerPorts through fw4's chain-pre input
+	// include: an accept in a base chain of this table would not stop fw4's input policy.
 	err = conn.Flush()
 	if err != nil {
 		return E.Cause(err, "apply the table")
@@ -872,6 +869,7 @@ func Apply(plan *Plan) error {
 // BitTorrent hold is saved first (saveBitTorrentSets), for the next start.
 func Remove() error {
 	saveBitTorrentSets(time.Now())
+	serverErr := SyncServerPorts(nil)
 	conn, err := newConn()
 	if err != nil {
 		return E.Cause(err, "open netlink")
@@ -879,7 +877,10 @@ func Remove() error {
 	table := &nftables.Table{Name: tableName, Family: nftables.TableFamilyINet}
 	conn.AddTable(table)
 	conn.DelTable(table)
-	return conn.Flush()
+	if err := conn.Flush(); err != nil {
+		return err
+	}
+	return serverErr
 }
 
 // ReplaceSet makes a set of the table hold exactly these ranges.

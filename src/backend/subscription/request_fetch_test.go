@@ -270,7 +270,7 @@ func TestDownloadPageIsAnswer(t *testing.T) {
 func TestDownloadAnswersToTheAgent(t *testing.T) {
 	bodies := map[string]string{
 		"/json":        `{"log":{"level":"info"},"rules":[]}`,
-		"/clash":       "proxies:\n  - name: a\n",
+		"/clash":       "proxies: invalid-list\n",
 		"/placeholder": "vless://u@0.0.0.0:1#Open%20in%20the%20app\n",
 		"/nolinks":     "# no servers for this app\n",
 	}
@@ -288,7 +288,8 @@ func TestDownloadAnswersToTheAgent(t *testing.T) {
 		if err == nil {
 			_, err = Parse(answer.Body, fakeDecode)
 		}
-		failure := ForAgent(err, incy, address).(*Failure)
+		failure, ok := ForAgent(err, incy, address).(*Failure)
+		require.True(t, ok, "expected a failure for %s, got %v", path, err)
 		require.Equal(t, want, failure.Code, path)
 		require.True(t, failure.Final(), path)
 		require.Contains(t, failure.Text, `"INCY/1.0"`, path)

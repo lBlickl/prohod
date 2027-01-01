@@ -234,21 +234,22 @@ func (b *builder) buildServerRouteRules() []*rule {
 				if !b.routes(sec) {
 					continue
 				}
-				target := b.sectionListTarget(sec.Name)
-				if target == nil || !hasRuleSet(target.fields) {
-					continue
-				}
-				fields := cloneObject(target.fields)
-				fields.remove("source_ip_cidr")
-				fields.remove("inbound")
-				fields.set("inbound", tag)
-				// keep route action fields of the rule (outbound or reject); make sure
-				// outbound is the selector the section uses now
 				routeFields := b.sectionRoute(sec, tag)
-				if outbound, ok := routeFields.get("outbound"); ok {
-					fields.set("outbound", outbound)
+				for _, target := range b.sectionListTargets(sec.Name) {
+					if target == nil || target.fields == nil || !hasRuleSet(target.fields) && !hasAnyField(target.fields, "port", "port_range") {
+						continue
+					}
+					fields := cloneObject(target.fields)
+					fields.remove("source_ip_cidr")
+					fields.remove("inbound")
+					fields.set("inbound", tag)
+					// keep route action fields of the rule (outbound or reject); make sure
+					// outbound is the selector the section uses now
+					if outbound, ok := routeFields.get("outbound"); ok {
+						fields.set("outbound", outbound)
+					}
+					result = append(result, &rule{fields: fields})
 				}
-				result = append(result, &rule{fields: fields})
 			}
 			fallback := newObject("action", "route", "inbound", tag, "outbound", tagDirectOutbound)
 			if srv.RoutingSection != "" {
@@ -262,14 +263,24 @@ func (b *builder) buildServerRouteRules() []*rule {
 	return result
 }
 
-func (b *builder) sectionListTarget(sectionName string) *rule {
+func (b *builder) sectionListTargets(sectionName string) []*rule {
 	name := "section " + sectionName
+	var result []*rule
 	for _, entry := range b.routeRules {
 		if entry.name == name && entry.fields != nil {
-			return entry
+			result = append(result, entry)
 		}
 	}
-	return nil
+	return result
+}
+
+func hasAnyField(fields *object, names ...string) bool {
+	for _, name := range names {
+		if _, ok := fields.get(name); ok {
+			return true
+		}
+	}
+	return false
 }
 
 func hasRuleSet(fields *object) bool {

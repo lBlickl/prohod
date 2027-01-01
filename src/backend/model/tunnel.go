@@ -490,14 +490,6 @@ func tunnelPrefixes(text string, fallback string, required bool) ([]string, erro
 	return result, nil
 }
 
-func containsString(list []string, item string) bool {
-	for _, existing := range list {
-		if existing == item {
-			return true
-		}
-	}
-	return false
-}
 
 func validTunnelPacket(text string) error {
 	if text == "" || strings.TrimSpace(text) == "" {

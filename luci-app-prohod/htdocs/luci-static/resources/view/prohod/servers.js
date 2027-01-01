@@ -709,7 +709,7 @@ function createServersContent(section) {
     "open_firewall",
     _("Open ports in Prohod firewall"),
     _(
-      "Adds accept rules to ProhodTable input_servers without editing /etc/config/firewall. Turn off only if you open the ports with your own firewall rules.",
+      "Writes accept rules to the fw4 input include 31-prohod-servers.nft and reloads fw4 without editing /etc/config/firewall. Turn off only if you open the ports with your own firewall rules.",
     ),
   );
   o.modalonly = true;

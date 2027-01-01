@@ -98,10 +98,11 @@ define Package/prohod/prerm
 #!/bin/sh
 [ -n "$${IPKG_INSTROOT}" ] && exit 0
 grep -q '^105 prohod$$' /etc/iproute2/rt_tables 2> /dev/null && sed -i '/^105 prohod$$/d' /etc/iproute2/rt_tables
-if [ "$${PKG_UPGRADE}" != 1 ]; then
+if [ "$${PKG_UPGRADE}" != 1 ] && [ "$$1" != "upgrade" ]; then
 	rm -rf /usr/share/prohod/ui /usr/share/prohod/ui.new /usr/share/prohod/ui.old /usr/share/prohod/ui.builtin
 	rm -f /var/state/prohod-ntp /var/state/prohod-ntp-synced /etc/prohod-time
 	rm -rf /usr/share/prohod/subscriptions
+	rm -f /usr/share/nftables.d/chain-pre/input/31-prohod-servers.nft
 fi
 if [ "$$(uci -q get firewall.prohod.path)" = /usr/share/prohod/fw4-include.sh ]; then
 	uci -q delete firewall.prohod && uci -q commit firewall
@@ -112,8 +113,9 @@ endef
 define Package/prohod/postrm
 #!/bin/sh
 [ -n "$${IPKG_INSTROOT}" ] && exit 0
-[ ! -e /usr/share/nftables.d/chain-pre/input/30-prohod.nft ] && nft list table inet fw4 > /dev/null 2>&1 &&
-	/etc/init.d/firewall reload > /dev/null 2>&1
+if [ "$${PKG_UPGRADE}" != 1 ] && [ "$$1" != "upgrade" ]; then
+	nft list table inet fw4 > /dev/null 2>&1 && /etc/init.d/firewall reload > /dev/null 2>&1
+fi
 exit 0
 endef
 

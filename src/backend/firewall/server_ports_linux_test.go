@@ -1,58 +1,97 @@
 package firewall
 
 import (
+	"fmt"
+	"net"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/prohod/prohod/src/backend/dataplane"
 	"github.com/stretchr/testify/require"
-	"golang.org/x/sys/unix"
 )
 
-func TestServerInputMatches(t *testing.T) {
+func TestServerPortsFw4IncludeKernel(t *testing.T) {
+	needNft(t)
+
+	// Simulate fw4's chain input: policy drop, no loopback accept, include placed inside
+	// the chain body (as fw4's ruleset.uc renders chain-prepend includes).
+	const table = "pdk_srvfw_inc_test"
+	_ = nft(t, "delete", "table", "inet", table)
+	t.Cleanup(func() { _ = exec.Command("nft", "delete", "table", "inet", table).Run() })
+
 	groups := []dataplane.ServerPortGroup{
-		{TCPPorts: []uint16{8443, 443, 443}, UDPPorts: []uint16{8443}, Interfaces: []string{"pppoe-wan", "br-lan"}},
-		{UDPPorts: []uint16{443}, Interfaces: []string{"br-lan"}},
-		{TCPPorts: []uint16{9443}, Interfaces: []string{"bad iface;"}},
-		{TCPPorts: []uint16{0}},
+		{TCPPorts: []uint16{23456}, UDPPorts: []uint16{23457}, Interfaces: []string{"lo"}},
 	}
-	matches := serverInputMatches(groups)
-	// valid: (tcp,443,br-lan), (tcp,443,pppoe-wan), (udp,443,br-lan), (tcp,8443,...), (udp,8443,...)
-	require.Len(t, matches, 7)
-	seen := map[serverInputMatch]int{}
-	for _, m := range matches {
-		seen[m]++
+	path := filepath.Join(t.TempDir(), "31-prohod-servers.nft")
+	require.NoError(t, os.WriteFile(path, []byte(ServerPortsIncludeContent(groups)), 0o644))
+
+	ruleset := filepath.Join(t.TempDir(), "ruleset.nft")
+	content := fmt.Sprintf("table inet %s {\n\tchain input {\n\t\ttype filter hook input priority filter; policy drop;\n\t\tinclude %q\n\t}\n}\n", table, path)
+	require.NoError(t, os.WriteFile(ruleset, []byte(content), 0o644))
+	nft(t, "-f", ruleset)
+
+	listing := nft(t, "list", "chain", "inet", table, "input")
+	require.Contains(t, listing, "policy drop")
+	require.Contains(t, listing, "counter accept")
+	require.NotContains(t, listing, "input_servers")
+
+	// A listed UDP port reaches a bound local socket despite fw4's policy drop...
+	conn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 23457})
+	require.NoError(t, err)
+	defer conn.Close()
+	sender, err := net.DialUDP("udp4", nil, &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 23457})
+	require.NoError(t, err)
+	defer sender.Close()
+	_, err = sender.Write([]byte("prohod-server-open"))
+	require.NoError(t, err)
+	require.NoError(t, conn.SetReadDeadline(time.Now().Add(2*time.Second)))
+	buf := make([]byte, 64)
+	n, _, err := conn.ReadFromUDP(buf)
+	require.NoError(t, err, "listed UDP port must pass the chain-pre include before policy drop")
+	require.Equal(t, "prohod-server-open", string(buf[:n]))
+
+	// ...and a TCP SYN to the listed TCP port is accepted (rule counter counts it).
+	listingBefore := nft(t, "list", "chain", "inet", table, "input")
+	require.Equal(t, 0, acceptPackets(t, listingBefore, "dport 23456 "))
+	tcpConn, err := net.DialTimeout("tcp4", "127.0.0.1:23456", time.Second)
+	if tcpConn != nil {
+		tcpConn.Close()
 	}
-	require.Len(t, seen, 7, "duplicates removed")
-	// first entries sorted by protocol (17 tcp=6 before udp=17? unix.IPPROTO_TCP=6, UDP=17)
-	require.Equal(t, byte(unix.IPPROTO_TCP), matches[0].Protocol)
-	require.Equal(t, uint16(443), matches[0].Port)
+	_ = err
+	listingAfter := nft(t, "list", "chain", "inet", table, "input")
+	require.Greater(t, acceptPackets(t, listingAfter, "dport 23456 "), 0, "listed TCP port accept rule counts SYN packets")
+
+	// A port not in the include never reaches its local socket: policy drop discards it.
+	closedConn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 23499})
+	require.NoError(t, err)
+	defer closedConn.Close()
+	closedSender, err := net.DialUDP("udp4", nil, &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 23499})
+	require.NoError(t, err)
+	defer closedSender.Close()
+	_, err = closedSender.Write([]byte("must-drop"))
+	require.NoError(t, err)
+	require.NoError(t, closedConn.SetReadDeadline(time.Now().Add(300*time.Millisecond)))
+	_, _, err = closedConn.ReadFromUDP(buf)
+	require.Error(t, err, "non-listed port must be dropped by policy")
+	if ne, ok := err.(net.Error); ok {
+		require.True(t, ne.Timeout())
+	}
 }
 
-func TestServerPortsInputChainKernel(t *testing.T) {
-	needNft(t)
-	_ = Remove()
-	defer Remove()
-
-	plan := &Plan{
-		Intent: dataplane.Intent{
-			Interfaces: []string{"lo"},
-			ServerPorts: []dataplane.ServerPortGroup{
-				{TCPPorts: []uint16{23456}, UDPPorts: []uint16{23456}, Interfaces: []string{"lo"}},
-			},
-		},
+func acceptPackets(t *testing.T, listing string, match string) int {
+	t.Helper()
+	for _, line := range strings.Split(listing, "\n") {
+		if strings.Contains(line, match) && strings.Contains(line, "accept") {
+			var packets, bytes int
+			_, err := fmt.Sscanf(strings.TrimSpace(line), "counter packets %d bytes %d", &packets, &bytes)
+			if err == nil {
+				return packets
+			}
+		}
 	}
-	require.NoError(t, Apply(plan))
-	text := nft(t, "list", "table", "inet", tableName)
-	require.Contains(t, text, inputServersChain)
-	require.Contains(t, text, "23456")
-	require.Contains(t, text, "hook input")
-	require.True(t, strings.Contains(text, "priority filter - 10") || strings.Contains(text, "priority -10"))
-	require.True(t, strings.Contains(text, "accept"))
-
-	// Removing ServerPorts replaces the table atomically and drops the chain and ports.
-	plan2 := &Plan{Intent: dataplane.Intent{Interfaces: []string{"lo"}}}
-	require.NoError(t, Update(plan, plan2))
-	text = nft(t, "list", "table", "inet", tableName)
-	require.NotContains(t, text, inputServersChain)
+	return 0
 }

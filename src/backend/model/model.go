@@ -620,7 +620,7 @@ func Load(parsed *uci.Package) (*Config, error) {
 			DomainResolverDNSServer: section.Get("domain_resolver_dns_server"),
 			SkipDownloads:           section.Bool("skip_downloads", false),
 			HelloCut:                section.Bool("hello_cut", false),
-			FilterMode:              get(section, "filter_mode", FilterModeAll),
+			FilterMode:              get(section, "filter_mode", ""),
 			IncludeRegex:            nonEmpty(words(section, "include_regex")),
 			ExcludeRegex:            nonEmpty(words(section, "exclude_regex")),
 			ExcludeProtocols:        nonEmpty(words(section, "exclude_protocols")),

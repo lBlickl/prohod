@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/prohod/prohod/src/backend/model"
 	"github.com/stretchr/testify/require"
 )
 
@@ -93,7 +94,7 @@ func TestProtocolsOfOneServer(t *testing.T) {
 // its others; a row of such names alone takes no server. An interface asks for none.
 func TestUnknownProtocols(t *testing.T) {
 	t.Parallel()
-	const known = "vless, vmess, trojan, shadowsocks, hysteria2, hysteria, tuic, anytls, naive, socks, http"
+	known := strings.Join(model.Protocols, ", ")
 	unknown := func(rule string, name string, source string) string {
 		return "rule " + rule + ": \"" + name + "\" among the protocols of the row of the source " + source + " is not known (" + known + "): no server is of it"
 	}

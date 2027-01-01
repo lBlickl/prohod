@@ -50,22 +50,32 @@ export class FakeNode {
   ) {
     this.tag = tag;
     this.attrs = { ...(attrs ?? {}) };
-    const list = Array.isArray(children)
-      ? children
-      : children == null
-        ? []
-        : [children];
-    list.forEach((child) => this.appendChild(child));
+    this.appendChild(children);
   }
 
   appendChild<T>(child: T): T {
-    if (child instanceof FakeNode) {
+    if (child === null || child === undefined) return child;
+    if (Array.isArray(child)) {
+      child.forEach((item) => this.appendChild(item));
+    } else if (child instanceof FakeNode) {
       child.parentNode = this;
       this.children.push(child);
-    } else if (child != null) {
+    } else {
       this.children.push(String(child));
     }
     return child;
+  }
+
+  setAttribute(name: string, value: unknown) {
+    this.attrs[name] = String(value);
+  }
+
+  removeAttribute(name: string) {
+    delete this.attrs[name];
+  }
+
+  hasAttribute(name: string): boolean {
+    return name in this.attrs;
   }
 
   insertBefore(child: FakeNode, before: FakeNode | string | null) {
@@ -272,6 +282,7 @@ export class FakeOption {
   window: Record<string, unknown> = {};
   subsection?: FakeSection;
 
+  title?: unknown;
   description?: unknown;
 
   constructor(
@@ -283,6 +294,7 @@ export class FakeOption {
     this.section = section;
     this.map = section.map;
     this.option = option;
+    this.title = title;
     this.description = description;
     if (typeof title === 'function')
       this.subsection = new FakeSection(this.map);
@@ -320,6 +332,14 @@ export class FakeOption {
 
   remove(section_id: string) {
     this.map.data.unset(this.map.config, section_id, this.option);
+  }
+
+  stripTags(text: string) {
+    return String(text).replace(/<[^>]*>/g, '');
+  }
+
+  isActive() {
+    return true;
   }
 
   isValid() {
@@ -438,7 +458,7 @@ export class FakeSection {
 }
 
 // the classes of form: one each, as LuCI has, made when first named
-function fakeForm() {
+export function fakeForm() {
   const classes: Record<string, typeof FakeOption> = {};
   return new Proxy(classes, {
     get(target, name: string) {
