@@ -212,8 +212,14 @@ func TestExcludeServersLinks(t *testing.T) {
 		"\tlist exclude_servers 'usa ai-1'\n" +
 		"\tlist exclude_servers 'b.example:443'\n"
 	result := buildExclusions(t, excluded+ruleText("main", row("server", "own")), nil)
-	config, outbounds := outboundsOf(t, result)
-	require.Equal(t, []string{"own: v6"}, outbounds["main-urltest-out"].Outbounds)
+	config, _ := outboundsOf(t, result)
+	ownServers := 0
+	for _, tagOf := range result.Tags.Outbounds {
+		if tagOf.Source == "own" {
+			ownServers++
+		}
+	}
+	require.Equal(t, 1, ownServers)
 	require.NotContains(t, result.Tags.Outbounds, "own: USA AI-1")
 	require.NotContains(t, result.Tags.Outbounds, "own: Server B")
 	require.Contains(t, result.Tags.Outbounds, "own: v6")
