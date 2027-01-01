@@ -7,6 +7,7 @@ DIR=${PROHOD_SWITCH_DIR:-/var/run/prohod}
 TACHYON_INIT=${TACHYON_INIT:-/etc/init.d/tachyon}
 TACHYON_CORE_INIT=${TACHYON_CORE_INIT:-/etc/init.d/tachyon-core}
 PROHOD_BIN=${PROHOD_BIN:-/usr/bin/prohod}
+PROHOD_INIT=${PROHOD_INIT:-/etc/init.d/prohod}
 
 STATE="$DIR/service-switch.json"
 EXPIRES_FILE="$DIR/.switch.expires"
@@ -15,6 +16,7 @@ PID_FILE="$DIR/.switch.timerpid"
 DONE_FILE="$DIR/.switch.done"
 CONFIRMED_FILE="$DIR/.switch.confirmed"
 WAS_RUNNING_FILE="$DIR/.switch.was_running"
+GEN_FILE="$DIR/.switch.gen"
 
 json_escape() {
     printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's/[\r\n]/ /g'
@@ -50,7 +52,7 @@ print_state() {
 stop_timer() {
     if [ -r "$PID_FILE" ]; then
         timer_pid=$(read_num "$PID_FILE")
-        if [ "$timer_pid" -gt 0 ]; then
+        if [ "$timer_pid" -gt 0 ] && [ "$timer_pid" != "$$" ]; then
             kill "$timer_pid" 2>/dev/null || true
         fi
         rm -f "$PID_FILE"
@@ -109,6 +111,8 @@ start)
     now=$(date +%s)
     printf '%s\n' "$now" > "$STARTED_FILE"
     printf '%s\n' "$((now + seconds))" > "$EXPIRES_FILE"
+    switch_gen="gen-$now-$$"
+    printf '%s\n' "$switch_gen" > "$GEN_FILE"
     stop_tachyon
     if ! "$PROHOD_BIN" reload > "$DIR/switch-apply.log" 2>&1; then
         touch "$DONE_FILE"
@@ -120,7 +124,7 @@ start)
     (
         sleep "$seconds"
         if [ ! -f "$CONFIRMED_FILE" ] && [ ! -f "$DONE_FILE" ]; then
-            "$0" __rollback >/dev/null 2>&1
+            "$0" __rollback "$switch_gen" >/dev/null 2>&1
         fi
     ) </dev/null >/dev/null 2>&1 &
     timer_pid=$!
@@ -146,6 +150,9 @@ cancel)
     ;;
 
 __rollback)
+    if [ -r "$GEN_FILE" ] && [ "${2:-}" != "$(cat "$GEN_FILE" 2>/dev/null)" ]; then
+        exit 0
+    fi
     do_rollback
     ;;
 

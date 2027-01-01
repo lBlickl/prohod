@@ -95,6 +95,7 @@ plan -> model
 plan -> notice
 plan -> serverid
 probe -> engine             # noted: a small helper above the adapter of sing-box (probe/probe.go)
+probe -> sockets
 render -> engine
 render -> model
 render -> plan
