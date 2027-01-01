@@ -11,6 +11,8 @@
 #   OUT         output directory (default /out)
 #   PROHOD_VERSION  strict version x.y.z (default 0.1.0; a leading v is stripped)
 #   BUILD_LUCI  1 (default) builds luci-app-prohod and luci-i18n-prohod-ru alongside prohod
+#   ENGINE_SRC  path of our prohod-engine source checkout inside the container (default /engine)
+#   PROHOD_ENGINE_COMMIT  short commit id embedded in version metadata (optional)
 #
 # Output in OUT:
 #   prohod-<version>-<dashed-pkgarch>.apk
@@ -29,11 +31,24 @@ if ! echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
 	exit 1
 fi
 
+ENGINE_SRC=${ENGINE_SRC:-/engine}
+if [ ! -f "$ENGINE_SRC/go.mod" ]; then
+	echo "prohod-engine source checkout not found at $ENGINE_SRC (mount it read-only at /engine or pass ENGINE_SRC)" >&2
+	exit 1
+fi
+
 if [ "$(id -u)" = 0 ] && [ -z "${PROHOD_SDK_REEXEC:-}" ]; then
+	engine_commit=${PROHOD_ENGINE_COMMIT:-}
+	[ -n "$engine_commit" ] || engine_commit=$(git -C "$ENGINE_SRC" rev-parse --short=12 HEAD 2>/dev/null || echo local)
 	[ -d /builder/dl ] && chown -R buildbot:buildbot /builder/dl
 	mkdir -p "$OUT"
 	chown -R buildbot:buildbot "$OUT" 2>/dev/null || chown buildbot:buildbot "$OUT"
-	exec runuser -u buildbot -- env HOME=/builder SRC="$SRC" OUT="$OUT" PROHOD_VERSION="$version" BUILD_LUCI="$BUILD_LUCI" PROHOD_SDK_REEXEC=1 sh "$0" "$@"
+	rm -rf /builder/prohod-engine-src
+	mkdir -p /builder/prohod-engine-src
+	cp -a "$ENGINE_SRC/." /builder/prohod-engine-src/
+	rm -rf /builder/prohod-engine-src/.git
+	chown -R buildbot:buildbot /builder/prohod-engine-src
+	exec runuser -u buildbot -- env HOME=/builder SRC="$SRC" OUT="$OUT" PROHOD_VERSION="$version" BUILD_LUCI="$BUILD_LUCI" PROHOD_ENGINE_SRC=/builder/prohod-engine-src PROHOD_ENGINE_COMMIT="$engine_commit" PROHOD_SDK_REEXEC=1 sh "$0" "$@"
 fi
 
 export HOME=${HOME:-/builder}
@@ -101,26 +116,29 @@ pkgarch=$(sed -n 's/^CONFIG_TARGET_ARCH_PACKAGES="\(.*\)"$/\1/p' .config)
 dashed=$(echo "$pkgarch" | tr '_' '-')
 
 rm -rf bin/packages
-if ! PROHOD_VERSION=$version make package/prohod/compile -j"$(nproc)" V=s > "$OUT/build.log" 2>&1; then
+if ! make package/prohod/compile -j"$(nproc)" V=s PROHOD_VERSION="$version" PROHOD_ENGINE_SRC="$PROHOD_ENGINE_SRC" PROHOD_ENGINE_COMMIT="$PROHOD_ENGINE_COMMIT" > "$OUT/build.log" 2>&1; then
 	echo "BUILD FAILED (prohod, $pkgarch)"
 	tail -40 "$OUT/build.log"
 	grep 'Patch failed!' "$OUT/build.log" || :
 	exit 1
 fi
 if [ "$BUILD_LUCI" = "1" ]; then
-	if ! PROHOD_VERSION=$version make package/luci-app-prohod/compile package/luci-i18n-prohod-ru/compile -j"$(nproc)" V=s >> "$OUT/build.log" 2>&1; then
+	if ! make package/luci-app-prohod/compile package/luci-i18n-prohod-ru/compile -j"$(nproc)" V=s PROHOD_VERSION="$version" >> "$OUT/build.log" 2>&1; then
 		echo "LUCI BUILD FAILED ($pkgarch)"
 		tail -40 "$OUT/build.log"
 		exit 1
 	fi
 fi
 
-# The binary's Go build info keeps -tags=: check our single full feature build is what was compiled.
+# The binary's Go build info keeps -tags=: check our canonical full feature build was compiled.
 bin=$(find build_dir -path '*/prohod/usr/bin/prohod' -type f | head -n 1)
-if [ -z "$bin" ] || ! grep -ao -- '-tags=[a-z0-9_,]*' "$bin" | head -n 1 | grep -q 'podkop_full'; then
-	echo "built binary $bin lacks podkop_full in its build tags" >&2
-	exit 1
-fi
+tags_line=$([ -n "$bin" ] && grep -ao -- '-tags=[a-z0-9_,]*' "$bin" | head -n 1 || true)
+for want_tag in podkop_full prohod_servers with_trusttunnel with_mieru with_wireguard; do
+	if ! echo "$tags_line" | grep -q "$want_tag"; then
+		echo "built binary '$bin' lacks build tag $want_tag (tags line: $tags_line)" >&2
+		exit 1
+	fi
+done
 
 mkdir -p "$OUT"
 main_out="$OUT/prohod-$version-$dashed.apk"
@@ -148,11 +166,16 @@ if [ "$BUILD_LUCI" = "1" ]; then
 	[ "$found_ru" = "0" ] || cp "$(cat "$tmpd/ru.list")" "$ru_out"
 fi
 
-# Verify OpenWrt package identity inside the APK manifest (package name prohod).
-tar -xzf "$main_out" -C "$tmpd" 2>/dev/null || true
-if [ -f "$tmpd/.PKGINFO" ]; then
-	grep -q '^pkgname = prohod$' "$tmpd/.PKGINFO" || { echo "$main_out is not package prohod" >&2; exit 1; }
+# Verify package contents when the APK is tar-based (v2); non-tar formats were already
+# checked via the compiled package output above.
+if tar -tf "$main_out" > "$tmpd/list.txt" 2>/dev/null; then
+	grep -Eq '(^\./)?usr/bin/prohod$' "$tmpd/list.txt" || { echo "$main_out does not contain usr/bin/prohod" >&2; exit 1; }
+	if tar -xf "$main_out" -C "$tmpd" .PKGINFO 2>/dev/null && [ -f "$tmpd/.PKGINFO" ]; then
+		grep -q '^pkgname = prohod$' "$tmpd/.PKGINFO" || { echo "$main_out is not package prohod" >&2; exit 1; }
+	fi
 fi
+
+cp "$SRC/install.sh" "$OUT/install.sh"
 
 : > "$OUT/SHA256SUMS.new"
 set -- "$main_out"

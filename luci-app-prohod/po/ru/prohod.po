@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROHOD\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 10:56+0400\n"
-"PO-Revision-Date: 2027-01-01 10:56+0400\n"
+"POT-Creation-Date: 2027-01-01 11:11+0400\n"
+"PO-Revision-Date: 2027-01-01 11:11+0400\n"
 "Last-Translator: Prohod Builder\n"
 "Language-Team: none\n"
 "Language: ru\n"
@@ -33,7 +33,7 @@ msgid "(data as of %s)"
 msgstr "(данные на %s)"
 
 msgid "(disabled — not active in running configuration until enabled and applied)"
-msgstr ""
+msgstr "(выключено — не действует в запущенной конфигурации, пока секцию не включат и не применят)"
 
 msgid "{names} is a ShadowTLS server: by itself it carries no traffic, it only covers another protocol, usually Shadowsocks. Put the server of that protocol in the row and choose this source in its column Through."
 msgstr "{names} — сервер ShadowTLS: сам по себе он трафик не несёт, это только оболочка для другого протокола, обычно Shadowsocks. Поставьте в строку сервер того протокола, а этот источник выберите в его столбце «Через»."
@@ -42,10 +42,10 @@ msgid "{names}: a part of the link is not used: {1}."
 msgstr "{names}: часть ссылки не используется: {1}."
 
 msgid "# Last exported settings appear here as well as in a downloaded file"
-msgstr ""
+msgstr "# Здесь также появятся последние экспортированные настройки, и они же скачаются файлом"
 
 msgid "# Paste Prohod, Podkop 0.7 or Forkop UCI settings here"
-msgstr ""
+msgstr "# Вставьте сюда UCI-настройки Prohod, Prohod 0.7 или Forkop"
 
 msgid "%: the loss its checks counted"
 msgstr "%: потери, насчитанные проверками сервера"
@@ -219,19 +219,19 @@ msgid "0 of %d, check the words and the protocols"
 msgstr "0 из %d, проверьте слова и протоколы"
 
 msgid "0.0.0.0 and :: are wildcard addresses, not the public address of the server"
-msgstr ""
+msgstr "0.0.0.0 и :: — адреса прослушивания всех интерфейсов, а не публичный адрес сервера"
 
 msgid "0.0.0.0 listens on IPv4 (works on IPv4-only kernels); :: for IPv6/dual-stack when the router has IPv6"
-msgstr ""
+msgstr "0.0.0.0 слушает IPv4 (работает на ядрах только с IPv4); :: — для IPv6 и двойного стека, когда на роутере есть IPv6"
 
 msgid "1 to 4 literal IPv4 or IPv6 addresses (optional port, UDP only): they resolve the names of the DoH and DoT servers above and stay direct when main DNS goes through a route section. Leave the default if unsure"
-msgstr ""
+msgstr "От 1 до 4 IP-адресов IPv4 или IPv6 (необязательный порт, только UDP): они разрешают имена DoH/DoT-серверов выше и остаются прямыми, когда основной DNS идёт через секцию маршрута. Если не уверены — оставьте значение по умолчанию"
 
 msgid "1 to 4 resolvers: udp://host:port, tcp://host:port, tls://host:port, https://host/path or plain host[:port][/path]"
-msgstr ""
+msgstr "От 1 до 4 DNS-резолверов: udp://host:port, tcp://host:port, tls://host:port, https://host/path или просто host[:port][/path]"
 
 msgid "1..65535, must not collide with Prohod reserved ports, mixed proxy ports or another enabled server"
-msgstr ""
+msgstr "1..65535; не должен совпадать с системными портами Prohod, портами mixed-прокси или другим включённым сервером"
 
 msgid "1.1.1.1, 8.8.8.8 and the servers prohod asked take no connection"
 msgstr "1.1.1.1, 8.8.8.8 и серверы, к которым обратился prohod, не принимают соединений"
@@ -243,13 +243,13 @@ msgid "192.168.1.50 or 192.168.1.0/24"
 msgstr "192.168.1.50 или 192.168.1.0/24"
 
 msgid "2 to 16 hexadecimal digits (even count)"
-msgstr ""
+msgstr "От 2 до 16 шестнадцатеричных цифр (чётное количество)"
 
 msgid "443 or 8000-9000"
-msgstr ""
+msgstr "443 или 8000-9000"
 
 msgid "576..65535, empty leaves mieru default"
-msgstr ""
+msgstr "576..65535, пустое значение оставляет MTU по умолчанию для mieru"
 
 msgid "a character or a length the proxy cannot take"
 msgstr "знак или длина, которые прокси не принимает"
@@ -258,10 +258,10 @@ msgid "A check is not possible now: this address was checked recently or is wait
 msgstr "Проверка сейчас невозможна: этот адрес недавно проверялся или уже стоит в очереди, либо очередь заполнена. Повторите через %d с."
 
 msgid "A DNS server address cannot contain a # fragment"
-msgstr ""
+msgstr "Адрес DNS-сервера не может содержать фрагмент #"
 
 msgid "A DNS server address cannot contain spaces"
-msgstr ""
+msgstr "Адрес DNS-сервера не может содержать пробелы"
 
 msgid "A DNS server answers this router, but the router's own DNS does not. Run the check once more; if this stays, restart prohod. If that does not help, attach the global check to an issue."
 msgstr "DNS-сервер отвечает роутеру, но собственный DNS роутера не отвечает. Запустите проверку ещё раз; если так и останется, перезапустите prohod. Если и это не поможет, приложите глобальную проверку к issue."
@@ -279,7 +279,7 @@ msgid "A header name has Latin letters, digits and dashes only"
 msgstr "В имени заголовка — только латинские буквы, цифры и дефисы"
 
 msgid "A JSON object deep-merged into each outbound after filters: nested objects merge, null deletes a key, values and arrays replace. Top-level type and detour keys are not allowed. Patched servers are checked by the router's sing-box and broken ones are skipped"
-msgstr ""
+msgstr "JSON-объект глубокого слияния с каждым outbound после фильтров: вложенные объекты сливаются, null удаляет ключ, значения и массивы заменяют. Ключи type и detour верхнего уровня запрещены. Изменённые серверы проверяются sing-box роутера, и нерабочие пропускаются"
 
 msgid "A link https:// is downloaded, a path /… is read from a file on the router"
 msgstr "Ссылка https:// скачивается, путь /… читается из файла на роутере"
@@ -291,13 +291,13 @@ msgid "A list of outbounds"
 msgstr "Список outbound"
 
 msgid "A local subscription file must be a clean path inside /etc/prohod/ or /etc/subscriptions/"
-msgstr ""
+msgstr "Локальный файл подписки должен быть корректным путём внутри /etc/prohod/ или /etc/subscriptions/"
 
 msgid "A local subscription file must be inside /etc/prohod/ or /etc/subscriptions/"
-msgstr ""
+msgstr "Локальный файл подписки должен лежать в /etc/prohod/ или /etc/subscriptions/"
 
 msgid "A local subscription path must be a single-line file path"
-msgstr ""
+msgstr "Путь к локальному файлу подписки должен быть одной строкой без переносов"
 
 msgid "A number is expected, as 0x10000"
 msgstr "Нужно число, например 0x10000"
@@ -306,22 +306,22 @@ msgid "a password and no user name"
 msgstr "есть пароль и нет имени"
 
 msgid "A path (/...) is only used for DoH (https://) servers"
-msgstr ""
+msgstr "Путь (/...) допустим только для DoH-серверов (https://)"
 
 msgid "A probe of this server ran recently; try again in %d s."
 msgstr "Этот сервер недавно проверялся; повторите через %d с."
 
 msgid "A regular expression can be at most 512 bytes"
-msgstr ""
+msgstr "Регулярное выражение может быть не длиннее 512 байт"
 
 msgid "A rename rule is expected as pattern => replacement"
-msgstr ""
+msgstr "Правило переименования задаётся в виде шаблон => замена"
 
 msgid "A route section with servers (not Direct or Block only). Its selector outbound carries the queries of the DNS servers above"
-msgstr ""
+msgstr "Секция маршрута с серверами (не только Direct или Block). Запросы DNS-серверов выше пойдут через её selector outbound"
 
 msgid "A router source file path is required"
-msgstr ""
+msgstr "Укажите путь к исходному файлу на роутере"
 
 msgid "A row cannot connect through its own source"
 msgstr "Строка не может подключаться через свой же источник"
@@ -348,7 +348,7 @@ msgid "A subscription address, links of servers (one per line) or an outbound JS
 msgstr "Адрес подписки, ссылки на серверы (по одной в строке) или outbound JSON"
 
 msgid "A tunnel cannot connect through itself"
-msgstr ""
+msgstr "Туннель не может подключаться сам через себя"
 
 msgid "A tunnel, a modem or a second WAN. A tunnel that is not up now is not in the list: type its name. Empty: the main route"
 msgstr "Туннель, модем или второй WAN. Туннеля, который сейчас не поднят, нет в списке: впишите его имя. Пусто: основной маршрут"
@@ -369,10 +369,10 @@ msgid "A whole configuration of sing-box"
 msgstr "Целая конфигурация sing-box"
 
 msgid "Absolute router path to a PEM certificate (e.g. from acme.sh); leave both paths empty for an auto-generated self-signed certificate"
-msgstr ""
+msgstr "Абсолютный путь на роутере к PEM-сертификату (например, от acme.sh); оставьте оба пути пустыми для автоматического самоподписанного сертификата"
 
 msgid "Absolute router path to the PEM private key; set both certificate and key paths together"
-msgstr ""
+msgstr "Абсолютный путь на роутере к приватному ключу PEM; укажите пути к сертификату и ключу вместе"
 
 msgid "Active Connections"
 msgstr "Активные соединения"
@@ -390,7 +390,7 @@ msgid "Address"
 msgstr "Адрес"
 
 msgid "Address clients outside the router use to reach it (DDNS name or public IP). Required for share links; never 0.0.0.0."
-msgstr ""
+msgstr "Адрес, по которому клиенты извне подключаются к роутеру (DDNS-имя или публичный IP). Нужен для ссылок подключения; не 0.0.0.0."
 
 msgid "Addresses in DNS answers"
 msgstr "Адреса в ответах DNS"
@@ -402,7 +402,7 @@ msgid "Advanced"
 msgstr "Прочее"
 
 msgid "AEAD methods whose multi-user keys are per-client passwords; 2022 fixed-length PSK methods are not offered"
-msgstr ""
+msgstr "AEAD-методы с паролем для каждого клиента; методы 2022 с ключом фиксированной длины не предлагаются"
 
 msgid "AES (as a desktop browser)"
 msgstr "AES (как у настольного браузера)"
@@ -420,13 +420,13 @@ msgid "All IPv4 traffic of these devices goes by this rule, not only the sites o
 msgstr "Весь трафик IPv4 этих устройств идёт по этому правилу, а не только сайты из списков; их IPv6 идёт мимо prohod. Для программы на самом роутере (ZeroTier) укажите отдельный адрес, к которому она привязана, а не адрес WAN: см. руководство"
 
 msgid "All servers (no regex filter)"
-msgstr ""
+msgstr "Все серверы (без regex-фильтра)"
 
 msgid "All: keep every server (no regular-expression filter). Include: keep only names matching one of Include regex. Exclude: drop names matching any of Exclude regex. Regular expressions use Go RE2 syntax"
-msgstr ""
+msgstr "Все: оставить все серверы. Включить: оставить только имена, подходящие под regex включения. Исключить: убрать имена, подходящие под regex исключения. Синтаксис регулярных выражений — Go RE2"
 
 msgid "Allow anonymous (no login/password)"
-msgstr ""
+msgstr "Разрешить анонимный доступ (без логина и пароля)"
 
 msgid "Also check the clock of the router."
 msgstr "Также проверьте часы роутера."
@@ -435,7 +435,7 @@ msgid "An address of HTTP or HTTPS is expected"
 msgstr "Нужен адрес HTTP или HTTPS"
 
 msgid "An address of HTTP or HTTPS, or a local file path in /etc/prohod/ or /etc/subscriptions/, is expected"
-msgstr ""
+msgstr "Ожидается адрес HTTP или HTTPS либо путь к локальному файлу в /etc/prohod/ или /etc/subscriptions/"
 
 msgid "an address with a path is a page, not a proxy"
 msgstr "адрес с путём — это страница, а не прокси"
@@ -459,13 +459,13 @@ msgid "An IPv4 address in IPv6 form: write it as IPv4"
 msgstr "Адрес IPv4 в форме IPv6: запишите его как IPv4"
 
 msgid "An IPv6 address with a port must be written in brackets ([addr]:port)"
-msgstr ""
+msgstr "IPv6-адрес с портом нужно писать в скобках ([адрес]:порт)"
 
 msgid "An outbound of sing-box is expected: {\"type\": \"vless\", …}"
 msgstr "Нужен outbound sing-box: {\"type\": \"vless\", …}"
 
 msgid "and re-applied on the running daemon"
-msgstr ""
+msgstr "и повторно применены на запущенном демоне"
 
 msgid "Another section is being checked."
 msgstr "Сейчас проверяется другая секция."
@@ -489,7 +489,7 @@ msgid "Applied in part %s, prohod tries again by itself. %s"
 msgstr "Применено не полностью %s, prohod сам попробует ещё раз. %s"
 
 msgid "Applied. Reload the page to see imported settings in the forms (browser cache reload recommended)."
-msgstr ""
+msgstr "Применено. Перезагрузите страницу, чтобы увидеть импортированные настройки в формах (рекомендуется очистить кеш браузера)."
 
 msgid "Apply"
 msgstr "Применить"
@@ -537,43 +537,43 @@ msgid "At most %d headers"
 msgstr "Не больше %d заголовков"
 
 msgid "At most 128 characters"
-msgstr ""
+msgstr "Не более 128 символов"
 
 msgid "At most 16 exclude patterns"
-msgstr ""
+msgstr "Не более 16 шаблонов исключения"
 
 msgid "At most 16 include patterns"
-msgstr ""
+msgstr "Не более 16 шаблонов включения"
 
 msgid "At most 255 characters"
 msgstr "Не больше 255 символов"
 
 msgid "At most 255 characters and no control characters"
-msgstr ""
+msgstr "Не более 255 символов, без управляющих символов"
 
 msgid "At most 32 rename rules"
-msgstr ""
+msgstr "Не более 32 правил переименования"
 
 msgid "At most 4 bootstrap DNS servers are supported"
-msgstr ""
+msgstr "Поддерживается не более 4 bootstrap DNS-серверов"
 
 msgid "At most 64 characters"
 msgstr "Не больше 64 символов"
 
 msgid "At most 64 protocol names"
-msgstr ""
+msgstr "Не более 64 названий протоколов"
 
 msgid "At one minute the checks of one server take about 30 MB of traffic a day, those of 50 servers about 1.5 GB. On a line with a data cap choose 5 minutes: a fifth of that"
 msgstr "При проверке раз в минуту один сервер расходует около 30 МБ трафика в сутки, 50 серверов — около 1,5 ГБ. На канале с лимитом трафика выберите 5 минут: это впятеро меньше"
 
 msgid "Auto-generated on Save & Apply when empty; an existing key is never rotated. Clearing it and applying creates a new key pair."
-msgstr ""
+msgstr "Генерируется автоматически при «Сохранить и применить», если поле пустое; существующий ключ никогда не меняется сам. Очистите поле и примените, чтобы создать новую пару ключей."
 
 msgid "Auto-generated strong password on Save & Apply when empty. Clearing a password and applying creates a new one (existing non-empty passwords are never replaced)."
-msgstr ""
+msgstr "Сильный пароль генерируется при «Сохранить и применить», если поле пустое. Очистка пароля и применение создаёт новый (существующие непустые пароли не заменяются)."
 
 msgid "Auto-generated UUIDv4 on Save & Apply when empty. Clear it and apply to issue a new UUID."
-msgstr ""
+msgstr "UUIDv4 генерируется при «Сохранить и применить», если поле пустое. Очистите поле и примените для выдачи нового UUID."
 
 msgid "Automatically"
 msgstr "Автоматически"
@@ -588,13 +588,13 @@ msgid "Back to automatic choice"
 msgstr "Вернуть автовыбор"
 
 msgid "Backing up, importing and applying settings…"
-msgstr ""
+msgstr "Резервное копирование, импорт и применение настроек…"
 
 msgid "Backup"
-msgstr ""
+msgstr "Резервная копия"
 
 msgid "Backup of previous settings on router"
-msgstr ""
+msgstr "Резервная копия прежних настроек на роутере"
 
 msgid "Balance"
 msgstr "Балансировка"
@@ -633,40 +633,40 @@ msgid "blocked on the way (HTTP 451)"
 msgstr "заблокировано по пути (HTTP 451)"
 
 msgid "Bootstrap DNS must be a literal IP address over plain UDP"
-msgstr ""
+msgstr "Bootstrap DNS должен быть IP-адресом по чистому UDP"
 
 msgid "Bootstrap DNS must be a literal IP address over plain UDP (no scheme or udp://)"
-msgstr ""
+msgstr "Bootstrap DNS должен быть IP-адресом по UDP (без схемы или с udp://)"
 
 msgid "Bootstrap DNS must be a literal IPv4 or IPv6 address (no domain name)"
-msgstr ""
+msgstr "Bootstrap DNS должен быть IPv4- или IPv6-адресом (не доменным именем)"
 
 msgid "Bootstrap DNS must be a literal IPv4 or IPv6 address (not a domain name)"
-msgstr ""
+msgstr "Bootstrap DNS должен быть IP-адресом IPv4 или IPv6 (не именем домена)"
 
 msgid "Bootstrap DNS must not be a loopback or multicast address"
-msgstr ""
+msgstr "Bootstrap DNS не должен быть адресом loopback или multicast"
 
 msgid "Bootstrap DNS must not be a loopback, zero or multicast address"
-msgstr ""
+msgstr "Bootstrap DNS не должен быть адресом loopback, нулевым или multicast-адресом"
 
 msgid "Bootstrap DNS must not be the router loopback address"
-msgstr ""
+msgstr "Bootstrap DNS не должен быть loopback-адресом самого роутера"
 
 msgid "Bootstrap DNS must not be the unspecified address"
-msgstr ""
+msgstr "Bootstrap DNS не должен быть неуказанным адресом (0.0.0.0 / ::)"
 
 msgid "Bootstrap DNS must not have a path"
-msgstr ""
+msgstr "Bootstrap DNS не может содержать путь"
 
 msgid "Bootstrap DNS must not have an IPv6 zone (%interface)"
-msgstr ""
+msgstr "Bootstrap DNS не должен содержать зону IPv6 (%интерфейс)"
 
 msgid "Bootstrap DNS servers"
-msgstr ""
+msgstr "Bootstrap DNS-серверы"
 
 msgid "Both TCP and UDP (TCP + QUIC listeners)"
-msgstr ""
+msgstr "И TCP, и UDP (слушатели TCP + QUIC)"
 
 msgid "Browser DNS is not routed through prohod"
 msgstr "DNS браузера не проходит через prohod"
@@ -726,7 +726,7 @@ msgid "Changes saved but not applied: %d"
 msgstr "Изменения сохранены, но не применены: %d"
 
 msgid "Check preview"
-msgstr ""
+msgstr "Проверить (превью)"
 
 msgid "Check problem servers"
 msgstr "Проверить проблемные"
@@ -750,7 +750,7 @@ msgid "Checking now…"
 msgstr "Идёт проверка…"
 
 msgid "Checking settings (preview only, nothing written)…"
-msgstr ""
+msgstr "Проверка настроек (только превью, на диск ничего не пишется)…"
 
 msgid "Checking the servers"
 msgstr "Серверы проверяются"
@@ -771,37 +771,37 @@ msgid "Checks passed"
 msgstr "Проверки пройдены"
 
 msgid "Choose a route section for the DNS servers"
-msgstr ""
+msgstr "Выберите секцию маршрута для DNS-серверов"
 
 msgid "Choose a route section or turn the DNS detour off"
-msgstr ""
+msgstr "Выберите секцию маршрута или выключите перенаправление DNS"
 
 msgid "Choose a routing section"
-msgstr ""
+msgstr "Выберите секцию маршрутизации"
 
 msgid "Choose a routing section for section mode"
-msgstr ""
+msgstr "Выберите секцию маршрутизации для режима section"
 
 msgid "Choose a server"
-msgstr ""
+msgstr "Выберите сервер"
 
 msgid "Chosen inside the fallback"
 msgstr "Выбран внутри запасного"
 
 msgid "Chosen server does not exist (save servers first)"
-msgstr ""
+msgstr "Выбранный сервер не существует (сначала сохраните серверы)"
 
 msgid "CIDR must be between 0 and 32"
 msgstr "CIDR должен быть между 0 и 32"
 
 msgid "Client"
-msgstr ""
+msgstr "Клиент"
 
 msgid "Client links"
-msgstr ""
+msgstr "Ссылки клиентов"
 
 msgid "Client routing override"
-msgstr ""
+msgstr "Переопределение маршрутизации клиента"
 
 msgid "Clients that hide: devices told by the burst of their connections: %d, connections they had opened before, closed: %d"
 msgstr "Клиенты, которые прячутся: распознано устройств по всплеску соединений: %d, закрыто их прежних соединений: %d"
@@ -816,10 +816,10 @@ msgid "Configuration for Prohod service"
 msgstr "Настройки сервиса Prohod"
 
 msgid "Confirm import and apply"
-msgstr ""
+msgstr "Подтвердите импорт и применение"
 
 msgid "Connect through"
-msgstr ""
+msgstr "Подключаться через"
 
 msgid "Connect through %s"
 msgstr "Подключаться через %s"
@@ -849,13 +849,13 @@ msgid "Connections to this server will go through %s, whose operator will see th
 msgstr "Подключения к этому серверу пойдут через %s, и его владелец увидит адрес этого сервера."
 
 msgid "Conversion notes and items to review:"
-msgstr ""
+msgstr "Заметки о конвертации и пункты для проверки:"
 
 msgid "Copied"
 msgstr "Скопировано"
 
 msgid "Copied links to clipboard"
-msgstr ""
+msgstr "Ссылки скопированы в буфер обмена"
 
 msgid "Copy"
 msgstr "Копировать"
@@ -864,28 +864,28 @@ msgid "Copy all links"
 msgstr "Копировать все ссылки"
 
 msgid "Copy refused by browser; select the text and copy it by hand"
-msgstr ""
+msgstr "Браузер не разрешил копирование; выделите текст и скопируйте вручную"
 
 msgid "Could not read links JSON returned by prohod"
-msgstr ""
+msgstr "Не удалось разобрать JSON ссылок, возвращённый prohod"
 
 msgid "Count again"
 msgstr "Считать заново"
 
 msgid "Credentials"
-msgstr ""
+msgstr "Учётные данные"
 
 msgid "Current Prohod settings will be replaced. A backup is saved on the router; if the backend refuses or fails to apply the new settings, the previous settings are restored automatically."
-msgstr ""
+msgstr "Текущие настройки Prohod будут заменены. Резервная копия сохраняется на роутере; если бэкенд отвергнет или не сможет применить новые настройки, прежние настройки восстановятся автоматически."
 
 msgid "Custom certificate path"
-msgstr ""
+msgstr "Путь к своему сертификату"
 
 msgid "Custom firewall"
-msgstr ""
+msgstr "Свой файрвол"
 
 msgid "Custom private key path"
-msgstr ""
+msgstr "Путь к своему приватному ключу"
 
 msgid "Custom URL"
 msgstr "Своя ссылка"
@@ -909,16 +909,16 @@ msgid "Default"
 msgstr "По умолчанию"
 
 msgid "Default 0: a saved server listens and opens firewall ports only after you enable it and apply"
-msgstr ""
+msgstr "По умолчанию выключено: сервер начинает слушать порт и открывать файрвол только после включения и применения"
 
 msgid "Default for TLS: public_address domain or prohod.local. For Reality defaults to the handshake server."
-msgstr ""
+msgstr "По умолчанию для TLS: домен из public_address или prohod.local. Для Reality по умолчанию используется сервер handshake."
 
 msgid "Derived automatically from the private key by the backend; links take pbk from it"
-msgstr ""
+msgstr "Вычисляется бэкендом автоматически из приватного ключа; ссылки берут pbk отсюда"
 
 msgid "Destination ports"
-msgstr ""
+msgstr "Порты назначения"
 
 msgid "details"
 msgstr "подробнее"
@@ -945,10 +945,10 @@ msgid "Diagnostics"
 msgstr "Диагностика"
 
 msgid "Direct"
-msgstr ""
+msgstr "Напрямую"
 
 msgid "Direct (out from the router)"
-msgstr ""
+msgstr "Напрямую (через маршрут роутера)"
 
 msgid "Direct (without a proxy)"
 msgstr "Напрямую (без прокси)"
@@ -960,10 +960,10 @@ msgid "Directly"
 msgstr "Напрямую"
 
 msgid "Directly (no detour)"
-msgstr ""
+msgstr "Напрямую (без каскада)"
 
 msgid "Directly through bootstrap and provider DNS (bypass main DNS group)"
-msgstr ""
+msgstr "Напрямую через bootstrap и провайдерский DNS (в обход основной группы DNS)"
 
 msgid "Disable autostart"
 msgstr "Отключить автостарт"
@@ -978,7 +978,7 @@ msgid "Disabled"
 msgstr "Отключено"
 
 msgid "Display name on this page; the section name stays the identity"
-msgstr ""
+msgstr "Отображаемое имя на странице; идентификатором остаётся имя секции"
 
 msgid "DNS"
 msgstr "DNS"
@@ -993,7 +993,7 @@ msgid "DNS checks"
 msgstr "Проверка DNS"
 
 msgid "DNS of names outside the lists"
-msgstr ""
+msgstr "DNS для доменов вне списков"
 
 msgid "DNS on router"
 msgstr "DNS на роутере"
@@ -1011,7 +1011,7 @@ msgid "DNS Rewrite TTL"
 msgstr "Перезапись TTL для DNS"
 
 msgid "DNS rules"
-msgstr ""
+msgstr "Правила DNS"
 
 msgid "DNS Server"
 msgstr "DNS-сервер"
@@ -1020,10 +1020,10 @@ msgid "DNS server address cannot be empty"
 msgstr "Адрес DNS-сервера не может быть пустым"
 
 msgid "DNS server host cannot be empty"
-msgstr ""
+msgstr "Имя хоста DNS-сервера не может быть пустым"
 
 msgid "DNS server order"
-msgstr ""
+msgstr "Порядок DNS-серверов"
 
 msgid "DNS server through the rules: address"
 msgstr "DNS-сервер через правила: адрес"
@@ -1044,7 +1044,7 @@ msgid "does nothing yet: no row of it names a source with servers"
 msgstr "пока ничего не делает: в его строках нет источника с серверами"
 
 msgid "Domain cannot be empty"
-msgstr ""
+msgstr "Домен не может быть пустым"
 
 msgid "Domain names separated by commas, spaces or new lines"
 msgstr "Домены через запятую, пробел или с новой строки"
@@ -1053,13 +1053,13 @@ msgid "Domain Resolver"
 msgstr "Резолвер доменов"
 
 msgid "Domain suffixes, one per item: .example.com and example.com both match the domain and its subdomains"
-msgstr ""
+msgstr "Суффиксы доменов, по одному на элемент: .example.com и example.com одинаково охватывают домен и его поддомены"
 
 msgid "Domain text"
-msgstr ""
+msgstr "Домены текстом"
 
 msgid "Domains"
-msgstr ""
+msgstr "Домены"
 
 msgid "Domains by link"
 msgstr "Домены по ссылке"
@@ -1080,7 +1080,7 @@ msgid "Download"
 msgstr "Скачать"
 
 msgid "Download .txt"
-msgstr ""
+msgstr "Скачать .txt"
 
 msgid "Download Check"
 msgstr "Проверка загрузки"
@@ -1089,7 +1089,7 @@ msgid "Download Check URL"
 msgstr "Ссылка для проверки загрузки"
 
 msgid "Download failed:"
-msgstr ""
+msgstr "Скачивание не удалось:"
 
 msgid "Download the list"
 msgstr "Скачать список"
@@ -1101,7 +1101,7 @@ msgid "Downloaded after Save & Apply"
 msgstr "Загрузится после «Сохранить и применить»"
 
 msgid "Downloads the exact committed /etc/config/prohod file. It contains all keys and secrets — do not share it publicly."
-msgstr ""
+msgstr "Скачивает точный сохранённый файл /etc/config/prohod. В нём все ключи и секреты — не публикуйте его."
 
 msgid "Dynamic List"
 msgstr "Динамический список"
@@ -1110,16 +1110,16 @@ msgid "Each rule asks this server through the server it uses now, the same way i
 msgstr "Каждое правило спрашивает этот DNS-сервер через свой текущий сервер — тем же путём, каким идёт его трафик. Исключения: правило только с «Напрямую» спрашивает DNS-серверы выше, а «Блокировать» отвечает без записи. UDP работает только через серверы, которые передают UDP"
 
 msgid "Empty answer from prohod server_links"
-msgstr ""
+msgstr "Пустой ответ prohod server_links"
 
 msgid "Empty inherits the server flow; only valid on vless servers with TLS/Reality or VLESS Encryption"
-msgstr ""
+msgstr "Пустое поле наследует flow сервера; допустимо только для vless-серверов с TLS/Reality или VLESS Encryption"
 
 msgid "Empty rows of the DNS servers left out: {count}."
 msgstr "Не взято пустых строк DNS-серверов: {count}."
 
 msgid "Empty RPC answer"
-msgstr ""
+msgstr "Пустой ответ RPC"
 
 msgid "Empty: the name in the settings"
 msgstr "Пусто: внутреннее имя правила, например main"
@@ -1143,19 +1143,19 @@ msgid "Enable YACD"
 msgstr "Включить YACD"
 
 msgid "Enabled"
-msgstr ""
+msgstr "Включено"
 
 msgid "Encryption of connections to servers"
 msgstr "Шифрование соединений с серверами"
 
 msgid "Enter a domain name or an IPv4/IPv6 address without scheme, port or path"
-msgstr ""
+msgstr "Введите доменное имя или IPv4/IPv6-адрес без схемы, порта и пути"
 
 msgid "Enter a host name or IP address"
-msgstr ""
+msgstr "Введите имя хоста или IP-адрес"
 
 msgid "Enter a valid IPv4 address (each octet 0-255)"
-msgstr ""
+msgstr "Введите корректный IPv4-адрес (каждый октет 0-255)"
 
 msgid "Enter a whitelisted name, or press “Find a mask”."
 msgstr "Введите имя из белого списка или нажмите «Подобрать маску»."
@@ -1167,7 +1167,7 @@ msgid "Enter subnets in CIDR notation (e.g. 103.21.244.0/22 or 2001:67c:4e8::/48
 msgstr "Введите подсети в нотации CIDR (например, 103.21.244.0/22 или 2001:67c:4e8::/48) или отдельные IP-адреса"
 
 msgid "Enter the external domain name or IP address clients connect to"
-msgstr ""
+msgstr "Введите внешний домен или IP-адрес, к которому подключаются клиенты"
 
 msgid "Every 1 minute"
 msgstr "Каждую минуту"
@@ -1218,31 +1218,31 @@ msgid "Exclude NTP protocol traffic from the tunnel to prevent it from being rou
 msgstr "Исключите трафик протокола NTP из туннеля, чтобы предотвратить его маршрутизацию через прокси-сервер или VPN."
 
 msgid "Exclude protocols"
-msgstr ""
+msgstr "Исключить протоколы"
 
 msgid "Exclude regex"
-msgstr ""
+msgstr "Regex исключения"
 
 msgid "Exclude: names matching Exclude regex"
-msgstr ""
+msgstr "Исключить: имена, подходящие под regex исключения"
 
 msgid "expected 443 or 8000-9000, ports 1-65535, start not above end"
-msgstr ""
+msgstr "ожидается 443 или 8000-9000, порты 1-65535, начало диапазона не больше конца"
 
 msgid "Expired on %s (%s)"
 msgstr "Срок истёк %s (%s)"
 
 msgid "Export and download settings"
-msgstr ""
+msgstr "Экспортировать и скачать настройки"
 
 msgid "Export current Prohod settings"
-msgstr ""
+msgstr "Экспорт текущих настроек Prohod"
 
 msgid "Exported settings contain keys, passwords and subscription tokens. Store the file safely:"
-msgstr ""
+msgstr "Экспортированные настройки содержат ключи, пароли и токены подписок. Храните файл надёжно:"
 
 msgid "External domain or IP override (used for links only)"
-msgstr ""
+msgstr "Переопределение внешнего домена или IP (только для ссылок)"
 
 msgid "Extra"
 msgstr "Доп. настройки"
@@ -1257,7 +1257,7 @@ msgid "Failed to execute!"
 msgstr "Не удалось выполнить!"
 
 msgid "Failed to export settings (code"
-msgstr ""
+msgstr "Не удалось экспортировать настройки (код"
 
 msgid "FakeIP checks"
 msgstr "Проверка FakeIP"
@@ -1290,7 +1290,7 @@ msgid "Fastest"
 msgstr "Самый быстрый"
 
 msgid "Fastest first (by recent response time)"
-msgstr ""
+msgstr "Сначала быстрые (по недавнему времени ответа)"
 
 msgid "Fastest, avoiding loss"
 msgstr "Самый быстрый с учётом потерь"
@@ -1299,10 +1299,10 @@ msgid "Fastest: the lowest delay. Avoiding loss: delay and packet loss together.
 msgstr "Самый быстрый: наименьшая задержка. С учётом потерь: задержка и потери пакетов вместе. Балансировка: устройства распределяются между лучшими серверами, каждое остаётся на своём. Проверка потерь скачивает 50–65 МБ в сутки на правило (раз в 30 минут) — учтите это при лимите трафика"
 
 msgid "File loaded into the editor:"
-msgstr ""
+msgstr "Файл загружен в редактор:"
 
 msgid "Filter mode"
-msgstr ""
+msgstr "Режим фильтра"
 
 msgid "Find a mask"
 msgstr "Подобрать маску"
@@ -1323,13 +1323,13 @@ msgid "Fingerprint %s does not pass or hangs with several connections at once, a
 msgstr "Отпечаток %s не проходит или зависает при нескольких соединениях сразу, другой проходит. Похоже на блокировку ТСПУ по отпечатку. Соединения с этим сервером идут именно с этим отпечатком, поэтому страницы могут зависать, когда открывается много соединений сразу. Выберите обход ниже."
 
 msgid "Firewall"
-msgstr ""
+msgstr "Файрвол"
 
 msgid "Fixed IP answers for exact names, one entry per line: either \"IP domain [domain...]\" as in /etc/hosts or \"domain IP [IP...]\". '#' starts a comment. These answers win over FakeIP and DNS rules"
-msgstr ""
+msgstr "Статические ответы IP для точных имён, по одной записи на строку: «IP домен [домен...]» как в /etc/hosts или «домен IP [IP...]». '#' начинает комментарий. Эти ответы имеют приоритет над FakeIP и правилами DNS"
 
 msgid "Flow override is only valid for clients of a vless server"
-msgstr ""
+msgstr "Переопределение flow допустимо только у клиентов vless-сервера"
 
 msgid "For a Tor server given as JSON: bridges (obfs4), a program of its own, extra arguments. They run as root, so turn it on only for a JSON you trust. Servers of a subscription never get this"
 msgstr "Для сервера Tor, заданного в JSON: мосты (obfs4), своя программа, дополнительные аргументы. Они работают от root, поэтому включайте только для JSON, которому доверяете. Серверы подписки этого не получают никогда"
@@ -1341,7 +1341,7 @@ msgid "For mixed/http/socks/trusttunnel/mieru this is the exact login: A-Za-z0-9
 msgstr ""
 
 msgid "Format"
-msgstr ""
+msgstr "Формат"
 
 msgid "Found a mask: %s"
 msgstr "Найдена маска: %s"
@@ -1374,34 +1374,34 @@ msgid "fully routed IPs: %d"
 msgstr "IP целиком: %d"
 
 msgid "General"
-msgstr ""
+msgstr "Основное"
 
 msgid "Generate"
 msgstr "Создать"
 
 msgid "Generated credentials are written on Save & Apply; links carry the public address."
-msgstr ""
+msgstr "Учётные данные генерируются и записываются при «Сохранить и применить»; в ссылках указывается публичный адрес."
 
 msgid "Get global check"
 msgstr "Получить глобальную проверку"
 
 msgid "Give a domain name, such as example.com or .example.com"
-msgstr ""
+msgstr "Укажите имя домена, например example.com или .example.com"
 
 msgid "Give at least one domain for this DNS rule (Domains or Domain text)"
-msgstr ""
+msgstr "Укажите хотя бы один домен для этого правила DNS (Домены или Домены текстом)"
 
 msgid "Give at most 4 DNS servers for this DNS rule"
-msgstr ""
+msgstr "Укажите не более 4 DNS-серверов для этого правила DNS"
 
 msgid "Give from 1 to 4 bootstrap IP addresses"
-msgstr ""
+msgstr "Укажите от 1 до 4 IP-адресов bootstrap DNS"
 
 msgid "Give from 1 to 4 DNS servers"
-msgstr ""
+msgstr "Укажите от 1 до 4 DNS-серверов"
 
 msgid "Give from 1 to 4 DNS servers for this DNS rule"
-msgstr ""
+msgstr "Укажите от 1 до 4 DNS-серверов для этого правила DNS"
 
 msgid "Global check"
 msgstr "Глобальная проверка"
@@ -1413,7 +1413,7 @@ msgid "Header %d"
 msgstr "Заголовок %d"
 
 msgid "Hexadecimal, even length up to 16 digits; auto-generated when empty"
-msgstr ""
+msgstr "Шестнадцатеричное число чётной длины до 16 цифр; генерируется, если пусто"
 
 msgid "Hide links"
 msgstr "Скрыть ссылки"
@@ -1440,7 +1440,7 @@ msgid "HTTP error"
 msgstr "Ошибка HTTP"
 
 msgid "HTTP/2 over TCP, HTTP/3 over QUIC (UDP), or both listeners"
-msgstr ""
+msgstr "HTTP/2 через TCP, HTTP/3 через QUIC (UDP) или оба слушателя"
 
 msgid "If %s is the device you are on now, set its DNS to automatic; if it is automatic already, the router hands out that server: look at the DHCP and IPv6 settings of the router. If it is a DNS filter of your home (AdGuard Home, Pi-hole), give it the router as its only upstream server."
 msgstr "Если %s — это устройство, на котором вы сейчас, включите на нём автоматический DNS; если он уже автоматический, этот сервер раздаёт роутер: проверьте его настройки DHCP и IPv6. Если это домашний DNS-фильтр (AdGuard Home, Pi-hole), укажите в нём роутер как единственный вышестоящий (upstream) сервер."
@@ -1452,19 +1452,19 @@ msgid "If the server does not answer, it is tried through another server of your
 msgstr "Если сервер не ответит, он будет проверен через другой ваш сервер — его владелец сможет увидеть адрес этого."
 
 msgid "Import and apply"
-msgstr ""
+msgstr "Импортировать и применить"
 
 msgid "Import applied successfully"
-msgstr ""
+msgstr "Импорт успешно применён"
 
 msgid "Import settings from another configuration"
-msgstr ""
+msgstr "Импорт настроек из другой конфигурации"
 
 msgid "Import these converted settings from /etc/config/podkop into Prohod now? The original file stays untouched and the current Prohod settings are backed up."
-msgstr ""
+msgstr "Импортировать сейчас эти конвертированные настройки из /etc/config/podkop в Prohod? Исходный файл не меняется, а текущие настройки Prohod копируются в резервную копию."
 
 msgid "Import was not applied"
-msgstr ""
+msgstr "Импорт не был применён"
 
 msgid "In all"
 msgstr "Всего"
@@ -1473,13 +1473,13 @@ msgid "In order"
 msgstr "По порядку"
 
 msgid "In order (fallback to the next)"
-msgstr ""
+msgstr "По порядку (с переходом к следующему при сбое)"
 
 msgid "In order: a row is used only while nothing before it answers. The others choose among the servers of all the rows together, and Directly or Block comes last. Loss is checked only while the rule goes through its fallbacks, as often as the tab Servers says"
 msgstr "По порядку: строка используется, пока не отвечает ни одна строка выше. Остальные режимы выбирают среди серверов всех строк вместе, а «Напрямую» или «Блокировать» берётся последней. Потери проверяются, только пока правило идёт через запасные; как часто, задаётся на вкладке «Серверы»"
 
 msgid "In order: each server is asked in its turn when the ones before it do not answer. Fastest first: servers with the shortest recent response times are asked first"
-msgstr ""
+msgstr "По порядку: серверы опрашиваются по очереди, если предыдущие не ответили. Сначала быстрые: первыми опрашиваются серверы с наименьшим недавним временем ответа"
 
 msgid "In the balance: %d devices"
 msgstr "В балансировке, устройств: %d"
@@ -1503,46 +1503,46 @@ msgid "in use, chosen by hand"
 msgstr "используется, выбран вручную"
 
 msgid "Include regex"
-msgstr ""
+msgstr "Regex включения"
 
 msgid "Include: names matching Include regex"
-msgstr ""
+msgstr "Включить: имена, подходящие под regex включения"
 
 msgid "Incoming through a port forward"
 msgstr "Входящие через проброс порта"
 
 msgid "Inherit from server"
-msgstr ""
+msgstr "Наследовать от сервера"
 
 msgid "Inherit uses the server's routing_mode; direct or section routes only this account's connections (matched by sing-box auth_user)."
-msgstr ""
+msgstr "«Наследовать» берёт routing_mode сервера; direct или section направляют только соединения этого аккаунта (по полю auth_user в sing-box)."
 
 msgid "Interface"
 msgstr "Интерфейс"
 
 msgid "Interface name: 1-15 characters from A-Z, a-z, 0-9, _ . : @ -"
-msgstr ""
+msgstr "Имя интерфейса: от 1 до 15 символов из A-Z, a-z, 0-9, _ . : @ -"
 
 msgid "Interfaces to open on"
-msgstr ""
+msgstr "Интерфейсы, на которых открывать порт"
 
 msgid "invalid base64 in mieru:// link"
-msgstr ""
+msgstr "неверная кодировка base64 в ссылке mieru://"
 
 msgid "Invalid DNS server format. Examples: 8.8.8.8, [2001:4860:4860::8888]:853, dns.example.com or dns.example.com/nicedns for DoH"
 msgstr "Неверный формат DNS-сервера. Примеры: 8.8.8.8, [2001:4860:4860::8888]:853, dns.example.com или dns.example.com/nicedns для DoH"
 
 msgid "Invalid DNS server host"
-msgstr ""
+msgstr "Неверный хост DNS-сервера"
 
 msgid "Invalid DNS server host or port"
-msgstr ""
+msgstr "Неверный хост или порт DNS-сервера"
 
 msgid "Invalid domain address"
 msgstr "Неверный домен"
 
 msgid "Invalid domain name: %s"
-msgstr ""
+msgstr "Неверное имя домена: %s"
 
 msgid "invalid escape in the user"
 msgstr "неверное экранирование в имени пользователя"
@@ -1560,7 +1560,7 @@ msgid "Invalid IPv6 address"
 msgstr "Неверный адрес IPv6"
 
 msgid "Invalid IPv6 address in brackets"
-msgstr ""
+msgstr "Неверный IPv6-адрес в скобках"
 
 msgid "Invalid JSON format"
 msgstr "Неверный формат JSON"
@@ -1569,13 +1569,13 @@ msgid "Invalid path format. Path must start with \"/\" and contain valid charact
 msgstr "Неверный формат пути. Путь должен начинаться с \"/\" и содержать допустимые символы"
 
 msgid "invalid port in the port parameter"
-msgstr ""
+msgstr "неверный порт в параметре port"
 
 msgid "Invalid port or range"
-msgstr ""
+msgstr "Неверный порт или диапазон"
 
 msgid "invalid profile"
-msgstr ""
+msgstr "неверный профиль"
 
 msgid "invalid server address"
 msgstr "неверный адрес сервера"
@@ -1665,10 +1665,10 @@ msgid "Keep the fingerprint, split the TLS record"
 msgstr "Сохранить отпечаток, раздробить запись TLS"
 
 msgid "Keys are generated on Save & Apply; links carry the matching client encryption setting automatically. Works with flow without TLS or over TLS/Reality."
-msgstr ""
+msgstr "Ключи генерируются при «Сохранить и применить»; ссылки автоматически получают соответствующий параметр encryption клиента. Работает с flow без TLS или поверх TLS/Reality."
 
 msgid "Label"
-msgstr ""
+msgstr "Название"
 
 msgid "Last check: %s, %s"
 msgstr "Последняя проверка: %s, %s"
@@ -1773,25 +1773,25 @@ msgid "Link or subscription"
 msgstr "Ссылка или подписка"
 
 msgid "link(s)"
-msgstr ""
+msgstr "ссылок"
 
 msgid "Links"
-msgstr ""
+msgstr "Ссылки"
 
 msgid "Links come from saved settings. Empty keys or missing public address: fill public_address or override above, Save & Apply, then press Reload links."
-msgstr ""
+msgstr "Ссылки строятся из сохранённых настроек. Если ключи пусты или нет публичного адреса: заполните public_address или укажите адрес выше, нажмите «Сохранить и применить», затем «Обновить ссылки»."
 
 msgid "List Update Frequency"
 msgstr "Частота обновления списков"
 
 msgid "Listen address"
-msgstr ""
+msgstr "Адрес прослушивания"
 
 msgid "Listen address must be an IP address, for example 0.0.0.0 or ::"
-msgstr ""
+msgstr "Адрес прослушивания должен быть IP-адресом, например 0.0.0.0 или ::"
 
 msgid "Listen port"
-msgstr ""
+msgstr "Порт прослушивания"
 
 msgid "Lists"
 msgstr "Списки"
@@ -1800,19 +1800,19 @@ msgid "lists by link: %d"
 msgstr "списки по ссылке: %d"
 
 msgid "Loading links..."
-msgstr ""
+msgstr "Загрузка ссылок…"
 
 msgid "local file"
-msgstr ""
+msgstr "локальный файл"
 
 msgid "Log Level"
 msgstr "Уровень логов"
 
 msgid "Login and password (user:password@) are not allowed in a DNS server address"
-msgstr ""
+msgstr "Логин и пароль (user:password@) не допускаются в адресе DNS-сервера"
 
 msgid "Login: 1-64 characters from A-Z, a-z, 0-9, dot, underscore, @ or hyphen"
-msgstr ""
+msgstr "Логин: 1-64 символа из A-Z, a-z, 0-9, точки, подчёркивания, @ или дефиса"
 
 msgid "Loss"
 msgstr "Потери"
@@ -1854,19 +1854,19 @@ msgid "Memory Usage"
 msgstr "Использование памяти"
 
 msgid "Mieru listeners use TCP by default or UDP; mieru uses native encryption, not TLS"
-msgstr ""
+msgstr "Слушатели Mieru используют TCP по умолчанию или UDP; в mieru применяется собственное шифрование, а не TLS"
 
 msgid "Mieru MTU (optional)"
-msgstr ""
+msgstr "MTU Mieru (необязательно)"
 
 msgid "Mieru transport"
-msgstr ""
+msgstr "Транспорт Mieru"
 
 msgid "mieru:// must be followed by base64 of the client config"
-msgstr ""
+msgstr "после mieru:// должна идти строка client config в base64"
 
 msgid "Migrate from /etc/config/podkop on router"
-msgstr ""
+msgstr "Перенести из /etc/config/podkop на роутере"
 
 msgid "missing method and password"
 msgstr "нет метода и пароля"
@@ -1899,16 +1899,16 @@ msgid "More: %d. See Diagnostics → View logs"
 msgstr "Ещё: %d, см. Диагностика → Посмотреть логи"
 
 msgid "mtu must be a number from 1 to 65535"
-msgstr ""
+msgstr "mtu должен быть числом от 1 до 65535"
 
 msgid "MTU must be from 576 to 65535"
-msgstr ""
+msgstr "MTU должен быть от 576 до 65535"
 
 msgid "Must be a number in the range of 50 - 1000"
 msgstr "Должно быть числом от 50 до 1000"
 
 msgid "must be tt://? followed by base64url settings"
-msgstr ""
+msgstr "должно быть tt://? с последующими настройками в base64url"
 
 msgid "must not contain spaces"
 msgstr "не должна содержать пробелов"
@@ -1923,7 +1923,7 @@ msgid "Name"
 msgstr "Название"
 
 msgid "Name / login"
-msgstr ""
+msgstr "Имя / логин"
 
 msgid "Name at the provider: %s"
 msgstr "Название у провайдера: %s"
@@ -1935,10 +1935,10 @@ msgid "Name does not contain"
 msgstr "Имя не содержит"
 
 msgid "Name prefix"
-msgstr ""
+msgstr "Префикс имени"
 
 msgid "Name suffix"
-msgstr ""
+msgstr "Суффикс имени"
 
 msgid "Name the user a client on the router runs as (the packages of OpenWrt: transmission, aria2), and all the traffic of that user is treated as BitTorrent by the mode above: left alone past prohod (the addresses of the lists too), blocked, or sent through the rule. A client that runs as root cannot be told apart"
 msgstr "Укажите пользователя, от имени которого на роутере работает клиент (в пакетах OpenWrt: transmission, aria2), и весь трафик этого пользователя будет обрабатываться как BitTorrent по режиму выше: пойдёт мимо prohod (в том числе к адресам из списков), будет заблокирован или пойдёт через правило. Клиент, запущенный от root, отличить нельзя"
@@ -1959,13 +1959,13 @@ msgid "Nearly every program of the router runs as root: it cannot be told apart"
 msgstr "От root работает почти всё на роутере: его трафик отличить нельзя"
 
 msgid "needs a user name and a password before @"
-msgstr ""
+msgstr "требуется имя пользователя и пароль перед @"
 
 msgid "needs the profile parameter (?profile=...)"
-msgstr ""
+msgstr "нужен параметр profile (?profile=...)"
 
 msgid "needs the same non-zero number of port and protocol parameters"
-msgstr ""
+msgstr "нужно одинаковое ненулевое количество параметров port и protocol"
 
 msgid "neither method:password@server nor base64 of it"
 msgstr "нет ни method:password@сервер, ни base64 этой строки"
@@ -1980,13 +1980,13 @@ msgid "Network interfaces"
 msgstr "Сетевые интерфейсы"
 
 msgid "Network/device names (e.g. wan, br-lan); empty allows the port from every interface when Open ports is on"
-msgstr ""
+msgstr "Имена сетевых интерфейсов/устройств (например wan, br-lan); пустое поле при включённом «Открывать порты» разрешает порт со всех интерфейсов"
 
 msgid "New connections through %s may hang for a couple of minutes after the check starts."
 msgstr "Новые соединения через %s могут подвисать на пару минут после начала проверки."
 
 msgid "Newline-separated domain suffixes; // starts a comment. At least one domain in Domains or Domain text is needed"
-msgstr ""
+msgstr "Суффиксы доменов через перенос строки; // начинает комментарий. Нужен хотя бы один домен в полях «Домены» или «Домены текстом»"
 
 msgid "Next check: %s"
 msgstr "Следующая проверка: %s"
@@ -2010,7 +2010,7 @@ msgid "no answer from %s"
 msgstr "нет ответа от %s"
 
 msgid "No answer from prohod: is the service running?"
-msgstr ""
+msgstr "Нет ответа от prohod: служба запущена?"
 
 msgid "no answer in %d s"
 msgstr "нет ответа за %d с"
@@ -2022,7 +2022,7 @@ msgid "No BitTorrent traffic seen yet"
 msgstr "Трафика BitTorrent пока не было"
 
 msgid "No clients to show for this server."
-msgstr ""
+msgstr "Для этого сервера пока нет клиентов."
 
 msgid "no connection in %d s"
 msgstr "нет соединения за %d с"
@@ -2031,7 +2031,7 @@ msgid "No DNS question of this browser came to the router, and the router cannot
 msgstr "Ни один DNS-запрос этого браузера не пришёл на роутер, и роутер не знает почему. Обычные причины: защищённый DNS в самом браузере или телефоне (выключите его); домашний DNS-сервер, AdGuard Home или Pi-hole, который не спрашивает роутер (укажите в нём роутер как единственный вышестоящий (upstream) сервер); или страница открыта снаружи, через Tailscale или другой VPN: тогда дома всё может быть в порядке."
 
 msgid "No DNS rules yet: press Add"
-msgstr ""
+msgstr "Правил DNS пока нет: нажмите «Добавить»"
 
 msgid "No DNS server answered, so the address of the server is not known. This says nothing about the server itself: check the DNS servers (Settings → DNS)."
 msgstr "Ни один DNS-сервер не ответил, поэтому адрес сервера неизвестен. О самом сервере это ничего не говорит: проверьте DNS-серверы (Настройки → DNS)."
@@ -2106,7 +2106,7 @@ msgid "no secure connection in %d s"
 msgstr "нет защищённого соединения за %d с"
 
 msgid "no server"
-msgstr ""
+msgstr "нет сервера"
 
 msgid "no server answers"
 msgstr "ни один сервер не отвечает"
@@ -2139,7 +2139,7 @@ msgid "No servers: the rule does nothing"
 msgstr "Нет серверов: правило не действует"
 
 msgid "No summary in the answer"
-msgstr ""
+msgstr "В ответе нет сводки"
 
 msgid "no TLS"
 msgstr "нет TLS"
@@ -2148,22 +2148,22 @@ msgid "No treatment"
 msgstr "Без обхода"
 
 msgid "No VPN client yet: add a client for a server, Save & Apply, and credentials are generated automatically."
-msgstr ""
+msgstr "Клиентов VPN пока нет: добавьте клиента для сервера и нажмите «Сохранить и применить» — учётные данные сгенерируются автоматически."
 
 msgid "No VPN server yet: press Add. A new server is off until you turn it on and apply."
-msgstr ""
+msgstr "VPN-серверов пока нет: нажмите «Добавить». Новый сервер выключен, пока вы его не включите и не примените."
 
 msgid "No whitelisted name lifted the limit on this server. The network may limit by address too, where masking does not help."
 msgstr "Ни одно имя из белого списка не сняло лимит на этом сервере. Сеть может резать и по адресу — тогда маскировка не поможет."
 
 msgid "none"
-msgstr ""
+msgstr "нет"
 
 msgid "none (no TLS)"
-msgstr ""
+msgstr "нет (без TLS)"
 
 msgid "None (or server default)"
-msgstr ""
+msgstr "Нет (или настройка сервера по умолчанию)"
 
 msgid "None now: prohod does not run, or the router did not answer"
 msgstr "Сейчас её нет: prohod не работает или роутер не ответил"
@@ -2274,7 +2274,7 @@ msgid "Nothing yet: press Add and paste a subscription or a link"
 msgstr "Пока ничего нет: нажмите «Добавить» и вставьте подписку или ссылку"
 
 msgid "Nothing yet: press Add and paste a WireGuard or AmneziaWG .conf profile"
-msgstr ""
+msgstr "Пока пусто: нажмите «Добавить» и вставьте профиль .conf WireGuard или AmneziaWG"
 
 msgid "ok"
 msgstr "норма"
@@ -2301,7 +2301,7 @@ msgid "One request passes, the requests after it do not. It looks like a limit o
 msgstr "Один запрос проходит, следующие за ним — нет. Похоже на ограничение сервера или линии."
 
 msgid "One routing section's servers"
-msgstr ""
+msgstr "Серверы одной секции маршрутизации"
 
 msgid "only %s"
 msgstr "только %s"
@@ -2319,7 +2319,7 @@ msgid "Only directly, chosen by hand"
 msgstr "Только напрямую, выбрано вручную"
 
 msgid "Only enabled clients of an enabled server are written into the sing-box inbound"
-msgstr ""
+msgstr "В inbound sing-box записываются только включённые клиенты включённого сервера"
 
 msgid "only for a server reached directly"
 msgstr "только для сервера, к которому подключаются напрямую"
@@ -2346,13 +2346,13 @@ msgid "Only what prohod takes"
 msgstr "Только то, что берёт prohod"
 
 msgid "Open links viewer / copy / download"
-msgstr ""
+msgstr "Открыть просмотр / копирование / скачивание ссылок"
 
 msgid "Open port"
-msgstr ""
+msgstr "Открытый порт"
 
 msgid "Open ports in Prohod firewall"
-msgstr ""
+msgstr "Открывать порты в файрволе Prohod"
 
 msgid "Open the guide"
 msgstr "Открыть руководство"
@@ -2385,7 +2385,7 @@ msgid "Outbound JSON: %s"
 msgstr "Outbound JSON: %s"
 
 msgid "Outbound types never taken from this subscription, e.g. hysteria2 or vmess. Applied before the name filters above and before the filters of a rule"
-msgstr ""
+msgstr "Типы outbound, которые не берутся из этой подписки, например hysteria2 или vmess. Применяется до фильтров имён выше и до фильтров правила"
 
 msgid "Outbounds checks"
 msgstr "Проверка серверов"
@@ -2394,22 +2394,22 @@ msgid "Output Network Interface"
 msgstr "Выходной сетевой интерфейс"
 
 msgid "Override patch (JSON)"
-msgstr ""
+msgstr "Патч переопределения (JSON)"
 
 msgid "Override patch is not valid JSON: %s"
-msgstr ""
+msgstr "Патч переопределения не является корректным JSON: %s"
 
 msgid "Override patch must be a JSON object"
-msgstr ""
+msgstr "Патч переопределения должен быть JSON-объектом"
 
 msgid "Override patch must not contain the top-level key detour"
-msgstr ""
+msgstr "Патч переопределения не должен содержать ключ верхнего уровня detour"
 
 msgid "Override patch must not contain the top-level key type"
-msgstr ""
+msgstr "Патч переопределения не должен содержать ключ верхнего уровня type"
 
 msgid "Override section"
-msgstr ""
+msgstr "Секция переопределения"
 
 msgid "own domains"
 msgstr "свои домены"
@@ -2430,7 +2430,7 @@ msgid "Pages requested through each server, one per round, to measure its delay.
 msgstr "Страницы, которые prohod запрашивает через каждый сервер, чтобы измерить задержку, — по одной за проверку. Берите страницы разных компаний: тогда одна медленная не повлияет на выбор. Сервер, через который не ответили две страницы, считается недоступным"
 
 msgid "Password"
-msgstr ""
+msgstr "Пароль"
 
 msgid "Past prohod"
 msgstr "Мимо prohod"
@@ -2439,10 +2439,10 @@ msgid "Past prohod (default)"
 msgstr "Мимо prohod (по умолчанию)"
 
 msgid "Paste or load a configuration to import first"
-msgstr ""
+msgstr "Сначала вставьте или загрузите конфигурацию для импорта"
 
 msgid "Paste the WireGuard or AmneziaWG .conf file ([Interface] and [Peer]). DNS lines are ignored (prohod manages DNS itself); PreUp/PostUp/PreDown/PostDown script hooks are refused"
-msgstr ""
+msgstr "Вставьте файл .conf WireGuard или AmneziaWG ([Interface] и [Peer]). Строки DNS игнорируются (Prohod сам управляет DNS); скриптовые хуки PreUp/PostUp/PreDown/PostDown не выполняются и отклоняются"
 
 msgid "Path cannot be empty"
 msgstr "Путь не может быть пустым"
@@ -2463,49 +2463,49 @@ msgid "Pending"
 msgstr "Ожидает запуска"
 
 msgid "Port %s is reserved by Prohod (DNS, Clash API or transparent proxy)"
-msgstr ""
+msgstr "Порт %s зарезервирован Prohod (DNS, Clash API или прозрачный прокси)"
 
 msgid "Port %s is reserved by Prohod (DNS, Clash API, transparent proxy or a mixed proxy)"
-msgstr ""
+msgstr "Порт %s зарезервирован Prohod (DNS, Clash API, прозрачный прокси или mixed-прокси)"
 
 msgid "Port must be a whole number from 1 to 65535"
-msgstr ""
+msgstr "Порт должен быть целым числом от 1 до 65535"
 
 msgid "Port must be from 1 to 65535"
-msgstr ""
+msgstr "Порт должен быть от 1 до 65535"
 
 msgid "Ports must be numbers or text"
-msgstr ""
+msgstr "Порты должны задаваться числами или текстом"
 
 msgid "Ports or ranges, e.g. 443 or 8000-9000, separated by commas or entered one per line. Together with lists: traffic goes to the rule only when it matches BOTH the lists and a port. With no lists: traffic of Only for devices (or of all devices) to these ports goes to the rule. Overlapping and adjacent entries are merged"
-msgstr ""
+msgstr "Порты или диапазоны, например 443 или 8000-9000, через запятую или по одному в строке. Вместе со списками трафик идёт в правило только при совпадении И списков, И порта. Без списков в правило идёт трафик выбранных устройств (или всех устройств) на эти порты. Пересекающиеся и соседние диапазоны объединяются"
 
 msgid "ports: %s"
-msgstr ""
+msgstr "порты: %s"
 
 msgid "Prefer IPv4: IPv6 only for a name without IPv4 (default)"
 msgstr "Предпочитать IPv4: IPv6 только для имени без IPv4 (по умолчанию)"
 
 msgid "Prefix and suffix must not contain line breaks"
-msgstr ""
+msgstr "Префикс и суффикс не должны содержать переносы строк"
 
 msgid "Prefix and suffix together are longer than 128 characters"
-msgstr ""
+msgstr "Префикс и суффикс вместе длиннее 128 символов"
 
 msgid "preliminary: too few probes yet"
 msgstr "предварительно: проб пока мало"
 
 msgid "Preview passed — settings were not changed"
-msgstr ""
+msgstr "Превью прошло — настройки не изменены"
 
 msgid "Previous mode of Hysteria2"
 msgstr "Прежний режим Hysteria2"
 
 msgid "Previous settings were restored automatically"
-msgstr ""
+msgstr "Прежние настройки восстановлены автоматически"
 
 msgid "Profile"
-msgstr ""
+msgstr "Профиль"
 
 msgid "Prohod checks"
 msgstr "Проверка prohod"
@@ -2574,7 +2574,7 @@ msgid "Prohod listens for the DNS of the LAN and the transparent proxy"
 msgstr "Prohod принимает DNS-запросы локальной сети и соединения прозрачного прокси"
 
 msgid "Prohod rules (with fallback)"
-msgstr ""
+msgstr "Правила Prohod (с резервным вариантом)"
 
 msgid "prohod runs with the previous settings: the last changes were refused. %s"
 msgstr "prohod работает на прежних настройках: последние изменения не приняты. %s"
@@ -2586,13 +2586,13 @@ msgid "Prohod runs, but routes nothing yet: no rule has a server, the settings c
 msgstr "prohod запущен, но пока ничего не направляет: ни у одного правила нет сервера, настройки нельзя использовать или sing-box не запустился. Что именно, написано вверху вкладки «Дашборд»."
 
 msgid "prohod server_links did not return a list"
-msgstr ""
+msgstr "prohod server_links не вернул список"
 
 msgid "prohod server_links failed"
-msgstr ""
+msgstr "prohod server_links завершился ошибкой"
 
 msgid "prohod server_links failed (code %s)"
-msgstr ""
+msgstr "prohod server_links завершился ошибкой (код %s)"
 
 msgid "Prohod Settings"
 msgstr "Настройки prohod"
@@ -2610,13 +2610,13 @@ msgid "Protocol"
 msgstr "Протокол"
 
 msgid "protocol must be TCP or UDP"
-msgstr ""
+msgstr "протокол должен быть TCP или UDP"
 
 msgid "Protocols"
 msgstr "Протоколы"
 
 msgid "Public address (domain or IP)"
-msgstr ""
+msgstr "Публичный адрес (домен или IP)"
 
 msgid "Public lists of masks"
 msgstr "Открытые списки масок"
@@ -2625,7 +2625,7 @@ msgid "Put this rule above “%s”"
 msgstr "Поставить это правило выше «%s»"
 
 msgid "Query parameters (?...) are not supported in DoH URLs by sing-box: use the path without a query"
-msgstr ""
+msgstr "Параметры запроса (?...) в DoH URL не поддерживаются sing-box: укажите путь без строки запроса"
 
 msgid "queued"
 msgstr "в очереди"
@@ -2634,46 +2634,46 @@ msgid "Queued: %d"
 msgstr "В очереди: %d"
 
 msgid "QUIC DNS is not included in this build: use udp://, tcp://, tls:// or https://"
-msgstr ""
+msgstr "QUIC DNS не входит в эту сборку: используйте udp://, tcp://, tls:// или https://"
 
 msgid "RE2 patterns matched against the server name, one per line (at most 16, 512 bytes each): used in Include mode. Empty matches every name"
-msgstr ""
+msgstr "Шаблоны RE2 для сравнения с именем сервера, по одному в строке (не более 16, до 512 байт каждый): используются в режиме «Включить». Пустой список соответствует любому имени"
 
 msgid "RE2 patterns, one per line (at most 16, 512 bytes each): a name matching any of them is dropped in Exclude mode"
-msgstr ""
+msgstr "Шаблоны RE2, по одному в строке (не более 16, до 512 байт каждый): в режиме «Исключить» убираются имена, подходящие под любой шаблон"
 
 msgid "Reach DNS through a route section"
-msgstr ""
+msgstr "Направлять DNS через секцию маршрута"
 
 msgid "Reading /etc/config/podkop on the router (preview only)…"
-msgstr ""
+msgstr "Чтение /etc/config/podkop на роутере (только превью)…"
 
 msgid "Reading current settings…"
-msgstr ""
+msgstr "Чтение текущих настроек…"
 
 msgid "Ready"
 msgstr "Готов"
 
 msgid "Ready. Export a backup or paste/load a configuration to check it first."
-msgstr ""
+msgstr "Готово. Экспортируйте резервную копию или вставьте/загрузите конфигурацию для проверки."
 
 msgid "Reality (recommended for VLESS)"
-msgstr ""
+msgstr "Reality (рекомендуется для VLESS)"
 
 msgid "Reality handshake port"
-msgstr ""
+msgstr "Порт Reality handshake"
 
 msgid "Reality handshake server"
-msgstr ""
+msgstr "Сервер Reality handshake"
 
 msgid "Reality private key"
-msgstr ""
+msgstr "Приватный ключ Reality"
 
 msgid "Reality public key"
-msgstr ""
+msgstr "Публичный ключ Reality"
 
 msgid "Reality short_id"
-msgstr ""
+msgstr "Reality short_id"
 
 msgid "Received"
 msgstr "Получено"
@@ -2694,16 +2694,16 @@ msgid "Regional options cannot be used together"
 msgstr "Нельзя использовать несколько региональных опций одновременно"
 
 msgid "Reload links"
-msgstr ""
+msgstr "Обновить ссылки"
 
 msgid "Reload page"
-msgstr ""
+msgstr "Перезагрузить страницу"
 
 msgid "Reload without the cache"
 msgstr "Перезагрузить без кэша"
 
 msgid "Remote port of the handshake target (default 443)"
-msgstr ""
+msgstr "Удалённый порт цели handshake (по умолчанию 443)"
 
 msgid "Remove them"
 msgstr "Удалить"
@@ -2712,13 +2712,13 @@ msgid "Remove treatment"
 msgstr "Убрать обход"
 
 msgid "Rename servers"
-msgstr ""
+msgstr "Переименовать серверы"
 
 msgid "replies %s"
 msgstr "отвечает %s"
 
 msgid "Required for section mode; optional fallback target in rules mode. In rules mode a direct or block rule is also allowed as fallback."
-msgstr ""
+msgstr "Обязательно для режима section; необязательная цель fallback в режиме rules. В режиме rules в качестве fallback допускается правило direct или block."
 
 msgid "Resolve real IP for routing"
 msgstr "Разрешение реальных IP-адресов"
@@ -2727,10 +2727,10 @@ msgid "Restart prohod"
 msgstr "Перезапустить Prohod"
 
 msgid "Route section for DNS"
-msgstr ""
+msgstr "Секция маршрута для DNS"
 
 msgid "Route section for these DNS servers"
-msgstr ""
+msgstr "Секция маршрута для этих DNS-серверов"
 
 msgid "Router DNS is not routed through prohod"
 msgstr "DNS роутера не проходит через prohod"
@@ -2739,7 +2739,7 @@ msgid "Router DNS is routed through prohod"
 msgstr "DNS роутера проходит через prohod"
 
 msgid "Routing & Links"
-msgstr ""
+msgstr "Маршрутизация и ссылки"
 
 msgid "Routing Excluded IPs"
 msgstr "Исключённые из маршрутизации IP-адреса"
@@ -2748,13 +2748,13 @@ msgid "Routing mark"
 msgstr "Метка маршрутизации"
 
 msgid "Routing mode for server clients"
-msgstr ""
+msgstr "Режим маршрутизации клиентов сервера"
 
 msgid "Routing override"
-msgstr ""
+msgstr "Переопределение маршрутизации"
 
 msgid "Routing section (target or fallback)"
-msgstr ""
+msgstr "Секция маршрутизации (цель или fallback)"
 
 msgid "Rule “%s”"
 msgstr "Правило «%s»"
@@ -2772,10 +2772,10 @@ msgid "Rule “%s”: this server is chosen by hand."
 msgstr "Правило «%s»: этот сервер выбран вручную."
 
 msgid "Rule section whose server selector this client uses in section mode"
-msgstr ""
+msgstr "Секция правила, чей выбор серверов использует этот клиент в режиме section"
 
 msgid "Rule section's servers"
-msgstr ""
+msgstr "Серверы секции правила"
 
 msgid "Rules"
 msgstr "Правила"
@@ -2796,7 +2796,7 @@ msgid "Rules mangle output exist"
 msgstr "Правила mangle output существуют"
 
 msgid "Rules pattern => replacement, one per line (at most 32). Pattern is an RE2 regular expression; replacement uses Go expansion ($1 for group 1, $$ for a literal $). Rules run in order before prefix and suffix"
-msgstr ""
+msgstr "Правила «шаблон => замена», по одному в строке (не более 32). Шаблон — регулярное выражение RE2; в замене действует подстановка Go ($1 для группы 1, $$ для буквального $). Правила выполняются по порядку до префикса и суффикса"
 
 msgid "Rules proxy counters"
 msgstr "Счётчики правил proxy"
@@ -2805,16 +2805,16 @@ msgid "Rules proxy exist"
 msgstr "Правила прокси существуют"
 
 msgid "rules: Prohod domain/list rules apply to matched names, unmatched go to fallback (routing_section) or direct. direct: all client traffic goes direct. section: all client traffic goes to one rule's servers."
-msgstr ""
+msgstr "rules: к совпадающим именам применяются правила доменов/списков Prohod, остальное идёт в fallback (routing_section) или напрямую. direct: весь трафик клиентов напрямую. section: весь трафик клиентов идёт к серверам одной секции правила."
 
 msgid "Run Check preview for the current text and format before importing. Nothing was changed."
-msgstr ""
+msgstr "Перед импортом выполните «Проверить (превью)» для текущего текста и формата. Ничего не изменено."
 
 msgid "run Check preview next."
-msgstr ""
+msgstr "затем выполните «Проверить (превью)»."
 
 msgid "Run Check preview on this exact text and format first. Nothing was changed."
-msgstr ""
+msgstr "Сначала выполните «Проверить (превью)» для этого точного текста и формата. Ничего не изменено."
 
 msgid "Run Diagnostic"
 msgstr "Запустить диагностику"
@@ -2844,25 +2844,25 @@ msgid "secure connection…"
 msgstr "защищённое соединение…"
 
 msgid "Security"
-msgstr ""
+msgstr "Защита"
 
 msgid "Security & TLS"
-msgstr ""
+msgstr "Защита и TLS"
 
 msgid "Select a predefined list for routing"
 msgstr "Выберите предопределенный список для маршрутизации"
 
 msgid "Select and copy links, or use Copy / Download. Secrets: do not share publicly."
-msgstr ""
+msgstr "Выделите и скопируйте ссылки или используйте кнопки копирования/скачивания. Секреты: не публикуйте их."
 
 msgid "Select or enter path for the cache file: FakeIP addresses and downloaded lists. Change this ONLY if you know what you are doing"
 msgstr "Выберите или введите путь к файлу кеша: адреса FakeIP и скачанные списки. Изменяйте это, ТОЛЬКО если вы знаете, что делаете"
 
 msgid "Send main DNS through a rule"
-msgstr ""
+msgstr "Отправлять основной DNS через правило"
 
 msgid "Send names matching chosen domains to specific DNS servers without adding a traffic routing rule."
-msgstr ""
+msgstr "Отправлять имена выбранных доменов к заданным DNS-серверам без добавления правила маршрутизации трафика."
 
 msgid "Sent"
 msgstr "Отправлено"
@@ -2910,13 +2910,13 @@ msgid "Server links: %d (%s)"
 msgstr "Ссылок на серверы: %d (%s)"
 
 msgid "Server rows"
-msgstr ""
+msgstr "Строки серверов"
 
 msgid "Servers"
 msgstr "Серверы"
 
 msgid "Servers and domains"
-msgstr ""
+msgstr "Серверы и домены"
 
 msgid "Servers changed: %s"
 msgstr "Серверы изменились: %s"
@@ -2925,13 +2925,13 @@ msgid "Servers changed: when a check last found other servers or names. A new or
 msgstr "Серверы изменились: когда проверка в последний раз нашла другие серверы или имена. Новый порядок не считается. Роутер берёт новые серверы без перезапуска"
 
 msgid "Servers taken from the provider's Clash/mihomo YAML; its rules, DNS and groups are not used"
-msgstr ""
+msgstr "Серверы берутся из Clash/mihomo YAML провайдера; его правила, DNS и группы не используются"
 
 msgid "Servers taken from the provider's sing-box configuration; its rules, DNS and groups are not used"
 msgstr "Серверы взяты из конфигурации sing-box провайдера; её правила, DNS и группы не используются"
 
 msgid "Servers taken from the provider's SIP008 list of Shadowsocks servers"
-msgstr ""
+msgstr "Серверы берутся из списка Shadowsocks SIP008 провайдера"
 
 msgid "Servers taken from the provider's Xray configurations (%d); their rules, DNS and balancers are not used"
 msgstr "Серверы взяты из конфигураций Xray провайдера (%d); их правила, DNS и балансировщики не используются"
@@ -2949,7 +2949,7 @@ msgid "Servers: %d, usable: %d"
 msgstr "Серверов: %d, годных: %d"
 
 msgid "Servers: %s — domain lines: %d"
-msgstr ""
+msgstr "Серверов: %s — доменных строк: %d"
 
 msgid "Service list"
 msgstr "Список сервисов"
@@ -2967,10 +2967,10 @@ msgid "Settings"
 msgstr "Настройки"
 
 msgid "settings after tt://? are empty or not base64"
-msgstr ""
+msgstr "настройки после tt://? пусты или не являются base64"
 
 msgid "settings after tt://? are not base64url"
-msgstr ""
+msgstr "настройки после tt://? не являются base64url"
 
 msgid "Several connections were cut at about %d KB, and none went further. It looks like the DPI limit, but short responses of sites look the same."
 msgstr "Несколько соединений оборвались около %d КБ, и ни одно не прошло дальше. Похоже на лимит ТСПУ, но так же выглядят короткие ответы сайтов."
@@ -2979,13 +2979,13 @@ msgid "Several connections were cut at about %d KB, and none went further. It lo
 msgstr "Несколько соединений оборвались около %d КБ, и ни одно не прошло дальше. Похоже на лимит ТСПУ, но так же выглядят короткие ответы сайтов. Нажмите «Проверить»."
 
 msgid "Shadowsocks method"
-msgstr ""
+msgstr "Метод Shadowsocks"
 
 msgid "Share links and client outbound JSON"
-msgstr ""
+msgstr "Ссылки подключения и client outbound JSON"
 
 msgid "Share links: vless, ss, trojan, socks, http(s), hysteria2, tuic, tt, mierus, and vmess, anytls, hysteria, naive, mieru where the engine has them"
-msgstr ""
+msgstr "Ссылки: vless, ss, trojan, socks, http(s), hysteria2, tuic, tt, mierus, а также vmess, anytls, hysteria, naive, mieru — если их поддерживает ядро"
 
 msgid "Show"
 msgstr "Показать"
@@ -3000,10 +3000,10 @@ msgid "Show the log"
 msgstr "Показать лог"
 
 msgid "Shown in the page and in share link names; the inbound tag always uses the UCI section name"
-msgstr ""
+msgstr "Показывается на странице и в именах ссылок; тег inbound всегда строится по имени секции UCI"
 
 msgid "Shown in the rules and the dashboard"
-msgstr ""
+msgstr "Показывается в правилах и на дашборде"
 
 msgid "since %s"
 msgstr "за %s"
@@ -3036,13 +3036,13 @@ msgid "source deleted"
 msgstr "источник удалён"
 
 msgid "Source format:"
-msgstr ""
+msgstr "Формат источника:"
 
 msgid "Source Network Interface"
 msgstr "Сетевой интерфейс источника"
 
 msgid "Sources"
-msgstr ""
+msgstr "Источники"
 
 msgid "Specify a local IP address to be excluded from routing"
 msgstr "Укажите локальный IP-адрес, который следует исключить из маршрутизации."
@@ -3057,7 +3057,7 @@ msgid "State"
 msgstr "Состояние"
 
 msgid "Static hosts"
-msgstr ""
+msgstr "Статические хосты"
 
 msgid "Static hosts: at most %d lines are allowed"
 msgstr ""
@@ -3084,7 +3084,7 @@ msgid "Subscription"
 msgstr "Подписка"
 
 msgid "Subscription address or local file"
-msgstr ""
+msgstr "Адрес подписки или локальный файл"
 
 msgid "Subscription page"
 msgstr "Страница подписки"
@@ -3105,7 +3105,7 @@ msgid "Supported"
 msgstr "Поддерживаются"
 
 msgid "Supported: Prohod/podkop-experimental format 2, Podkop 0.7, and Forkop 2.0 (common sections). Forkop conversion notes list what was simplified or skipped. Import always makes a backup; a failed apply rolls back automatically."
-msgstr ""
+msgstr "Поддерживаются Prohod/podkop-experimental формата 2, Prohod 0.7 и Forkop 2.0 (основные секции). Заметки конвертации Forkop перечисляют, что упрощено или пропущено. Импорт всегда создаёт резервную копию; при неудачном применении выполняется автоматический откат."
 
 msgid "System information"
 msgstr "Системная информация"
@@ -3120,13 +3120,13 @@ msgid "takes nothing: it has no list"
 msgstr "не берёт ничего: в нём нет списков"
 
 msgid "Target TLS site Reality borrows its handshake from; SNI matches it"
-msgstr ""
+msgstr "TLS-сайт, чей handshake использует Reality; SNI должен совпадать с ним"
 
 msgid "TCP (HTTP/2)"
-msgstr ""
+msgstr "TCP (HTTP/2)"
 
 msgid "TCP (Unprotected DNS over TCP)"
-msgstr ""
+msgstr "TCP (незащищённый DNS через TCP)"
 
 msgid "TCP connects from here, but the server does not answer through another server either. It looks like a fault of the server or its cover."
 msgstr "TCP отсюда подключается, но и через другой сервер ответа нет. Похоже на неисправность сервера или его маскировки."
@@ -3159,10 +3159,10 @@ msgid "Text List"
 msgstr "Текстовый список"
 
 msgid "Text put after each server name after rename. Rule name filters (Name contains) match the final name after rename, prefix and suffix"
-msgstr ""
+msgstr "Текст, добавляемый после имени сервера после переименования. Фильтры имён в правилах («Имя содержит») ищут в итоговом имени после переименования, префикса и суффикса"
 
 msgid "Text put in front of each server name after rename. Prefix and suffix together at most 128 characters"
-msgstr ""
+msgstr "Текст перед именем сервера после переименования. Префикс и суффикс вместе — не более 128 символов"
 
 msgid "The address is not set"
 msgstr "Адрес не указан"
@@ -3186,7 +3186,7 @@ msgid "The answer of the provider to this User-Agent has no servers. In Ask as, 
 msgstr "В ответе провайдера на этот User-Agent нет серверов. Выберите в «Запрашивать как» другое приложение или prohod"
 
 msgid "The backend gave no JSON answer for the import call"
-msgstr ""
+msgstr "Бэкенд не вернул JSON-ответ на вызов импорта"
 
 msgid "The bits 0x100000, 0x200000 and 0x400000 are the marks of prohod"
 msgstr "Биты 0x100000, 0x200000 и 0x400000 заняты метками prohod"
@@ -3240,7 +3240,7 @@ msgid "The deleted source was used by the rules: %s. Their rows show it as delet
 msgstr "Удалённый источник использовался в правилах: %s. Их строки показывают его как удалённый: выберите там другой источник"
 
 msgid "The deleted tunnel was used by the rules: %s. Their rows show it as deleted: choose another source there"
-msgstr ""
+msgstr "Удалённый туннель использовался правилами: %s. В их строках он отмечен как удалённый — выберите там другой источник"
 
 msgid "The device %s asks the DNS server %s, not the router, and a firewall rule of the router drops its questions. Leave the rule as it is: without it the sites of the lists would open past prohod."
 msgstr "Устройство %s спрашивает DNS-сервер %s, а не роутер, и правило файрвола роутера отбрасывает его запросы. Правило оставьте: без него сайты из списков открывались бы мимо prohod."
@@ -3285,7 +3285,7 @@ msgid "the DNS server of its domain resolver cannot be used"
 msgstr "DNS-сервер его резолвера доменов не подходит"
 
 msgid "The DNS servers above are reached through the outbound of a route section. Bootstrap DNS, the provider DNS and FakeIP stay direct so proxy and DNS server names never resolve in a circle"
-msgstr ""
+msgstr "DNS-серверы выше доступны через outbound секции маршрута. Bootstrap DNS, DNS провайдера и FakeIP остаются прямыми, чтобы имена прокси и DNS-серверов не разрешались по кругу"
 
 msgid "The download is lost: prohod restarted, or it ended long ago. Download the list again"
 msgstr "Загрузка потеряна: prohod перезапускался или она закончилась давно. Нажмите «Скачать список» ещё раз"
@@ -3315,7 +3315,7 @@ msgid "The download was canceled"
 msgstr "Загрузка отменена"
 
 msgid "The exported settings file is empty"
-msgstr ""
+msgstr "Экспортированный файл настроек пуст"
 
 msgid "the fastest first"
 msgstr "сначала самый быстрый"
@@ -3324,7 +3324,7 @@ msgid "The fastest first"
 msgstr "Сначала самый быстрый"
 
 msgid "The filters of this subscription leave no servers in the list: check Filter mode and the regular expressions"
-msgstr ""
+msgstr "Фильтры этой подписки не оставили серверов в списке: проверьте режим фильтра и регулярные выражения"
 
 msgid "The fingerprint of the link was not tested: this one stood in for it, so real connections may not be affected."
 msgstr "Отпечаток из ссылки не проверялся: вместо него взят этот, поэтому настоящие соединения это могло не затронуть."
@@ -3351,10 +3351,10 @@ msgid "The hello to this server is cut into small records already and gets no an
 msgstr "Приветствие этому серверу уже нарезается на мелкие записи и остаётся без ответа: нарезка не помогает."
 
 msgid "The http(s) address your provider gave for apps (it is a secret: prohod masks it), or a path to a file on the router inside /etc/prohod/ or /etc/subscriptions/ (links, Clash YAML, sing-box/Xray JSON or SIP008). A local file is re-read within about 15 seconds after its size or modification time changes; if a read fails, the last good list stays in use"
-msgstr ""
+msgstr "HTTP(S)-адрес от провайдера для приложений (это секрет: prohod маскирует его) или путь к файлу на роутере внутри /etc/prohod/ или /etc/subscriptions/ (ссылки, Clash YAML, sing-box/Xray JSON или SIP008). Локальный файл перечитывается примерно через 15 секунд после изменения размера или времени изменения; при ошибке чтения остаётся последний рабочий список"
 
 msgid "The import answer is not valid JSON:"
-msgstr ""
+msgstr "Ответ импорта не является корректным JSON:"
 
 msgid "The JSON has no field type"
 msgstr "В JSON нет поля type"
@@ -3405,10 +3405,10 @@ msgid "The list of servers is being downloaded"
 msgstr "Список серверов скачивается"
 
 msgid "The local subscription file cannot be read: check that it exists, is a regular file and is readable"
-msgstr ""
+msgstr "Локальный файл подписки не читается: проверьте, что он существует, является обычным файлом и доступен для чтения"
 
 msgid "The local subscription path is not a clean absolute file path"
-msgstr ""
+msgstr "Путь локальной подписки не является корректным абсолютным путём к файлу"
 
 msgid "The mark of the connections for pbr or the router's own routing rules (not the bits of mwan3, 0x3F00, nor those of prohod). Empty: no mark"
 msgstr "Метка соединений для pbr или собственных правил маршрутизации роутера (не биты mwan3, 0x3F00, и не биты prohod). Пусто: без метки"
@@ -3504,10 +3504,10 @@ msgid "The provider says: %s"
 msgstr "Провайдер пишет: %s"
 
 msgid "The provider sent a configuration of Clash (YAML) that prohod could not read: invalid YAML or no proxies list"
-msgstr ""
+msgstr "Провайдер прислал конфигурацию Clash (YAML), которую prohod не смог прочитать: неверный YAML или нет списка proxies"
 
 msgid "The provider sent a configuration of Clash (YAML) to this User-Agent that prohod could not read (invalid YAML or no proxies list). In Ask as, choose another app or prohod"
-msgstr ""
+msgstr "Провайдер прислал конфигурацию Clash (YAML) для этого User-Agent, которую prohod не смог прочитать (неверный YAML или нет списка proxies). В поле «Запрашивать как» выберите другое приложение или prohod"
 
 msgid "The provider sent a web page to this User-Agent: providers show their page to browsers. In Ask as, choose an app or prohod. It may also be the address of the provider's site, not of the subscription"
 msgstr "На этот User-Agent провайдер прислал веб-страницу: провайдеры показывают её браузерам. Выберите в «Запрашивать как» приложение или prohod. Возможно также, что это адрес сайта провайдера, а не подписки"
@@ -3561,10 +3561,10 @@ msgid "The real IP of a site is resolved by a DNS server reached through this in
 msgstr "Настоящий IP сайта узнаётся через DNS-сервер по этому интерфейсу"
 
 msgid "The regular expression cannot be read: %s"
-msgstr ""
+msgstr "Не удалось разобрать регулярное выражение: %s"
 
 msgid "The rename pattern is empty"
-msgstr ""
+msgstr "Шаблон переименования пуст"
 
 msgid "The report of the global check is ready. It opens on the tab Diagnostics when no other window is open."
 msgstr "Отчёт глобальной проверки готов. Он откроется на вкладке «Диагностика», когда не будет открыто другое окно."
@@ -3843,7 +3843,7 @@ msgid "The treatment is left off for {names}: {1}."
 msgstr "Обход не включён для {names}: {1}."
 
 msgid "The tunnel's own sockets connect through another source. Empty: directly"
-msgstr ""
+msgstr "Собственные сокеты туннеля подключаются через другой источник. Пусто: напрямую"
 
 msgid "The UDP of %s is lost: it goes through %s, which carries only TCP."
 msgstr "UDP сервера %s теряется: он идёт через %s, а тот передаёт только TCP."
@@ -3873,7 +3873,7 @@ msgid "The value is empty"
 msgstr "Пустое значение"
 
 msgid "The VPN server this client belongs to"
-msgstr ""
+msgstr "VPN-сервер, к которому относится этот клиент"
 
 msgid "The web panel of sing-box, opened from the devices chosen below; without it the panel's API is reached from the router only"
 msgstr "Веб-панель sing-box, открывается с устройств, выбранных ниже; без неё API панели доступен только с самого роутера"
@@ -3894,10 +3894,10 @@ msgid "These are not links of servers: %s"
 msgstr "Это не ссылки на серверы: %s"
 
 msgid "These DNS servers are asked through the selector outbound of a route section; bootstrap DNS stays direct"
-msgstr ""
+msgstr "Эти DNS-серверы опрашиваются через selector outbound секции маршрута; bootstrap DNS остаётся прямым"
 
 msgid "These tunnels connect through the deleted tunnel (tunnel_detour): %s. Change their detour"
-msgstr ""
+msgstr "Эти туннели подключаются через удалённый туннель (tunnel_detour): %s. Измените их настройки каскада"
 
 msgid "They save prohod's DNS settings to flash; a router that starts without prohod then has no DNS on its network"
 msgstr "Они сохраняют DNS-настройки prohod во флеш-память; если роутер загрузится без prohod, в его сети не будет DNS"
@@ -3918,7 +3918,7 @@ msgid "This page (version %s) is older than the backend (version %s): reload it 
 msgstr "Эта страница (версия %s) старее бэкенда (версия %s): перезагрузите её без кэша"
 
 msgid "This rule takes nothing: it has no list or port. Choose lists or destination ports on the tab Main, or put the devices in Fully Routed IPs"
-msgstr ""
+msgstr "Это правило ничего не берёт: в нём нет списков или портов. Выберите списки или порты назначения на вкладке «Основное» либо укажите устройства в «Полная маршрутизация IP»"
 
 msgid "This server does not answer now: the rule's sites will stop opening."
 msgstr "Сейчас этот сервер не отвечает: сайты правила перестанут открываться."
@@ -3975,7 +3975,7 @@ msgid "Through sing-box, straight out"
 msgstr "Через sing-box, напрямую"
 
 msgid "Through the main DNS servers above (default)"
-msgstr ""
+msgstr "Через основные DNS-серверы выше (по умолчанию)"
 
 msgid "Through the rule %s"
 msgstr "Через правило %s"
@@ -3987,13 +3987,13 @@ msgid "through: %s"
 msgstr "через: %s"
 
 msgid "Tip: Save & Apply first so keys and passwords are generated and written."
-msgstr ""
+msgstr "Совет: сначала нажмите «Сохранить и применить», чтобы ключи и пароли сгенерировались и записались."
 
 msgid "TLS (self-signed certificate by default)"
-msgstr ""
+msgstr "TLS (по умолчанию самоподписанный сертификат)"
 
 msgid "TLS server name (SNI / certificate SAN)"
-msgstr ""
+msgstr "Имя TLS-сервера (SNI / SAN сертификата)"
 
 msgid "Torrent clients on the router itself"
 msgstr "Торрент-клиенты на самом роутере"
@@ -4032,7 +4032,7 @@ msgid "Troubleshooting"
 msgstr "Устранение неполадок"
 
 msgid "TrustTunnel transport"
-msgstr ""
+msgstr "Транспорт TrustTunnel"
 
 msgid "Try again"
 msgstr "Повторить"
@@ -4044,16 +4044,16 @@ msgid "TTL value cannot be empty"
 msgstr "Значение TTL не может быть пустым"
 
 msgid "Tunnel"
-msgstr ""
+msgstr "Туннель"
 
 msgid "Tunnel .conf profile"
-msgstr ""
+msgstr "Профиль туннеля .conf"
 
 msgid "Tunnel detour cycle: %s"
-msgstr ""
+msgstr "Цикл в каскаде туннелей: %s"
 
 msgid "Tunnels"
-msgstr ""
+msgstr "Туннели"
 
 msgid "Turn it on if Hysteria2 misbehaves after the update to 0.8.30: prohod then moves the data of Hysteria2 servers the way it did before, which loads the processor more and can be slower"
 msgstr "Включите, если после обновления до 0.8.30 Hysteria2 работает неправильно: prohod будет передавать данные серверов Hysteria2 так, как раньше, — это сильнее нагружает процессор и может быть медленнее"
@@ -4074,10 +4074,10 @@ msgid "Type the User-Agent, or choose prohod in Ask as"
 msgstr "Впишите User-Agent или выберите prohod в «Запрашивать как»"
 
 msgid "ubus rpc is not available"
-msgstr ""
+msgstr "ubus RPC недоступен"
 
 msgid "UDP (HTTP/3 QUIC)"
-msgstr ""
+msgstr "UDP (HTTP/3 QUIC)"
 
 msgid "UDP (Unprotected DNS)"
 msgstr "UDP (Незащищённый DNS)"
@@ -4107,13 +4107,13 @@ msgid "unavailable through a relay"
 msgstr "недоступно через промежуточный сервер"
 
 msgid "Unexpected answer of prohod server_links"
-msgstr ""
+msgstr "Неожиданный ответ prohod server_links"
 
 msgid "Unexpected JSON shape in the import answer"
-msgstr ""
+msgstr "Неожиданная структура JSON в ответе импорта"
 
 msgid "Unexpected text after the closing bracket of the IPv6 address"
-msgstr ""
+msgstr "Лишний текст после закрывающей скобки IPv6-адреса"
 
 msgid "unknown"
 msgstr "неизвестно"
@@ -4122,10 +4122,10 @@ msgid "Unknown error"
 msgstr "Неизвестная ошибка"
 
 msgid "Unsupported DNS scheme. Use udp://, tcp://, tls:// or https://"
-msgstr ""
+msgstr "Неподдерживаемая схема DNS. Используйте udp://, tcp://, tls:// или https://"
 
 msgid "Unsupported DNS server type"
-msgstr ""
+msgstr "Неподдерживаемый тип DNS-сервера"
 
 msgid "Unsupported link type"
 msgstr "Неподдерживаемый тип ссылки"
@@ -4182,7 +4182,7 @@ msgid "User-Agent: %s"
 msgstr "User-Agent: %s"
 
 msgid "Users of the in-router VPN servers and their optional per-client routing."
-msgstr ""
+msgstr "Учётные записи VPN-серверов на роутере и необязательная маршрутизация для отдельных клиентов."
 
 msgid "uTP"
 msgstr "uTP"
@@ -4194,10 +4194,10 @@ msgid "uTP connects turned to TCP (on a flow of the DHT): %d"
 msgstr "Подключения uTP, переведённые на TCP (в потоке DHT): %d"
 
 msgid "UUID (vless, vmess, tuic)"
-msgstr ""
+msgstr "UUID (vless, vmess, tuic)"
 
 msgid "UUID must be in the form xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-msgstr ""
+msgstr "UUID должен иметь вид xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
 
 msgid "Valid"
 msgstr "Ошибок нет"
@@ -4215,34 +4215,34 @@ msgid "View logs"
 msgstr "Посмотреть логи"
 
 msgid "VLESS Encryption (Xray mlkem768x25519plus)"
-msgstr ""
+msgstr "VLESS Encryption (Xray mlkem768x25519plus)"
 
 msgid "VLESS flow"
-msgstr ""
+msgstr "VLESS flow"
 
 msgid "VLESS flow override"
-msgstr ""
+msgstr "Переопределение VLESS flow"
 
 msgid "vless: none/tls/reality (reality recommended); trojan: none/tls/reality; vmess: none/tls. hysteria2, tuic, anytls, trusttunnel always use TLS (default); mieru/ss/mixed/http/socks do not use TLS."
-msgstr ""
+msgstr "vless: none/tls/reality (рекомендуется reality); trojan: none/tls/reality; vmess: none/tls. hysteria2, tuic, anytls, trusttunnel всегда используют TLS (по умолчанию); mieru/ss/mixed/http/socks не используют TLS."
 
 msgid "VPN"
-msgstr ""
+msgstr "VPN"
 
 msgid "VPN Client"
-msgstr ""
+msgstr "Клиент VPN"
 
 msgid "VPN clients"
-msgstr ""
+msgstr "Клиенты VPN"
 
 msgid "VPN Server"
-msgstr ""
+msgstr "VPN-сервер"
 
 msgid "VPN servers"
-msgstr ""
+msgstr "VPN-серверы"
 
 msgid "VPN servers running on this router that remote clients connect to."
-msgstr ""
+msgstr "VPN-серверы на этом роутере, к которым подключаются удалённые клиенты."
 
 msgid "Waiting for a link"
 msgstr "Ждёт ссылку"
@@ -4257,13 +4257,13 @@ msgid "Warning: %s cannot be used together with %s. Previous selections have bee
 msgstr "Предупреждение: %s нельзя использовать вместе с %s. Предыдущие варианты были удалены."
 
 msgid "WARNING: on a WAN interface this creates an OPEN PROXY anyone on the internet can use for abuse. Allowed only for mixed, http and socks, and requires all clients of the server to be disabled."
-msgstr ""
+msgstr "ВНИМАНИЕ: на WAN-интерфейсе это создаёт ОТКРЫТЫЙ ПРОКСИ, которым любой в интернете может злоупотреблять. Разрешено только для mixed, http и socks и требует, чтобы все клиенты сервера были отключены."
 
 msgid "Warning: Russia inside can only be used with %s. %s already in Russia inside and have been removed from selection."
 msgstr "Предупреждение: Russia inside может быть использован только с %s. %s уже есть в Russia inside и будет удален из выбранных."
 
 msgid "was"
-msgstr ""
+msgstr "было"
 
 msgid "Way"
 msgstr "Путь"
@@ -4284,7 +4284,7 @@ msgid "what the rule did with an empty group is not known: it has no fallback"
 msgstr "что делало правило при пустой группе, неизвестно, запасных у него нет"
 
 msgid "Where names not matched by DNS rules are resolved. Direct sends them straight to the bootstrap and provider DNS servers (never through dnsmasq, so no loop); main DNS sends them to the DNS servers above"
-msgstr ""
+msgstr "Где разрешаются имена, не подошедшие под правила DNS. «Напрямую» отправляет их прямо в bootstrap и провайдерские DNS (никогда не через dnsmasq, поэтому без петли); «основной DNS» отправляет в DNS-серверы выше"
 
 msgid "Where to block BitTorrent"
 msgstr "Где блокировать BitTorrent"
@@ -4299,7 +4299,7 @@ msgid "Whose BitTorrent goes through the rule"
 msgstr "Чей BitTorrent идёт через правило"
 
 msgid "WireGuard and AmneziaWG tunnels from .conf profiles. Add a tunnel to a rule's servers like a subscription, or connect one tunnel through another in its settings."
-msgstr ""
+msgstr "Туннели WireGuard и AmneziaWG из профилей .conf. Добавьте туннель в серверы правила так же, как подписку, или подключите один туннель через другой в его настройках."
 
 msgid "With %s the provider would send a part of the list or none: prohod needs the whole list"
 msgstr "С %s провайдер пришлёт часть списка или ничего: prohod нужен весь список"
@@ -4317,10 +4317,10 @@ msgid "Write the name in its ASCII form: %s"
 msgstr "Запишите имя в форме ASCII: %s"
 
 msgid "Writes accept rules to the fw4 input include 31-prohod-servers.nft and reloads fw4 without editing /etc/config/firewall. Turn off only if you open the ports with your own firewall rules."
-msgstr ""
+msgstr "Записывает правила разрешения в include fw4 31-prohod-servers.nft и перезагружает fw4 без изменения /etc/config/firewall. Отключайте, только если открываете порты своими правилами файрвола."
 
 msgid "xtls-rprx-vision requires TLS, Reality or VLESS Encryption (without encryption and TLS it is refused)"
-msgstr ""
+msgstr "xtls-rprx-vision требует TLS, Reality или VLESS Encryption (без них отклоняется)"
 
 msgid "YACD Links"
 msgstr "Ссылки YACD"

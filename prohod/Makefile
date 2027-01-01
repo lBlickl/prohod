@@ -22,8 +22,8 @@ GO_PKG:=github.com/prohod/prohod/src/backend
 GO_PKG_BUILD_PKG:=$(GO_PKG)/cmd/podkop
 # Pure Go (CGO_ENABLED=0), rich protocol set in one package: podkop_slim together with
 # podkop_full selects the engine's pfull mode without Chromium/cronet (no with_naive_outbound).
-# with_trusttunnel, with_mieru and prohod_servers are tags of our engine fork and are ignored by
-# the baseline sing-box engine until our engine module is wired into go.mod.
+# with_trusttunnel, with_mieru and prohod_servers are tags of our prohod-engine fork (compiled
+# from a local engine source checkout staged by Build/Prepare below).
 GO_PKG_TAGS:=with_quic,with_utls,with_clash_api,with_wireguard,with_gvisor,with_trusttunnel,with_mieru,prohod_servers,podkop_slim,podkop_full,badlinkname,tfogo_checklinkname0
 GO_PKG_LDFLAGS:=-checklinkname=0
 
@@ -35,8 +35,9 @@ PKG_LICENSE_FILES+=NOTICE.mipsle
 endif
 LICENSES_DIR:=/usr/share/licenses/prohod
 
+ENGINE_SRC_DIR:=$(if $(PROHOD_ENGINE_SRC),$(PROHOD_ENGINE_SRC),/builder/prohod-engine-src)
 ENGINE_BASE:=$(shell sed -n 's|^require github.com/sagernet/sing-box v||p;s|^[[:space:]]*github.com/sagernet/sing-box v\([^ ]*\)$$|\1|p' $(BACKEND_DIR)/go.mod | head -n 1)
-ENGINE_COMMIT:=$(shell sed -n 's|^replace github.com/sagernet/sing-box => .*-\([0-9a-f]\{12\}\)$$|\1|p' $(BACKEND_DIR)/go.mod)
+ENGINE_COMMIT:=$(if $(PROHOD_ENGINE_COMMIT),$(PROHOD_ENGINE_COMMIT),local)
 # Release of the sing-box engine fork pinned by go.mod (version.go TestEngineReleaseOfGoMod
 # checks this against the release comment of the replace line in go.mod).
 ENGINE_RELEASE:=r36
@@ -51,7 +52,7 @@ define Package/prohod
 	SECTION:=net
 	CATEGORY:=Network
 	TITLE:=Prohod domain routing (sing-box inside)
-	URL:=https://github.com/OWNER/prohod
+	URL:=https://github.com/$(or $(PROHOD_GITHUB_OWNER),OWNER)/prohod
 	DEPENDS:=$(GO_ARCH_DEPENDS) +ca-bundle +kmod-nft-tproxy +kmod-nft-fib +kmod-nf-conntrack-netlink
 	# Conflict with and replace the old services and pages so an old backend cannot fight
 	# Prohod over dnsmasq, nftables or routing rules. OpenWrt's conffile handling and prerm
@@ -72,6 +73,12 @@ define Build/Prepare
 	$(INSTALL_DIR) $(PKG_BUILD_DIR)
 	$(CP) $(BACKEND_DIR)/. $(PKG_BUILD_DIR)/
 	$(if $(MIPSLE),$(CP) ./files/NOTICE.mipsle $(PKG_BUILD_DIR)/)
+	@if [ ! -f "$(ENGINE_SRC_DIR)/go.mod" ]; then echo "Prohod engine source not found in $(ENGINE_SRC_DIR): mount prohod-engine or pass PROHOD_ENGINE_SRC" >&2; exit 1; fi
+	rm -rf $(BUILD_DIR)/prohod-engine-local
+	$(INSTALL_DIR) $(BUILD_DIR)/prohod-engine-local
+	$(CP) $(ENGINE_SRC_DIR)/. $(BUILD_DIR)/prohod-engine-local/
+	rm -rf $(BUILD_DIR)/prohod-engine-local/.git
+	sed -i 's|^replace github.com/sagernet/sing-box => .*|replace github.com/sagernet/sing-box => $(BUILD_DIR)/prohod-engine-local|' $(PKG_BUILD_DIR)/go.mod
 endef
 
 define Package/prohod/postinst

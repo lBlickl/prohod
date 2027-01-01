@@ -14,6 +14,17 @@ router's normal connection. The LuCI page is included (`Services → Prohod`).
 > [sing-box](https://github.com/SagerNet/sing-box). Prohod is not an official release of any of
 > those projects. See [NOTICE](NOTICE) and [LICENSE](LICENSE).
 
+## Prohod feature set (on top of podkop-experimental 0.8.30)
+
+In addition to upstream podkop-experimental features (single Go daemon with embedded sing-box, DNS crash recovery, block detection and server cures, `fastest`/`loss`/`balance` selection), Prohod adds:
+
+- **Subscriptions**: Clash/mihomo YAML and SIP008 alongside links/base64/Xray JSON/sing-box JSON; local subscription files in `/etc/prohod/` and `/etc/subscriptions/` watched without restarting open connections; per-source regex/protocol filters, rename/prefix/suffix and JSON-patch validated by the engine; TrustTunnel (`tt://`) and Mieru (`mieru://`, `mierus://`) links.
+- **Rule ports**: destination port/range conditions AND-ed with domains/devices plus nftables capture for ports-only rules.
+- **DNS**: `udp`/`tcp`/`tls`/`https` with custom ports/paths, DNS detour through a routing section, multiple bootstrap IPs, static hosts, loop-safe direct unmatched DNS and standalone `dns_rule` sections.
+- **Kernel tunnels**: WireGuard and AmneziaWG `.conf` profiles as in-process sing-box endpoints (usable in rules, URLTest and cascades), alongside netifd interfaces.
+- **In-router VPN server**: VLESS (TLS/Reality/VLESS Encryption/Flow), Trojan, Shadowsocks, Hysteria2, TUIC, VMess, AnyTLS, Mixed/HTTP/SOCKS, TrustTunnel and Mieru with per-client credentials, generated keys/certs, per-server/per-client routing, fw4 port includes and share-link export (see `docs/SERVER.md`).
+- **Backup & migrations**: **Backup** LuCI tab with export, mandatory preview before import, Podkop 0.7 / Forkop import and automatic rollback on failed apply.
+
 ## Packages and protocols
 
 Prohod is shipped as **one backend package `prohod`** for OpenWrt 25.12 (`apk`), plus its LuCI
@@ -37,7 +48,9 @@ or deletes `/etc/config/podkop`.
 
 ## Install
 
-**Requirements:** OpenWrt **25.12+ with `apk`** (OpenWrt 23.05/24.10 and `opkg`/`.ipk` are refused
+Build and release CI runs on GitHub Actions across **two repositories** (`prohod` and the `prohod-engine` core fork). Step-by-step publishing, tagging and Routerich BE7200 instructions: **[docs/RELEASE.ru.md](docs/RELEASE.ru.md)** (Russian). Runtime verification of the compiled APKs runs on an OpenWrt 25.12 x86_64 rootfs container in CI.
+
+**Requirements:** OpenWrt **25.12.x with `apk`** (OpenWrt 23.05/24.10 and `opkg`/`.ipk` are refused
 cleanly), at least 80 MB of RAM and enough free flash for the package, page and translation
 (a few tens of MB). Architecture of the router (for manual downloads): `. /etc/openwrt_release;
 echo "$DISTRIB_ARCH" | tr '_' '-'`.
@@ -131,10 +144,21 @@ sh install.sh --from /tmp/prohod-pkgs --yes --ru
 ### Building `.apk` locally
 
 `sdk/build.sh` builds inside official OpenWrt 25.12 `apk` SDK images (it refuses SDKs without
-`CONFIG_USE_APK=y`). `sdk/gen-matrix.py` outputs an `apk`-only 25.12 matrix whose default targets
-are `aarch64_cortex-a53` (`mediatek/filogic`, Routerich BE7200) and `x86_64`. Each build of
-`sdk/build.sh` writes normalized `.apk` names and `SHA256SUMS`. See also [Dockerfile-apk](Dockerfile-apk)
-and [the backend README](src/backend/README.md).
+`CONFIG_USE_APK=y`). It compiles against a local checkout of the **`prohod-engine`** repository
+mounted at `/engine` inside the container (pass `ENGINE_SRC` if mounting elsewhere). From a parent
+folder containing both `prohod/` and `prohod-engine/` checkouts, for the Routerich BE7200 target:
+
+```sh
+mkdir -p out && chmod 777 out
+docker run --rm --user root -e PROHOD_VERSION=0.1.0 \
+  -v "$PWD/prohod:/src:ro" -v "$PWD/prohod-engine:/engine:ro" -v "$PWD/out:/out" \
+  openwrt/sdk:mediatek-filogic-v25.12.6 sh /src/sdk/build.sh
+```
+
+`sdk/gen-matrix.py` outputs an `apk`-only 25.12.6 matrix whose default targets are
+`aarch64_cortex-a53` (`mediatek/filogic`, Routerich BE7200) and `x86_64`. Each build of
+`sdk/build.sh` writes normalized `.apk` names and `SHA256SUMS`. See also
+[docs/RELEASE.ru.md](docs/RELEASE.ru.md) and [the backend README](src/backend/README.md).
 
 ## Migration and rollback
 

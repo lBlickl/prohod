@@ -32,6 +32,7 @@
 # Exit status: 0 installed or already installed; 1 failure (nothing changed on early checks);
 # 2 invalid command line option. Options: install.sh -h.
 
+PLACEHOLDER_REPO='OWNER/prohod'
 REPO=${PROHOD_REPO:-OWNER/prohod}
 REPO=${REPO#https://github.com/}
 REPO=${REPO%/}
@@ -361,8 +362,8 @@ if [ -n "$FROM" ]; then
     TAG="v$VER"
 else
     case "$REPO" in
-    OWNER/prohod)
-        die "Release repository is the placeholder OWNER/prohod. Set PROHOD_REPO=owner/repo (or sed OWNER/prohod in install.sh) to your Prohod releases repository, or use --from DIR."
+    "$PLACEHOLDER_REPO")
+        die "Release repository is the placeholder OWNER/prohod. Set PROHOD_REPO=owner/repo (or run sdk/set-github-owner.sh OWNER) to your Prohod releases repository, or use --from DIR."
         ;;
     */?*) ;;
     *) die "PROHOD_REPO must be owner/repo (got $REPO)" ;;

@@ -13,6 +13,17 @@ BitTorrent-клиентов через прокси или сетевые инт
 > [sing-box](https://github.com/SagerNet/sing-box). Это **не** официальные выпуски указанных проектов.
 > Подробнее — в [NOTICE](NOTICE) и [LICENSE](LICENSE).
 
+## Что умеет эта версия (Prohod поверх podkop-experimental 0.8.30)
+
+К базовым возможностям `podkop-experimental` (Go-демон с sing-box внутри, защита DNS при падениях, диагностика блокировок и «лечение» серверов, авто-выбор `fastest`/`loss`/`balance`) добавлено:
+
+- **Подписки**: форматы Clash/mihomo YAML и SIP008 наряду со ссылками/base64/Xray JSON/sing-box JSON; локальные файлы подписок из `/etc/prohod/` и `/etc/subscriptions/` с отслеживанием изменений без разрыва открытых соединений; regex-фильтры и исключение протоколов на источник, переименование/префикс/суффикс и JSON-патч серверов с проверкой через ядро; подписочные ссылки TrustTunnel (`tt://`) и Mieru (`mieru://`, `mierus://`).
+- **Правила**: ограничение по портам назначения (`443`, `8000-9000`) с логическим AND к доменам/устройствам и захватом ports-only секций в nftables.
+- **DNS**: `udp`/`tcp`/`tls`(DoT)/`https`(DoH) с портами и путями, запросы через выбранную секцию (`dns_detour`), несколько bootstrap-IP, статические хосты, прямой unmatched DNS без петли и отдельные DNS-only правила (`dns_rule`) с собственными резолверами.
+- **Туннели внутри ядра**: профили WireGuard и AmneziaWG из `.conf` (включая параметры обфускации AWG 2.0/3.x) как sing-box endpoint'ы, с работой в правилах, группах URLTest и каскадах; внешние netifd-интерфейсы тоже поддерживаются.
+- **VPN-сервер на роутере**: VLESS (TLS/Reality/VLESS Encryption/Flow), Trojan, Shadowsocks, Hysteria2, TUIC, VMess, AnyTLS, Mixed/HTTP/SOCKS, TrustTunnel, Mieru — с клиентскими учётками, автогенерацией ключей/сертификатов, маршрутизацией по серверу/клиенту (`auth_user`), открытием портов через fw4 include и выдачей ссылок/JSON из интерфейса. См. [docs/SERVER.ru.md](docs/SERVER.ru.md).
+- **Резервное копирование и миграции**: вкладка **Backup** с экспортом UCI, обязательным превью перед импортом, переносом из Prohod/Podkop 0.7/Forkop и автоматическим откатом при неудачном apply.
+
 ## Пакеты и протоколы
 
 Prohod собирается в **один пакет ядра `prohod`** для OpenWrt 25.12 (`apk`) плюс пакеты LuCI:
@@ -35,9 +46,14 @@ Outbound JSON, а также WireGuard и сетевые интерфейсы. �
 
 ## Установка
 
-**Требования:** OpenWrt **25.12 и новее с `apk`** (OpenWrt 23.05/24.10 и `opkg`/`.ipk` отклоняются
-сразу, до каких-либо изменений), не менее 80 МБ ОЗУ и достаточно свободного флеша. Архитектура
+**Требования:** OpenWrt **25.12.x с `apk`** (OpenWrt 23.05/24.10 и `opkg`/`.ipk` отклоняются
+сразу, до каких-либо изменений), не менее 80 МБ ОЗУ и достаточно свободного флеша (для Routerich BE7200:
+4× Cortex-A53, 1 ГБ RAM, 512 МБ flash — достаточно с большим запасом). Архитектура
 пакетов: `. /etc/openwrt_release; echo "$DISTRIB_ARCH" | tr '_' '-'`.
+
+Сборка пакетов и релизов настроена на GitHub Actions для **двух репозиториев** (`prohod` и форк ядра
+`prohod-engine`). Полная пошаговая инструкция публикации, тегирования `vX.Y.Z` и установки на
+Routerich BE7200 — в **[docs/RELEASE.ru.md](docs/RELEASE.ru.md)**.
 
 ### Через скрипт установки
 
@@ -116,9 +132,19 @@ sh install.sh --from /tmp/prohod-pkgs --yes --ru
 # sh install.sh --from /tmp/prohod-pkgs --yes --allow-unverified
 ```
 
-Скрипт `sdk/build.sh` собирает только `.apk` в официальных SDK OpenWrt 25.12; `sdk/gen-matrix.py`
-по умолчанию ставит первыми архитектуры `aarch64_cortex-a53` (`mediatek/filogic`, Routerich BE7200)
-и `x86_64`.
+Скрипт `sdk/build.sh` собирает только `.apk` в официальных SDK OpenWrt 25.12 и компилирует ядро из
+локального checkout **`prohod-engine`** (монтируется в контейнер как `/engine` или путь `ENGINE_SRC`).
+Из родительской папки с каталогами `prohod/` и `prohod-engine/` для Routerich BE7200:
+
+```sh
+mkdir -p out && chmod 777 out
+docker run --rm --user root -e PROHOD_VERSION=0.1.0 \
+  -v "$PWD/prohod:/src:ro" -v "$PWD/prohod-engine:/engine:ro" -v "$PWD/out:/out" \
+  openwrt/sdk:mediatek-filogic-v25.12.6 sh /src/sdk/build.sh
+```
+
+`sdk/gen-matrix.py` по умолчанию ставит первыми архитектуры `aarch64_cortex-a53` (`mediatek/filogic`,
+Routerich BE7200) и `x86_64` под OpenWrt **25.12.6**.
 
 ## Переезд и откат
 

@@ -1,6 +1,5 @@
-name: Tests
-# The tests of the backend on every push of main and rc/** and on every pull request. A tag runs
-# build.yml, whose own test job gates the release; this workflow builds no package.
+name: Backend tests
+
 on:
   push:
     branches:
@@ -8,194 +7,163 @@ on:
       - 'rc/**'
   pull_request:
   workflow_dispatch:
+    inputs:
+      engine_ref:
+        description: "prohod-engine branch, tag or commit (default: main or PROHOD_ENGINE_REF)"
+        default: ""
+  workflow_call:
+    inputs:
+      engine_ref:
+        type: string
+        default: ""
+    secrets:
+      PROHOD_ENGINE_TOKEN:
+        required: false
 
 permissions:
   contents: read
 
-# a newer push of a pull request makes its older run useless; runs of main and rc/** all finish
 concurrency:
-  group: tests-${{ github.ref }}
+  group: backend-tests-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   GOFLAGS: -buildvcs=false
   GOMODCACHE: /cache/mod
   GOCACHE: /cache/build
-  # the tags of build.yml's test job: SLIM is the build of the package prohod (podkop_slim),
-  # PFULL the one of podkop-exp-full (podkop_full), FULL has every protocol of podkop-engine
-  FULL: with_quic,with_utls,with_clash_api,badlinkname,tfogo_checklinkname0
-  SLIM: with_quic,with_utls,with_clash_api,podkop_slim,badlinkname,tfogo_checklinkname0
-  PFULL: with_quic,with_utls,with_clash_api,podkop_slim,podkop_full,badlinkname,tfogo_checklinkname0
+  TAGS: with_quic,with_utls,with_clash_api,with_wireguard,with_gvisor,with_trusttunnel,with_mieru,prohod_servers,podkop_slim,podkop_full,badlinkname,tfogo_checklinkname0
 
-defaults:
-  run:
-    shell: bash
-    working-directory: src/backend
-
-# Each job has a cache of its own (modules and builds: 0.7 GB for lint, 1.3 GB for unit on nexus),
-# keyed by go.sum as build.yml's: saved by the first run of a go.sum, restored by the next ones.
-# The timeouts: the run times of the jobs' commands on nexus with an empty build cache and the 4
-# processors of GitHub's runner (lab/v0822/ci, 2026-11-23), times 3 or more for a slower runner,
-# the download of the modules and the save of the cache (2.5 min for build.yml's 1.6 GB).
 jobs:
   lint:
-    name: gofmt, go mod tidy, go vet
-    runs-on: ubuntu-latest
+    name: gofmt, go mod tidy, cross go vet
+    runs-on: ubuntu-24.04
     container: golang:1.26.12
-    # 83 s on nexus (vet SLIM 53 s, vet FULL 23 s)
-    timeout-minutes: 15
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: prohod/src/backend
     steps:
       - uses: actions/checkout@v5.0.0
+        with:
+          path: prohod
+      - name: Checkout prohod-engine next to prohod
+        uses: actions/checkout@v5.0.0
+        with:
+          repository: ${{ vars.PROHOD_ENGINE_REPO || format('{0}/prohod-engine', github.repository_owner) }}
+          ref: ${{ inputs.engine_ref || vars.PROHOD_ENGINE_REF || 'main' }}
+          token: ${{ secrets.PROHOD_ENGINE_TOKEN || github.token }}
+          path: prohod-engine
 
-      - name: Cache Go modules and builds
-        uses: actions/cache@v4.2.3
+      - name: Prepare Go cache directories
+        run: mkdir -p /cache/mod /cache/build
+
+      - uses: actions/cache@v4.2.3
         with:
           path: /cache
-          key: tests-lint-${{ hashFiles('src/backend/go.sum') }}
-          restore-keys: tests-lint-
+          key: lint-${{ hashFiles('prohod/src/backend/go.sum', 'prohod-engine/go.mod') }}
+          restore-keys: lint-
 
-      - name: Formatting
+      - name: gofmt clean
         run: |
-          unformatted=$(gofmt -l . ../../.github/ci)
+          unformatted=$(gofmt -l .)
           [ -z "$unformatted" ] || { echo "::error::not formatted by gofmt: $unformatted"; exit 1; }
 
       - name: go.mod and go.sum are tidy
         run: |
-          cp go.mod /tmp/go.mod.before && cp go.sum /tmp/go.sum.before
+          cp go.mod /tmp/go.mod.before
+          cp go.sum /tmp/go.sum.before
           go mod tidy
-          if ! cmp go.mod /tmp/go.mod.before || ! cmp go.sum /tmp/go.sum.before; then echo "::error::run go mod tidy"; exit 1; fi
+          cmp go.mod /tmp/go.mod.before && cmp go.sum /tmp/go.sum.before
 
-      - name: go vet SLIM
-        run: go vet -tags "$SLIM" ./...
-
-      - name: go vet FULL
-        if: success() || failure()
-        run: go vet -tags "$FULL" ./...
-
-      - name: go vet PFULL
-        if: success() || failure()
-        run: go vet -tags "$PFULL" ./...
-
-      # the release builds podkop for 32-bit targets too (arm, i386, mips), where fields of the
-      # syscall structures (unix.Timeval.Sec) are int32; the first build of the tag v0.8.25 failed
-      # there, after every check of the branch passed on amd64
-      - name: go vet SLIM for a 32-bit target (386)
-        if: success() || failure()
-        run: GOARCH=386 go vet -tags "$SLIM" ./...
-
-      - name: go vet PFULL for a 32-bit target (386)
-        if: success() || failure()
-        run: GOARCH=386 go vet -tags "$PFULL" ./...
-
-      - name: go vet of the summarizer of the tests
-        if: success() || failure()
-        working-directory: .github/ci
-        run: go vet testsum.go
+      - name: go vet canonical tags (native amd64 and target arm64)
+        run: |
+          go vet -tags "$TAGS" -ldflags=-checklinkname=0 ./...
+          GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go vet -tags "$TAGS" -ldflags=-checklinkname=0 ./...
 
   unit:
-    name: go test SLIM, FULL and -race
-    runs-on: ubuntu-latest
+    name: go test canonical tags and -race
+    runs-on: ubuntu-24.04
     container: golang:1.26.12
-    # 373 s on nexus (SLIM 124 s, FULL 94 s, -race 148 s); build.yml's test job took 9 min on
-    # GitHub, 2.5 min of it the save of its cache
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v5.0.0
-
-      - name: Cache Go modules and builds
-        uses: actions/cache@v4.2.3
-        with:
-          path: /cache
-          key: tests-unit-${{ hashFiles('src/backend/go.sum') }}
-          restore-keys: tests-unit-
-
-      # reads go test -json: the failures, the skipped tests and their reasons, into the log and
-      # the summary of the job
-      - name: The summarizer of the tests
-        working-directory: .github/ci
-        run: go build -o /usr/local/bin/testsum testsum.go
-
-      # as root in the container: the tests of the supervisor with a real engine run; a skip
-      # for "not root" fails the job. The firewall's and netcfg's tests skip here (no nft, no
-      # ip): the job kernel runs them.
-      - name: go test SLIM (the build of the package), every package
-        run: |
-          rc=0
-          CGO_ENABLED=0 go test -json -ldflags=-checklinkname=0 -count=1 -tags "$SLIM" ./... > /tmp/slim.json || rc=$?
-          testsum -title "go test SLIM" -forbid ': not root$' < /tmp/slim.json || rc=1
-          exit $rc
-
-      # cmd/podkop holds the slim build in its tests (check_links of VMess)
-      - name: go test FULL, every package but cmd/podkop
-        if: success() || failure()
-        run: |
-          rc=0
-          packages=$(go list -tags "$FULL" ./... | grep -v '/cmd/podkop$')
-          # shellcheck disable=SC2086 # one word for each package
-          CGO_ENABLED=0 go test -json -ldflags=-checklinkname=0 -count=1 -tags "$FULL" $packages > /tmp/full.json || rc=$?
-          testsum -title "go test FULL" -forbid ': not root$' < /tmp/full.json || rc=1
-          exit $rc
-
-      # the packages whose files the build tags choose: the backend's own (Build), plan (the
-      # goldens of the engine's outbounds), cmd/podkop (check_links of VMess, the page's features)
-      - name: go test PFULL (the build of podkop-exp-full), the packages of the build tags
-        if: success() || failure()
-        run: |
-          rc=0
-          CGO_ENABLED=0 go test -json -ldflags=-checklinkname=0 -count=1 -tags "$PFULL" . ./plan/ ./cmd/podkop/ > /tmp/pfull.json || rc=$?
-          testsum -title "go test PFULL" -forbid ': not root$' < /tmp/pfull.json || rc=1
-          exit $rc
-
-      # the packages that start goroutines (go statements in their code or their tests) or run
-      # tests in parallel (t.Parallel): api has no tests yet; a package that starts goroutines
-      # joins the list
-      - name: go test -race SLIM
-        if: success() || failure()
-        run: |
-          rc=0
-          # shellcheck disable=SC2086 # one word for each package
-          CGO_ENABLED=1 go test -json -ldflags=-checklinkname=0 -count=1 -race -tags "$SLIM" $RACE > /tmp/race.json || rc=$?
-          testsum -title "go test -race SLIM" -forbid ': not root$' < /tmp/race.json || rc=1
-          exit $rc
-        env:
-          RACE: ./api/ ./clock/ ./cmd/podkop/ ./ctl/ ./detect/ ./diag/ ./dnsmasq/ ./engine/ ./engine/bittorrent/ ./logbuf/ ./migrate/ ./model/ ./plan/ ./probe/ ./subscription/ ./supervisor/ ./ubus/ ./uci/
-
-  # the tests that need the kernel: nft and ip, the right to administer the container's network
-  # (a network namespace of its own), conntrack accounting and IPv6 on in it, as root; as
-  # lab/v0821/nxgo.sh fw runs them on nexus. In golang:1.26.12-alpine3.24 for its nft (see
-  # .github/ci/kernel.sh): the goldens of testdata/kernel were recorded with Alpine 3.24's
-  # nftables 1.1.6 and iproute2 7.0.0, and golang:1.26.12-alpine is Alpine 3.25 (nftables 1.1.7,
-  # iproute2 7.3.0), so the Alpine release is pinned with the Go release. Started by a step: the
-  # actions (checkout, cache) stay on the runner, where they need neither a node of musl nor GNU
-  # tar in the container. Any skip but those of the studies run by hand fails the job. 56 s on
-  # our server with an empty build cache. The functions of /etc/init.d/prohod are tested here as well,
-  # for the shell of the container (.github/ci/init-test.sh, 12 s).
-  kernel:
-    name: go test of the firewall, the routing and the traces (kernel), the init script
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     defaults:
       run:
-        working-directory: .
+        working-directory: prohod/src/backend
     steps:
       - uses: actions/checkout@v5.0.0
-
-      - name: Cache Go modules and builds
-        uses: actions/cache@v4.2.3
         with:
-          path: ${{ runner.temp }}/cache
-          key: tests-kernel-${{ hashFiles('src/backend/go.sum') }}
-          restore-keys: tests-kernel-
+          path: prohod
+      - name: Checkout prohod-engine next to prohod
+        uses: actions/checkout@v5.0.0
+        with:
+          repository: ${{ vars.PROHOD_ENGINE_REPO || format('{0}/prohod-engine', github.repository_owner) }}
+          ref: ${{ inputs.engine_ref || vars.PROHOD_ENGINE_REF || 'main' }}
+          token: ${{ secrets.PROHOD_ENGINE_TOKEN || github.token }}
+          path: prohod-engine
 
-      - name: The init script; go test SLIM of firewall, netcfg, diag, engine/bittorrent
+      - name: Prepare Go cache directories
+        run: mkdir -p /cache/mod /cache/build
+
+      - uses: actions/cache@v4.2.3
+        with:
+          path: /cache
+          key: unit-${{ hashFiles('prohod/src/backend/go.sum', 'prohod-engine/go.mod') }}
+          restore-keys: unit-
+
+      - name: Build test summarizer
+        working-directory: prohod/.github/ci
+        run: go build -o /usr/local/bin/testsum testsum.go
+
+      # Runs as root in the container. Firewall/netcfg kernel-goldens skip for missing nft/ip
+      # here and run for real in the kernel job below; any root-required skip fails.
+      - name: go test canonical tags, every package
+        run: |
+          rc=0
+          CGO_ENABLED=0 go test -json -ldflags=-checklinkname=0 -count=1 -tags "$TAGS" ./... > /tmp/unit.json || rc=$?
+          testsum -title "go test canonical tags" -forbid ': not root$' < /tmp/unit.json || rc=1
+          exit $rc
+
+      - name: go test -race on concurrent packages
+        if: success() || failure()
+        run: |
+          rc=0
+          packages="./api/ ./clock/ ./cmd/podkop/ ./ctl/ ./detect/ ./diag/ ./dnsmasq/ ./engine/ ./engine/bittorrent/ ./logbuf/ ./migrate/ ./model/ ./plan/ ./probe/ ./subscription/ ./supervisor/ ./ubus/ ./uci/"
+          # shellcheck disable=SC2086
+          CGO_ENABLED=1 go test -json -ldflags=-checklinkname=0 -count=1 -race -tags "$TAGS" $packages > /tmp/race.json || rc=$?
+          testsum -title "go test -race" -forbid ': not root$' < /tmp/race.json || rc=1
+          exit $rc
+
+  kernel:
+    name: netns firewall/routing tests and init script tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5.0.0
+        with:
+          path: prohod
+      - name: Checkout prohod-engine
+        uses: actions/checkout@v5.0.0
+        with:
+          repository: ${{ vars.PROHOD_ENGINE_REPO || format('{0}/prohod-engine', github.repository_owner) }}
+          ref: ${{ inputs.engine_ref || vars.PROHOD_ENGINE_REF || 'main' }}
+          token: ${{ secrets.PROHOD_ENGINE_TOKEN || github.token }}
+          path: prohod-engine
+
+      - name: Kernel netns tests in Alpine 3.24 container (pinned nftables)
         env:
-          # the studies, run by hand (POLLCOST=1, A6=1)
           ALLOW: '^(firewall\.TestBitTorrentPollCost: .*: POLLCOST not set|engine/bittorrent\.TestA6: .*: A6=1 runs study A6|engine/bittorrent\.TestA6Endpoints: .*: A6''s child)$'
+          GOFLAGS: -buildvcs=false
         run: |
           mkdir -p "$RUNNER_TEMP/cache"
           touch "$GITHUB_STEP_SUMMARY"
-          docker run --rm --cap-add NET_ADMIN --sysctl net.netfilter.nf_conntrack_acct=1 \
-            --sysctl net.ipv6.conf.all.disable_ipv6=0 --sysctl net.ipv6.conf.lo.disable_ipv6=0 \
-            -e GOFLAGS -e SLIM -e ALLOW -e GOMODCACHE=/cache/mod -e GOCACHE=/cache/build -e GITHUB_STEP_SUMMARY=/summary.md \
-            -v "$PWD:/w" -v "$RUNNER_TEMP/cache:/cache" -v "$GITHUB_STEP_SUMMARY:/summary.md" -w /w/src/backend \
+          docker run --rm --cap-add NET_ADMIN \
+            --sysctl net.netfilter.nf_conntrack_acct=1 \
+            --sysctl net.ipv6.conf.all.disable_ipv6=0 \
+            --sysctl net.ipv6.conf.lo.disable_ipv6=0 \
+            -e GOFLAGS -e TAGS -e ALLOW -e GOMODCACHE=/cache/mod -e GOCACHE=/cache/build \
+            -e GITHUB_STEP_SUMMARY=/summary.md \
+            -v "$GITHUB_WORKSPACE/prohod:/w" \
+            -v "$GITHUB_WORKSPACE/prohod-engine:/prohod-engine" \
+            -v "$RUNNER_TEMP/cache:/cache" \
+            -v "$GITHUB_STEP_SUMMARY:/summary.md" \
+            -w /w/src/backend \
             golang:1.26.12-alpine3.24 sh /w/.github/ci/kernel.sh

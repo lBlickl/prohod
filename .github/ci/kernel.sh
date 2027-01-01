@@ -14,6 +14,7 @@ ip -V
 (cd ../../.github/ci && go build -o /usr/local/bin/testsum testsum.go)
 rc=0
 (cd ../.. && sh .github/ci/init-test.sh) || rc=1
-CGO_ENABLED=0 go test -json -ldflags=-checklinkname=0 -count=1 -tags "$SLIM" ./firewall/ ./netcfg/ ./diag/ ./engine/bittorrent/ > /tmp/kernel.json || rc=$?
-testsum -title "go test SLIM (kernel)" -allow "$ALLOW" < /tmp/kernel.json || rc=1
+run_tags=${TAGS:-$SLIM}
+CGO_ENABLED=0 go test -json -ldflags=-checklinkname=0 -count=1 -tags "$run_tags" ./firewall/ ./netcfg/ ./diag/ ./engine/bittorrent/ > /tmp/kernel.json || rc=$?
+testsum -title "go test Prohod tags (kernel)" -allow "$ALLOW" < /tmp/kernel.json || rc=1
 exit $rc

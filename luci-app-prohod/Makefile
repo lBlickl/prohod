@@ -7,7 +7,7 @@ PKG_VERSION:=$(patsubst v%,%,$(if $(PROHOD_VERSION),$(PROHOD_VERSION),0.1.0))
 PKG_RELEASE:=1
 
 LUCI_TITLE:=Prohod
-LUCI_DEPENDS:=+luci-base +prohod
+LUCI_DEPENDS:=+luci-base +rpcd-mod-file +prohod
 LUCI_PKGARCH:=all
 LUCI_LANG.ru:=Русский (Russian)
 LUCI_LANG.en:=English

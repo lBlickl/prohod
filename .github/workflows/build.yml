@@ -1,131 +1,227 @@
-name: Build packages
-run-name: ${{ github.event_name == 'push' && format('Release {0}', github.ref_name) || format('Test build of {0}', github.ref_name) }}
+name: Build OpenWrt 25.12 APK and release
+
+run-name: ${{ github.event_name == 'push' && format('Release {0}', github.ref_name) || format('APK build {0}', github.sha) }}
+
 on:
   push:
     tags:
-      - '*'
+      - 'v*.*.*'
   workflow_dispatch:
     inputs:
-      only:
-        description: "Only these architectures of Prohod, comma-separated (default: aarch64_cortex-a53,x86_64)"
-        default: ""
+      version:
+        description: "Package version x.y.z (ignored for tag pushes, which use the tag)"
+        default: "0.1.0"
       openwrt_release:
         description: "OpenWrt 25.12 SDK release (apk only)"
-        default: "25.12.5"
+        default: "25.12.6"
+      only:
+        description: "Comma-separated package architectures (empty = aarch64_cortex-a53,x86_64)"
+        default: ""
+      engine_ref:
+        description: "prohod-engine branch, tag or commit (default: PROHOD_ENGINE_REF variable or main)"
+        default: ""
 
 permissions:
   contents: write
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   preparation:
-    name: Setup build version
-    runs-on: ubuntu-latest
+    name: Pin version and prohod-engine commit
+    runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.version.outputs.version }}
+      engine_sha: ${{ steps.sha.outputs.engine_sha }}
+      engine_short: ${{ steps.sha.outputs.engine_short }}
     steps:
       - uses: actions/checkout@v5.0.0
         with:
-          fetch-depth: 0
+          path: prohod
+      - id: engine
+        uses: actions/checkout@v5.0.0
+        with:
+          repository: ${{ vars.PROHOD_ENGINE_REPO || format('{0}/prohod-engine', github.repository_owner) }}
+          ref: ${{ inputs.engine_ref || vars.PROHOD_ENGINE_REF || 'main' }}
+          token: ${{ secrets.PROHOD_ENGINE_TOKEN || github.token }}
+          path: prohod-engine
+      - id: sha
+        run: |
+          full=$(git -C prohod-engine rev-parse HEAD)
+          short=$(git -C prohod-engine rev-parse --short=12 HEAD)
+          echo "engine_sha=$full" >> "$GITHUB_OUTPUT"
+          echo "engine_short=$short" >> "$GITHUB_OUTPUT"
       - id: version
         run: |
-          VERSION=$(git describe --tags --exact-match 2>/dev/null || echo "0.1.0")
-          VERSION=${VERSION#v}
-          if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then VERSION=0.1.0; fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            version=${GITHUB_REF_NAME#v}
+          else
+            version=${{ inputs.version || '0.1.0' }}
+            version=${version#v}
+          fi
+          echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "Version must be x.y.z (got '$version')" >&2; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
   matrix:
-    name: Architectures of Prohod (OpenWrt 25.12 apk)
-    runs-on: ubuntu-latest
+    name: Generate SDK matrix
+    runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.gen.outputs.matrix }}
+      has_x86: ${{ steps.gen.outputs.has_x86 }}
     steps:
       - uses: actions/checkout@v5.0.0
+        with:
+          path: prohod
       - id: gen
         run: |
-          python3 sdk/gen-matrix.py --release "${{ inputs.openwrt_release || '25.12.5' }}" ${{ inputs.only && format('--only {0}', inputs.only) || '' }} > matrix.json
-          echo "matrix=$(jq -c . matrix.json)" >> "$GITHUB_OUTPUT"
-          jq -r '.include[] | "\(.format) \(.pkgarch) \(.image)"' matrix.json >> "$GITHUB_STEP_SUMMARY"
+          python3 prohod/sdk/gen-matrix.py --release "${{ inputs.openwrt_release || '25.12.6' }}" ${{ inputs.only && format('--only {0}', inputs.only) || '' }} > matrix.json
+          python3 - <<'PY'
+          import json
+          m = json.load(open('matrix.json'))
+          arches = [row['pkgarch'] for row in m['include']]
+          print(f"has_x86={'true' if 'x86_64' in arches else 'false'}", file=open(__import__('os').environ['GITHUB_OUTPUT'], 'a'))
+          print(f"matrix={json.dumps(m, separators=(',', ':'))}", file=open(__import__('os').environ['GITHUB_OUTPUT'], 'a'))
+          PY
+          cat matrix.json >> "$GITHUB_STEP_SUMMARY"
 
-  test:
-    name: Tests of the backend
-    runs-on: ubuntu-latest
-    container: golang:1.26.12
-    steps:
-      - uses: actions/checkout@v5.0.0
-      - name: go vet and go test (canonical package tags)
-        working-directory: src/backend
-        env:
-          TAGS: with_quic,with_utls,with_clash_api,with_wireguard,with_gvisor,with_trusttunnel,with_mieru,prohod_servers,podkop_slim,podkop_full,badlinkname,tfogo_checklinkname0
-        run: |
-          CGO_ENABLED=0 go vet -tags "$TAGS" ./...
-          CGO_ENABLED=0 go test -ldflags=-checklinkname=0 -count=1 -tags "$TAGS" ./...
+  tests-gate:
+    needs: [preparation]
+    uses: ./.github/workflows/tests.yml
+    with:
+      engine_ref: ${{ needs.preparation.outputs.engine_sha }}
+    secrets: inherit
+
+  frontend-gate:
+    uses: ./.github/workflows/frontend-ci.yml
 
   prohod:
-    name: prohod apk ${{ matrix.pkgarch }}
-    runs-on: ubuntu-latest
-    needs: [preparation, matrix, test]
+    name: APK ${{ matrix.pkgarch }} (${{ matrix.target }}/${{ matrix.subtarget }})
+    runs-on: ubuntu-24.04
+    needs: [preparation, matrix, tests-gate, frontend-gate]
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 2
       matrix: ${{ fromJSON(needs.matrix.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v5.0.0
+        with:
+          path: prohod
+      - uses: actions/checkout@v5.0.0
+        with:
+          repository: ${{ vars.PROHOD_ENGINE_REPO || format('{0}/prohod-engine', github.repository_owner) }}
+          ref: ${{ needs.preparation.outputs.engine_sha }}
+          token: ${{ secrets.PROHOD_ENGINE_TOKEN || github.token }}
+          path: prohod-engine
 
-      - name: Cache downloads (Go sources, modules)
-        uses: actions/cache@v4.2.3
+      - uses: actions/cache@v4.2.3
         with:
           path: dl
-          key: dl-${{ hashFiles('sdk/golang-feed.sh', 'src/backend/go.sum') }}
-          restore-keys: dl-
+          key: dl-${{ matrix.pkgarch }}-${{ hashFiles('prohod/sdk/golang-feed.sh', 'prohod/src/backend/go.sum') }}
+          restore-keys: |
+            dl-${{ matrix.pkgarch }}-
+            dl-
 
-      - name: Build apk packages in ${{ matrix.image }}
+      - name: Build APKs in official OpenWrt 25.12 SDK container
         run: |
           mkdir -p out dl && chmod 777 out dl
-          docker run --rm --user root -e PROHOD_VERSION=${{ needs.preparation.outputs.version }} \
-            -v "$PWD:/src:ro" -v "$PWD/out:/out" -v "$PWD/dl:/builder/dl" \
+          docker run --rm --user root \
+            -e PROHOD_VERSION=${{ needs.preparation.outputs.version }} \
+            -e PROHOD_ENGINE_COMMIT=${{ needs.preparation.outputs.engine_short }} \
+            -e ENGINE_SRC=/engine \
+            -v "$GITHUB_WORKSPACE/prohod:/src:ro" \
+            -v "$GITHUB_WORKSPACE/prohod-engine:/engine:ro" \
+            -v "$GITHUB_WORKSPACE/out:/out" \
+            -v "$GITHUB_WORKSPACE/dl:/builder/dl" \
             "${{ matrix.image }}" sh /src/sdk/build.sh
 
-      - name: Upload the apk packages
-        uses: actions/upload-artifact@v4.6.2
+      - uses: actions/upload-artifact@v4.6.2
         with:
           name: prohod-apk-${{ matrix.pkgarch }}
-          path: out/*.apk
-          retention-days: 7
+          path: |
+            out/*.apk
+            out/SHA256SUMS
+          retention-days: 14
           if-no-files-found: error
 
+      - name: Upload SDK build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: prohod-build-log-${{ matrix.pkgarch }}
+          path: out/build.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  runtime-openwrt:
+    name: Runtime smoke on OpenWrt 25.12 x86_64 (real daemon, ubus, nft)
+    runs-on: ubuntu-24.04
+    needs: [prohod]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5.0.0
+        with:
+          path: prohod
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: prohod-apk-x86_64
+          path: ./downloaded
+
+      - name: Collect verified x86_64 APKs and run OpenWrt rootfs smoke test
+        run: |
+          shopt -s nullglob
+          mkdir -p runtime-apks
+          files=(./downloaded/*/*.apk)
+          main_files=(./downloaded/*/prohod-*.apk)
+          if [ ${#main_files[@]} -eq 0 ]; then
+            echo "x86_64 APK was not part of this manual matrix; skipping runtime smoke"
+            exit 0
+          fi
+          for s in ./downloaded/*/SHA256SUMS; do
+            [ -f "$s" ] || continue
+            (cd "$(dirname "$s")" && sha256sum -c -- "$(basename "$s")")
+          done
+          for f in "${files[@]}"; do cp "$f" runtime-apks/; done
+          (cd runtime-apks && sha256sum -- ./*.apk > local.SHA256SUMS && sha256sum -c -- local.SHA256SUMS)
+          rm -f runtime-apks/local.SHA256SUMS
+          PKGS_DIR="$GITHUB_WORKSPACE/runtime-apks" sh prohod/sdk/runtime-openwrt.sh
+
   release:
-    name: Create Release (apk + SHA256SUMS)
-    runs-on: ubuntu-latest
-    needs: [preparation, prohod]
+    name: GitHub Release with APKs, SHA256SUMS and install.sh
+    runs-on: ubuntu-24.04
+    needs: [preparation, prohod, runtime-openwrt]
     if: startsWith(github.ref, 'refs/tags/')
     steps:
       - uses: actions/checkout@v5.0.0
-      - name: Download apk artifacts
-        uses: actions/download-artifact@v4
+        with:
+          path: prohod
+      - uses: actions/download-artifact@v4
         with:
           pattern: prohod-apk-*
           path: ./all-apks
 
-      - name: Collect unique release APKs and write SHA256SUMS
+      - name: Collect APKs, SHA256SUMS and repo-bound install.sh
         run: |
+          shopt -s nullglob
           mkdir -p ./release
-          for f in ./all-apks/*/prohod-*.apk ./all-apks/*/*.apk; do
-            [ -f "$f" ] || continue
+          for f in ./all-apks/*/*.apk; do
             base=$(basename "$f")
-            case "$base" in prohod-*.apk|luci-app-prohod-*.apk|luci-i18n-prohod-ru-*.apk) ;; *) continue ;; esac
-            [ -e "./release/$base" ] || cp "$f" "./release/$base"
+            case "$base" in
+              prohod-*.apk|luci-app-prohod-*.apk|luci-i18n-prohod-ru-*.apk) [ -e "./release/$base" ] || cp "$f" "./release/$base" ;;
+            esac
           done
-          (cd ./release && sha256sum *.apk > SHA256SUMS)
+          cp prohod/install.sh ./release/install.sh
+          slug=${{ github.repository }}
+          sed -i "/PLACEHOLDER_REPO=/!s|OWNER/prohod|$slug|g" ./release/install.sh
+          chmod +x ./release/install.sh
+          (cd ./release && sha256sum -- *.apk > SHA256SUMS)
           ls -l ./release
 
-      - name: Release
-        uses: softprops/action-gh-release@v2.4.0
-        with:
-          files: |
-            ./release/*.apk
-            ./release/SHA256SUMS
-          draft: false
-          prerelease: false
-          name: ${{ github.ref_name }}
-          tag_name: ${{ github.ref_name }}
+      - name: Create GitHub Release and upload assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" ./release/*.apk ./release/SHA256SUMS ./release/install.sh \
+            --title "Prohod ${GITHUB_REF_NAME#v}" --generate-notes

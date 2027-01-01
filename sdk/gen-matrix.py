@@ -11,7 +11,7 @@ Each matrix row carries: pkgarch, target, subtarget, release, image, format ("ap
 Examples:
   python3 sdk/gen-matrix.py > matrix.json
   python3 sdk/gen-matrix.py --only x86_64 > matrix.json
-  python3 sdk/gen-matrix.py --release 25.12.5 --all > matrix.json
+  python3 sdk/gen-matrix.py --release 25.12.6 --all > matrix.json
 """
 import argparse
 import json
@@ -26,6 +26,7 @@ HUB = "https://hub.docker.com/v2/repositories/openwrt/sdk/tags/"
 DEFAULT_ARCHES = ["aarch64_cortex-a53", "x86_64"]
 PREFERRED_TARGETS = {
     "aarch64_cortex-a53": ("mediatek", "filogic"),
+    "x86_64": ("x86", "64"),
 }
 
 
@@ -102,8 +103,8 @@ def pick(release, ordered_arches, targets):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--release", "--apk-release", dest="release", default="25.12.5",
-                    help="OpenWrt 25.12 release version (default: 25.12.5)")
+    ap.add_argument("--release", "--apk-release", dest="release", default="25.12.6",
+                    help="OpenWrt 25.12 release version (default: 25.12.6)")
     ap.add_argument("--only", help="comma-separated pkgarchs to build (overrides default priority pair)")
     ap.add_argument("--all", action="store_true",
                     help="build every package architecture of the release, priority pair first")

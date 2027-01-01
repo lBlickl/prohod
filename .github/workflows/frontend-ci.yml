@@ -7,78 +7,61 @@ on:
       - 'rc/**'
     paths:
       - 'fe-app-prohod/**'
-      - 'luci-app-prohod/htdocs/**'
+      - 'luci-app-prohod/**'
       - '.github/workflows/frontend-ci.yml'
   pull_request:
     paths:
       - 'fe-app-prohod/**'
-      - 'luci-app-prohod/htdocs/**'
+      - 'luci-app-prohod/**'
       - '.github/workflows/frontend-ci.yml'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   frontend-checks:
-    name: Frontend Quality Checks
+    name: Lint, Vitest and bundle sync
     runs-on: ubuntu-24.04
     defaults:
       run:
-        working-directory: fe-app-prohod
+        working-directory: prohod/fe-app-prohod
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v5.0.0
+      - uses: actions/checkout@v5.0.0
+        with:
+          path: prohod
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v5.0.0
+      - uses: actions/setup-node@v4
         with:
           node-version: '22'
-
-      - name: Enable Corepack
-        run: corepack enable
-
-      - name: Get yarn cache directory path
-        id: yarn-cache-dir-path
-        working-directory: fe-app-prohod
-        run: echo "dir=$(yarn cache dir)" >> "$GITHUB_OUTPUT"
-
-      - name: Cache yarn dependencies
-        uses: actions/cache@v4.3.0
-        with:
-          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
-          key: ${{ runner.os }}-yarn-${{ hashFiles('fe-app-prohod/yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-yarn-
+          cache: 'yarn'
+          cache-dependency-path: prohod/fe-app-prohod/yarn.lock
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
-      - name: Check formatting
-        id: format
+      - name: Check formatting (src and LuCI view modules)
         run: |
-          yarn format
-          if ! git diff --exit-code; then
-            echo "::error::Code is not formatted. Run 'yarn format' locally."
-            exit 1
-          fi
+          files=()
+          for f in ../luci-app-prohod/htdocs/luci-static/resources/view/prohod/*.js; do
+            [ "$(basename "$f")" = "main.js" ] || files+=("$f")
+          done
+          ./node_modules/.bin/prettier --check src "${files[@]}"
 
-      - name: Run linter
+      - name: Run ESLint
         run: yarn lint --max-warnings=0
 
-      - name: Run tests
+      - name: Run Vitest
         run: yarn test --run
 
-      - name: Build project
-        id: build
+      - name: Rebuild LuCI bundle and verify it is committed in sync
         run: |
           yarn build
-          if ! git diff --exit-code -- luci-app-prohod; then
-            echo "::error::Build generated changes. Check build output."
-            exit 1
-          fi
+          git -C "$GITHUB_WORKSPACE/prohod" diff --exit-code -- luci-app-prohod/htdocs/luci-static/resources/view/prohod/main.js
 
-      - name: Summary
-        if: always()
+      - name: Verify generated bundle is unchanged by a second build
         run: |
-          echo "## Frontend CI Results" >> $GITHUB_STEP_SUMMARY
-          echo "- Format check: ${{ steps.format.outcome }}" >> $GITHUB_STEP_SUMMARY
-          echo "- Lint: ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
-          echo "- Tests and build checked" >> $GITHUB_STEP_SUMMARY
+          yarn build
+          git -C "$GITHUB_WORKSPACE/prohod" diff --exit-code -- luci-app-prohod/htdocs/luci-static/resources/view/prohod/main.js
