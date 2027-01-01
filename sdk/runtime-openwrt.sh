@@ -43,11 +43,13 @@ until docker exec "$NAME" ubus list >/dev/null 2>&1; do
 	sleep 1
 done
 
-docker exec "$NAME" mkdir -p /tmp/prohod-pkgs
-docker cp "$PKGS_DIR"/. "$NAME":/tmp/prohod-pkgs/
-docker cp "$ROOT/sdk/runtime-container.sh" "$NAME":/tmp/runtime-container.sh
+# /tmp is mounted by procd's own tmpfs over Docker's volume, so host docker cp into /tmp is
+# hidden from processes inside the container. Use /root (overlayfs) and write the script inside.
+docker exec "$NAME" mkdir -p /root/prohod-pkgs
+docker cp "$PKGS_DIR"/. "$NAME":/root/prohod-pkgs/
+docker exec -i "$NAME" sh -c 'cat > /root/runtime-container.sh && chmod 0755 /root/runtime-container.sh' < "$ROOT/sdk/runtime-container.sh"
 
-if ! docker exec "$NAME" sh /tmp/runtime-container.sh; then
+if ! docker exec -e PROHOD_PKGS=/root/prohod-pkgs "$NAME" sh /root/runtime-container.sh; then
 	echo "=== runtime failure diagnostics ===" >&2
 	docker exec "$NAME" sh -c 'logread 2>/dev/null | tail -120; ls -la /var/run/prohod /etc/prohod 2>/dev/null' >&2 || true
 	docker logs "$NAME" >&2 || true

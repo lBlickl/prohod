@@ -16,20 +16,21 @@ say "updating signed OpenWrt 25.12 feeds and installing LuCI base packages"
 apk update >/dev/null
 apk add luci-base rpcd-mod-file uhttpd >/dev/null || apk add luci-base rpcd-mod-file >/dev/null
 
+PKGS=${PROHOD_PKGS:-/root/prohod-pkgs}
 main_apk=''
 page_apk=''
 ru_apk=''
-for candidate in /tmp/prohod-pkgs/prohod-*.apk; do
+for candidate in "$PKGS"/prohod-*.apk; do
 	case "$(basename "$candidate")" in luci-*) continue ;; esac
 	if [ -f "$candidate" ]; then main_apk=$candidate; break; fi
 done
-for candidate in /tmp/prohod-pkgs/luci-app-prohod-*.apk; do
+for candidate in "$PKGS"/luci-app-prohod-*.apk; do
 	if [ -f "$candidate" ]; then page_apk=$candidate; break; fi
 done
-for candidate in /tmp/prohod-pkgs/luci-i18n-prohod-ru-*.apk; do
+for candidate in "$PKGS"/luci-i18n-prohod-ru-*.apk; do
 	if [ -f "$candidate" ]; then ru_apk=$candidate; break; fi
 done
-[ -n "$main_apk" ] && [ -n "$page_apk" ] || fail "expected Prohod and LuCI APKs in /tmp/prohod-pkgs"
+[ -n "$main_apk" ] && [ -n "$page_apk" ] || fail "expected Prohod and LuCI APKs in $PKGS"
 
 say "installing local Prohod APKs (unsigned custom build, verified by host SHA256SUMS before copy)"
 if apk add --simulate --allow-untrusted "$main_apk" "$page_apk" ${ru_apk:+"$ru_apk"} >/tmp/prohod-sim.log 2>&1; then
