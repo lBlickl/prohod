@@ -73,7 +73,7 @@ func TestTakeOver(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, changed)
 	require.Empty(t, system.Scripts)
-	require.Equal(t, 1, system.Applies)
+	require.Zero(t, system.Applies)
 
 	// it asks the backend with nothing kept and no marker: marked, not started again
 	system = &router{File: "config dnsmasq\n\tlist server '127.0.0.42'\n\toption noresolv '1'\n\toption cachesize '0'\n\toption dnsforwardmax '1000'\n"}
@@ -81,7 +81,7 @@ func TestTakeOver(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, changed)
 	require.Equal(t, []string{"set dhcp.@dnsmasq[0].prohod_taken='1'"}, lines(system.Scripts[0]))
-	require.Equal(t, 1, system.Applies)
+	require.Zero(t, system.Applies)
 
 	// taken over by a release before this one, in the file, without the number of questions:
 	// raised, and dnsmasq takes it
@@ -124,7 +124,7 @@ func TestTakeOver(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, changed)
 	require.Empty(t, system.Scripts)
-	require.Equal(t, 1, system.Applies)
+	require.Zero(t, system.Applies)
 	system = &router{File: "config dnsmasq\n\tlist server '127.0.0.42'\n\tlist server '/corp.lan/192.168.1.5'\n\tlist server '9.9.9.9'\n" + taken}
 	changed, err = TakeOver(system)
 	require.NoError(t, err)

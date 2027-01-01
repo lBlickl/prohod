@@ -495,9 +495,6 @@ func TakeOver(system System) (bool, error) {
 		raise()
 		if script.Len() == 0 {
 			askAgain(system, current.section)
-			if askCheckSuffix(system) {
-				_ = system.Apply()
-			}
 			return false, nil
 		}
 		err = stage(system, script.String())
@@ -505,11 +502,7 @@ func TakeOver(system System) (bool, error) {
 			return false, err
 		}
 		askAgain(system, current.section)
-		wroteCheckSuffix := askCheckSuffix(system)
 		if len(back) == 0 && current.forwardsEnough() {
-			if wroteCheckSuffix {
-				return false, system.Apply()
-			}
 			return false, nil
 		}
 		return true, system.Apply()
@@ -562,7 +555,6 @@ func TakeOver(system System) (bool, error) {
 		return false, err
 	}
 	askAgain(system, current.section)
-	askCheckSuffix(system)
 	return true, system.Apply()
 }
 
