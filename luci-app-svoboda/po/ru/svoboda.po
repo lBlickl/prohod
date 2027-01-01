@@ -45,7 +45,7 @@ msgid "# Last exported settings appear here as well as in a downloaded file"
 msgstr "# Здесь также появятся последние экспортированные настройки, и они же скачаются файлом"
 
 msgid "# Paste Prohod, Podkop 0.7 or Forkop UCI settings here"
-msgstr "# Вставьте сюда UCI-настройки Prohod, Prohod 0.7 или Forkop"
+msgstr "# Вставьте сюда UCI-настройки Svoboda, Prohod 0.7 или Forkop"
 
 msgid "%: the loss its checks counted"
 msgstr "%: потери, насчитанные проверками сервера"
@@ -117,7 +117,7 @@ msgid "%s at %s"
 msgstr "%s в %s"
 
 msgid "%s belongs to the connection: prohod sets it itself"
-msgstr "%s относится к самому соединению: prohod задаёт его сам"
+msgstr "%s относится к самому соединению: Svoboda задаёт его сам"
 
 msgid "%s does not answer"
 msgstr "%s не отвечает"
@@ -231,10 +231,10 @@ msgid "1 to 4 resolvers: udp://host:port, tcp://host:port, tls://host:port, http
 msgstr "От 1 до 4 DNS-резолверов: udp://host:port, tcp://host:port, tls://host:port, https://host/path или просто host[:port][/path]"
 
 msgid "1..65535, must not collide with Prohod reserved ports, mixed proxy ports or another enabled server"
-msgstr "1..65535; не должен совпадать с системными портами Prohod, портами mixed-прокси или другим включённым сервером"
+msgstr "1..65535; не должен совпадать с системными портами Svoboda, портами mixed-прокси или другим включённым сервером"
 
 msgid "1.1.1.1, 8.8.8.8 and the servers prohod asked take no connection"
-msgstr "1.1.1.1, 8.8.8.8 и серверы, к которым обратился prohod, не принимают соединений"
+msgstr "1.1.1.1, 8.8.8.8 и серверы, к которым обратился Svoboda, не принимают соединений"
 
 msgid "192.168.1.2 or 192.168.1.0/24"
 msgstr "192.168.1.2 или 192.168.1.0/24"
@@ -264,7 +264,7 @@ msgid "A DNS server address cannot contain spaces"
 msgstr "Адрес DNS-сервера не может содержать пробелы"
 
 msgid "A DNS server answers this router, but the router's own DNS does not. Run the check once more; if this stays, restart prohod. If that does not help, attach the global check to an issue."
-msgstr "DNS-сервер отвечает роутеру, но собственный DNS роутера не отвечает. Запустите проверку ещё раз; если так и останется, перезапустите prohod. Если и это не поможет, приложите глобальную проверку к issue."
+msgstr "DNS-сервер отвечает роутеру, но собственный DNS роутера не отвечает. Запустите проверку ещё раз; если так и останется, перезапустите Svoboda. Если и это не поможет, приложите глобальную проверку к issue."
 
 msgid "A DNS server gave no address for the name of the server. The name in the link may be wrong or no longer used."
 msgstr "DNS-сервер не дал адреса для имени сервера. Возможно, имя в ссылке неверное или больше не используется."
@@ -417,7 +417,7 @@ msgid "all"
 msgstr "все"
 
 msgid "All IPv4 traffic of these devices goes by this rule, not only the sites of its lists; their IPv6 goes past prohod. For a program on the router itself (ZeroTier), give a separate address it is bound to, not the WAN's: see the guide"
-msgstr "Весь трафик IPv4 этих устройств идёт по этому правилу, а не только сайты из списков; их IPv6 идёт мимо prohod. Для программы на самом роутере (ZeroTier) укажите отдельный адрес, к которому она привязана, а не адрес WAN: см. руководство"
+msgstr "Весь трафик IPv4 этих устройств идёт по этому правилу, а не только сайты из списков; их IPv6 идёт мимо Svoboda. Для программы на самом роутере (ZeroTier) укажите отдельный адрес, к которому она привязана, а не адрес WAN: см. руководство"
 
 msgid "All servers (no regex filter)"
 msgstr "Все серверы (без regex-фильтра)"
@@ -486,7 +486,7 @@ msgid "Applied %s: %s"
 msgstr "Применено %s: %s"
 
 msgid "Applied in part %s, prohod tries again by itself. %s"
-msgstr "Применено не полностью %s, prohod сам попробует ещё раз. %s"
+msgstr "Применено не полностью %s, Svoboda сам попробует ещё раз. %s"
 
 msgid "Applied. Reload the page to see imported settings in the forms (browser cache reload recommended)."
 msgstr "Применено. Перезагрузите страницу, чтобы увидеть импортированные настройки в формах (рекомендуется очистить кеш браузера)."
@@ -507,10 +507,10 @@ msgid "Ask as"
 msgstr "Запрашивать как"
 
 msgid "Ask as has a value this prohod does not know: choose another one in the list"
-msgstr "В «Запрашивать как» значение, которого этот prohod не знает: выберите другое из списка"
+msgstr "В «Запрашивать как» значение, которого этот Svoboda не знает: выберите другое из списка"
 
 msgid "Ask as has a value this prohod does not know: prohod's own User-Agent is sent"
-msgstr "В «Запрашивать как» значение, которого этот prohod не знает: отправляется собственный User-Agent prohod"
+msgstr "В «Запрашивать как» значение, которого этот Svoboda не знает: отправляется собственный User-Agent Svoboda"
 
 msgid "Asked as: %s"
 msgstr "Запрашивается как: %s"
@@ -669,10 +669,10 @@ msgid "Both TCP and UDP (TCP + QUIC listeners)"
 msgstr "И TCP, и UDP (слушатели TCP + QUIC)"
 
 msgid "Browser DNS is not routed through prohod"
-msgstr "DNS браузера не проходит через prohod"
+msgstr "DNS браузера не проходит через Svoboda"
 
 msgid "Browser DNS is routed through prohod"
-msgstr "DNS браузера проходит через prohod"
+msgstr "DNS браузера проходит через Svoboda"
 
 msgid "Browser is not using FakeIP"
 msgstr "Браузер не использует FakeIP"
@@ -813,7 +813,7 @@ msgid "Community Lists"
 msgstr "Списки сообщества"
 
 msgid "Configuration for Prohod service"
-msgstr "Настройки сервиса Prohod"
+msgstr "Настройки сервиса Svoboda"
 
 msgid "Confirm import and apply"
 msgstr "Подтвердите импорт и применение"
@@ -867,7 +867,7 @@ msgid "Copy refused by browser; select the text and copy it by hand"
 msgstr "Браузер не разрешил копирование; выделите текст и скопируйте вручную"
 
 msgid "Could not read links JSON returned by prohod"
-msgstr "Не удалось разобрать JSON ссылок, возвращённый prohod"
+msgstr "Не удалось разобрать JSON ссылок, возвращённый Svoboda"
 
 msgid "Count again"
 msgstr "Считать заново"
@@ -876,7 +876,7 @@ msgid "Credentials"
 msgstr "Учётные данные"
 
 msgid "Current Prohod settings will be replaced. A backup is saved on the router; if the backend refuses or fails to apply the new settings, the previous settings are restored automatically."
-msgstr "Текущие настройки Prohod будут заменены. Резервная копия сохраняется на роутере; если бэкенд отвергнет или не сможет применить новые настройки, прежние настройки восстановятся автоматически."
+msgstr "Текущие настройки Svoboda будут заменены. Резервная копия сохраняется на роутере; если бэкенд отвергнет или не сможет применить новые настройки, прежние настройки восстановятся автоматически."
 
 msgid "Custom certificate path"
 msgstr "Путь к своему сертификату"
@@ -1110,7 +1110,7 @@ msgid "Each rule asks this server through the server it uses now, the same way i
 msgstr "Каждое правило спрашивает этот DNS-сервер через свой текущий сервер — тем же путём, каким идёт его трафик. Исключения: правило только с «Напрямую» спрашивает DNS-серверы выше, а «Блокировать» отвечает без записи. UDP работает только через серверы, которые передают UDP"
 
 msgid "Empty answer from prohod server_links"
-msgstr "Пустой ответ prohod server_links"
+msgstr "Пустой ответ Svoboda server_links"
 
 msgid "Empty inherits the server flow; only valid on vless servers with TLS/Reality or VLESS Encryption"
 msgstr "Пустое поле наследует flow сервера; допустимо только для vless-серверов с TLS/Reality или VLESS Encryption"
@@ -1200,7 +1200,7 @@ msgid "Every 9 hours"
 msgstr "Каждые 9 часов"
 
 msgid "Every connection of prohod goes out through this WAN or tunnel, whatever the routing of the router says"
-msgstr "Все соединения prohod уходят через этот WAN или туннель, что бы ни говорила маршрутизация роутера"
+msgstr "Все соединения Svoboda уходят через этот WAN или туннель, что бы ни говорила маршрутизация роутера"
 
 msgid "Every day"
 msgstr "Раз в сутки"
@@ -1236,7 +1236,7 @@ msgid "Export and download settings"
 msgstr "Экспортировать и скачать настройки"
 
 msgid "Export current Prohod settings"
-msgstr "Экспорт текущих настроек Prohod"
+msgstr "Экспорт текущих настроек Svoboda"
 
 msgid "Exported settings contain keys, passwords and subscription tokens. Store the file safely:"
 msgstr "Экспортированные настройки содержат ключи, пароли и токены подписок. Храните файл надёжно:"
@@ -1311,7 +1311,7 @@ msgid "Find clients that hide"
 msgstr "Искать клиенты, которые прячутся"
 
 msgid "Finds clients set up to leave no trace (no DHT, uTP or peer exchange, encryption required). When a device opens connections to many new addresses at once, prohod checks them, and after three BitTorrent ones closes the device's earlier connections. Checked connections are not offloaded. Small downloads (about 20 peers or fewer) are missed; an I2P router is taken for BitTorrent"
-msgstr "Находит клиенты, настроенные не выдавать себя (без DHT, uTP и обмена пирами, только с шифрованием). Если устройство разом открывает соединения ко многим новым адресам, prohod проверяет их и после трёх соединений BitTorrent закрывает прежние соединения устройства. Проверяемые соединения не ускоряются (flow offloading). Небольшие раздачи (до 20 пиров) не находит, роутер I2P принимает за BitTorrent"
+msgstr "Находит клиенты, настроенные не выдавать себя (без DHT, uTP и обмена пирами, только с шифрованием). Если устройство разом открывает соединения ко многим новым адресам, Svoboda проверяет их и после трёх соединений BitTorrent закрывает прежние соединения устройства. Проверяемые соединения не ускоряются (flow offloading). Небольшие раздачи (до 20 пиров) не находит, роутер I2P принимает за BitTorrent"
 
 msgid "Fingerprint %s does not pass or hangs with several connections at once, another one passes. It looks like a DPI block by fingerprint."
 msgstr "Отпечаток %s не проходит или зависает при нескольких соединениях сразу, другой проходит. Похоже на блокировку ТСПУ по отпечатку."
@@ -1419,7 +1419,7 @@ msgid "Hide links"
 msgstr "Скрыть ссылки"
 
 msgid "How many seconds devices remember prohod's address for a site of the lists (default: 60)"
-msgstr "Сколько секунд устройства помнят адрес prohod для сайта из списков (по умолчанию 60)"
+msgstr "Сколько секунд устройства помнят адрес Svoboda для сайта из списков (по умолчанию 60)"
 
 msgid "How often the lists of domains and subnets are downloaded again. A subscription has an interval of its own"
 msgstr "Как часто заново скачиваются списки доменов и подсетей. У подписки интервал свой"
@@ -1461,7 +1461,7 @@ msgid "Import settings from another configuration"
 msgstr "Импорт настроек из другой конфигурации"
 
 msgid "Import these converted settings from /etc/config/podkop into Prohod now? The original file stays untouched and the current Prohod settings are backed up."
-msgstr "Импортировать сейчас эти конвертированные настройки из /etc/config/podkop в Prohod? Исходный файл не меняется, а текущие настройки Prohod копируются в резервную копию."
+msgstr "Импортировать сейчас эти конвертированные настройки из /etc/config/podkop в Svoboda? Исходный файл не меняется, а текущие настройки Svoboda копируются в резервную копию."
 
 msgid "Import was not applied"
 msgstr "Импорт не был применён"
@@ -1605,7 +1605,7 @@ msgid "IPv4 only"
 msgstr "Только IPv4"
 
 msgid "IPv6 could not be set up on this router: IPv6 goes past prohod."
-msgstr "Настроить IPv6 на этом роутере не удалось: IPv6 идёт мимо prohod."
+msgstr "Настроить IPv6 на этом роутере не удалось: IPv6 идёт мимо Svoboda."
 
 msgid "IPv6 traffic"
 msgstr "Трафик IPv6"
@@ -1677,7 +1677,7 @@ msgid "Last check: %s, failed"
 msgstr "Последняя проверка: %s, не удалась"
 
 msgid "Last check: none since prohod started"
-msgstr "Последняя проверка: после запуска prohod ещё не было"
+msgstr "Последняя проверка: после запуска Svoboda ещё не было"
 
 msgid "Latest"
 msgstr "Последняя"
@@ -1689,7 +1689,7 @@ msgid "Leave out servers with loss above, %"
 msgstr "Исключать серверы с потерями выше, %"
 
 msgid "Left out of the DNS servers: row {names}. It is this router itself, which asks prohod: a question would go round without end."
-msgstr "Не взята строка {names} DNS-серверов: это сам роутер, а он спрашивает prohod — запрос ходил бы по кругу без конца."
+msgstr "Не взята строка {names} DNS-серверов: это сам роутер, а он спрашивает Svoboda — запрос ходил бы по кругу без конца."
 
 msgid "Left out of the DNS servers: row {names}. The port in its address is not a number from 1 to 65535."
 msgstr "Не взята строка {names} DNS-серверов: порт в её адресе — не число от 1 до 65535."
@@ -1839,7 +1839,7 @@ msgid "mark %s"
 msgstr "метка %s"
 
 msgid "Mark a source that should not carry them: a subscription with little traffic, a test one kept as the last reserve, a tunnel to a closed network, a local helper. prohod downloads directly first, then through the servers of the rules, those that brought a list before first"
-msgstr "Отметьте источник, через который их качать не нужно: подписку с небольшим трафиком, тестовую на крайний случай, туннель в закрытую сеть, локальную программу. prohod сначала скачивает напрямую, потом через серверы правил, начиная с тех, через которые уже получалось"
+msgstr "Отметьте источник, через который их качать не нужно: подписку с небольшим трафиком, тестовую на крайний случай, туннель в закрытую сеть, локальную программу. Svoboda сначала скачивает напрямую, потом через серверы правил, начиная с тех, через которые уже получалось"
 
 msgid "Mask as a whitelisted site"
 msgstr "Маскировка под сайт из белого списка"
@@ -1941,13 +1941,13 @@ msgid "Name suffix"
 msgstr "Суффикс имени"
 
 msgid "Name the user a client on the router runs as (the packages of OpenWrt: transmission, aria2), and all the traffic of that user is treated as BitTorrent by the mode above: left alone past prohod (the addresses of the lists too), blocked, or sent through the rule. A client that runs as root cannot be told apart"
-msgstr "Укажите пользователя, от имени которого на роутере работает клиент (в пакетах OpenWrt: transmission, aria2), и весь трафик этого пользователя будет обрабатываться как BitTorrent по режиму выше: пойдёт мимо prohod (в том числе к адресам из списков), будет заблокирован или пойдёт через правило. Клиент, запущенный от root, отличить нельзя"
+msgstr "Укажите пользователя, от имени которого на роутере работает клиент (в пакетах OpenWrt: transmission, aria2), и весь трафик этого пользователя будет обрабатываться как BitTorrent по режиму выше: пойдёт мимо Svoboda (в том числе к адресам из списков), будет заблокирован или пойдёт через правило. Клиент, запущенный от root, отличить нельзя"
 
 msgid "Name: value is expected"
 msgstr "Нужно Имя: значение"
 
 msgid "Names are looked up. When a DNS server gives no answer, prohod asks the next one of the list. There is nothing to do now; if a server stays silent for days, take it out of the list (Settings → DNS)."
-msgstr "DNS работает. Если один DNS-сервер не отвечает, prohod спрашивает следующий из списка. Сейчас делать ничего не нужно; если сервер молчит несколько дней, уберите его из списка (Настройки → DNS)."
+msgstr "DNS работает. Если один DNS-сервер не отвечает, Svoboda спрашивает следующий из списка. Сейчас делать ничего не нужно; если сервер молчит несколько дней, уберите его из списка (Настройки → DNS)."
 
 msgid "Names of the DNS servers are looked up at"
 msgstr "Имена DNS-серверов разрешаются через"
@@ -2010,7 +2010,7 @@ msgid "no answer from %s"
 msgstr "нет ответа от %s"
 
 msgid "No answer from prohod: is the service running?"
-msgstr "Нет ответа от prohod: служба запущена?"
+msgstr "Нет ответа от Svoboda: служба запущена?"
 
 msgid "no answer in %d s"
 msgstr "нет ответа за %d с"
@@ -2073,7 +2073,7 @@ msgid "no output"
 msgstr "нет вывода"
 
 msgid "no package of prohod has it for this router"
-msgstr "для этого роутера его нет ни в одном пакете prohod-exp"
+msgstr "для этого роутера его нет ни в одном пакете Svoboda-exp"
 
 msgid "no path"
 msgstr "нет пути"
@@ -2094,7 +2094,7 @@ msgid "No rule yet: press Add"
 msgstr "Правил пока нет: нажмите «Добавить»"
 
 msgid "No rules that hand the marked traffic to prohod"
-msgstr "Нет правил, которые передают отмеченный трафик в prohod"
+msgstr "Нет правил, которые передают отмеченный трафик в Svoboda"
 
 msgid "No rules that mark the traffic of the devices"
 msgstr "Нет правил, которые отмечают трафик устройств"
@@ -2166,25 +2166,25 @@ msgid "None (or server default)"
 msgstr "Нет (или настройка сервера по умолчанию)"
 
 msgid "None now: prohod does not run, or the router did not answer"
-msgstr "Сейчас её нет: prohod не работает или роутер не ответил"
+msgstr "Сейчас её нет: Svoboda не работает или роутер не ответил"
 
 msgid "None of its devices is an address or a subnet: the rule takes no traffic."
 msgstr "Ни одно из устройств правила не адрес и не подсеть: в него ничего не попадает."
 
 msgid "None of the DNS servers of the list can be used: prohod asks the DNS servers of the internet provider."
-msgstr "Ни один DNS-сервер из списка использовать нельзя: prohod спрашивает DNS-серверы провайдера."
+msgstr "Ни один DNS-сервер из списка использовать нельзя: Svoboda спрашивает DNS-серверы провайдера."
 
 msgid "None of your DNS servers answered in time, but names are looked up: the servers are slow, or questions get lost on the way. If this stays, try another server."
 msgstr "Ни один из ваших DNS-серверов не ответил вовремя, но DNS работает: серверы медленные или запросы теряются в пути. Если так и останется, попробуйте другой сервер."
 
 msgid "None of your DNS servers answers prohod, and the router's own DNS does not ask prohod: it looks names up elsewhere, so the sites of the lists open past prohod. Try another server or another type (DoH, DoT or UDP). If you set up the DNS of the router yourself (Dont Touch My DHCP!), give it 127.0.0.42 as its only upstream server; otherwise restart prohod."
-msgstr "Ни один из ваших DNS-серверов не отвечает prohod, а собственный DNS роутера prohod не спрашивает: он находит имена в другом месте, поэтому сайты из списков открываются мимо prohod. Попробуйте другой сервер или другой тип (DoH, DoT или UDP). Если вы настроили DNS роутера сами (Dont Touch My DHCP!), укажите в нём 127.0.0.42 как единственный вышестоящий (upstream) сервер; иначе перезапустите prohod."
+msgstr "Ни один из ваших DNS-серверов не отвечает Svoboda, а собственный DNS роутера Svoboda не спрашивает: он находит имена в другом месте, поэтому сайты из списков открываются мимо Svoboda. Попробуйте другой сервер или другой тип (DoH, DoT или UDP). Если вы настроили DNS роутера сами (Dont Touch My DHCP!), укажите в нём 127.0.0.42 как единственный вышестоящий (upstream) сервер; иначе перезапустите Svoboda."
 
 msgid "None of your DNS servers answers. Prohod asks the DNS of your internet provider until one of them is back: sites open, and the provider sees their names. The provider may block this kind of DNS: try another server or another type (DoH, DoT or UDP)."
-msgstr "Ни один из ваших DNS-серверов не отвечает. Пока они молчат, prohod спрашивает DNS провайдера: сайты открываются, но провайдер видит их имена. Возможно, провайдер блокирует такой DNS: попробуйте другой сервер или другой тип (DoH, DoT или UDP)."
+msgstr "Ни один из ваших DNS-серверов не отвечает. Пока они молчат, Svoboda спрашивает DNS провайдера: сайты открываются, но провайдер видит их имена. Возможно, провайдер блокирует такой DNS: попробуйте другой сервер или другой тип (DoH, DoT или UDP)."
 
 msgid "None of your DNS servers looks up names, and prohod does not ask the DNS of your internet provider in this case. Sites outside the lists do not open. Check the internet connection of the router and, for a server of your own, that it runs. Then try another server or another type (DoH, DoT or UDP)."
-msgstr "Ни один из ваших DNS-серверов не находит имена, а DNS провайдера prohod в этом случае не спрашивает. Сайты вне списков не открываются. Проверьте, есть ли у роутера интернет и работает ли сервер, если он ваш собственный. Затем попробуйте другой сервер или другой тип (DoH, DoT или UDP)."
+msgstr "Ни один из ваших DNS-серверов не находит имена, а DNS провайдера Svoboda в этом случае не спрашивает. Сайты вне списков не открываются. Проверьте, есть ли у роутера интернет и работает ли сервер, если он ваш собственный. Затем попробуйте другой сервер или другой тип (DoH, DoT или UDP)."
 
 msgid "Not a domain, left out: {names} (in all: {count})."
 msgstr "Не домен, не взято: {names} (всего: {count})."
@@ -2256,7 +2256,7 @@ msgid "Not tested: the router has no internet connection now."
 msgstr "Не проверено: у роутера сейчас нет подключения к интернету."
 
 msgid "Not through prohod"
-msgstr "Не через prohod"
+msgstr "Не через Svoboda"
 
 msgid "not tried yet"
 msgstr "ещё не проверялось"
@@ -2343,7 +2343,7 @@ msgid "Only Latin letters, digits, spaces and the signs of the keyboard"
 msgstr "Только латинские буквы, цифры, пробелы и знаки клавиатуры"
 
 msgid "Only what prohod takes"
-msgstr "Только то, что берёт prohod"
+msgstr "Только то, что берёт Svoboda"
 
 msgid "Open links viewer / copy / download"
 msgstr "Открыть просмотр / копирование / скачивание ссылок"
@@ -2352,7 +2352,7 @@ msgid "Open port"
 msgstr "Открытый порт"
 
 msgid "Open ports in Prohod firewall"
-msgstr "Открывать порты в файрволе Prohod"
+msgstr "Открывать порты в файрволе Svoboda"
 
 msgid "Open the guide"
 msgstr "Открыть руководство"
@@ -2427,22 +2427,22 @@ msgid "Packets: sent %d, received %d"
 msgstr "Пакетов: отправлено %d, получено %d"
 
 msgid "Pages requested through each server, one per round, to measure its delay. Use pages of different companies, so that one slow page does not change the choice. A server through which two of them do not answer counts as unavailable"
-msgstr "Страницы, которые prohod запрашивает через каждый сервер, чтобы измерить задержку, — по одной за проверку. Берите страницы разных компаний: тогда одна медленная не повлияет на выбор. Сервер, через который не ответили две страницы, считается недоступным"
+msgstr "Страницы, которые Svoboda запрашивает через каждый сервер, чтобы измерить задержку, — по одной за проверку. Берите страницы разных компаний: тогда одна медленная не повлияет на выбор. Сервер, через который не ответили две страницы, считается недоступным"
 
 msgid "Password"
 msgstr "Пароль"
 
 msgid "Past prohod"
-msgstr "Мимо prohod"
+msgstr "Мимо Svoboda"
 
 msgid "Past prohod (default)"
-msgstr "Мимо prohod (по умолчанию)"
+msgstr "Мимо Svoboda (по умолчанию)"
 
 msgid "Paste or load a configuration to import first"
 msgstr "Сначала вставьте или загрузите конфигурацию для импорта"
 
 msgid "Paste the WireGuard or AmneziaWG .conf file ([Interface] and [Peer]). DNS lines are ignored (prohod manages DNS itself); PreUp/PostUp/PreDown/PostDown script hooks are refused"
-msgstr "Вставьте файл .conf WireGuard или AmneziaWG ([Interface] и [Peer]). Строки DNS игнорируются (Prohod сам управляет DNS); скриптовые хуки PreUp/PostUp/PreDown/PostDown не выполняются и отклоняются"
+msgstr "Вставьте файл .conf WireGuard или AmneziaWG ([Interface] и [Peer]). Строки DNS игнорируются (Svoboda сам управляет DNS); скриптовые хуки PreUp/PostUp/PreDown/PostDown не выполняются и отклоняются"
 
 msgid "Path cannot be empty"
 msgstr "Путь не может быть пустым"
@@ -2463,10 +2463,10 @@ msgid "Pending"
 msgstr "Ожидает запуска"
 
 msgid "Port %s is reserved by Prohod (DNS, Clash API or transparent proxy)"
-msgstr "Порт %s зарезервирован Prohod (DNS, Clash API или прозрачный прокси)"
+msgstr "Порт %s зарезервирован Svoboda (DNS, Clash API или прозрачный прокси)"
 
 msgid "Port %s is reserved by Prohod (DNS, Clash API, transparent proxy or a mixed proxy)"
-msgstr "Порт %s зарезервирован Prohod (DNS, Clash API, прозрачный прокси или mixed-прокси)"
+msgstr "Порт %s зарезервирован Svoboda (DNS, Clash API, прозрачный прокси или mixed-прокси)"
 
 msgid "Port must be a whole number from 1 to 65535"
 msgstr "Порт должен быть целым числом от 1 до 65535"
@@ -2508,103 +2508,103 @@ msgid "Profile"
 msgstr "Профиль"
 
 msgid "Prohod checks"
-msgstr "Проверка prohod"
+msgstr "Проверка Svoboda"
 
 msgid "prohod could not start"
-msgstr "prohod не запустился"
+msgstr "Svoboda не запустился"
 
 msgid "prohod could not start, the next try is at %s"
-msgstr "prohod не запустился, следующая попытка в %s"
+msgstr "Svoboda не запустился, следующая попытка в %s"
 
 msgid "Prohod did not answer. See in the row of the rule which server it uses."
-msgstr "Prohod не ответил. Посмотрите в строке правила, какой сервер используется."
+msgstr "Svoboda не ответил. Посмотрите в строке правила, какой сервер используется."
 
 msgid "prohod did not tell within %d s whether it applied the settings: see Diagnostics → View logs"
-msgstr "prohod не сообщил за %d с, применены ли настройки: см. Диагностика → Посмотреть логи"
+msgstr "Svoboda не сообщил за %d с, применены ли настройки: см. Диагностика → Посмотреть логи"
 
 msgid "prohod does not count BitTorrent while it goes as the other traffic"
-msgstr "prohod не считает BitTorrent, пока он идёт как остальной трафик"
+msgstr "Svoboda не считает BitTorrent, пока он идёт как остальной трафик"
 
 msgid "prohod does not know the type {names} of this source: it has no server."
-msgstr "prohod не знает тип {names} у этого источника: сервера у него нет."
+msgstr "Svoboda не знает тип {names} у этого источника: сервера у него нет."
 
 msgid "Prohod does not listen for the DNS of the LAN and the transparent proxy"
-msgstr "prohod не принимает DNS-запросы сети и соединения прозрачного прокси"
+msgstr "Svoboda не принимает DNS-запросы сети и соединения прозрачного прокси"
 
 msgid "prohod does not route anything: the settings cannot be used"
-msgstr "prohod ничего не маршрутизирует: настройки не подходят"
+msgstr "Svoboda ничего не маршрутизирует: настройки не подходят"
 
 msgid "prohod does not take links of WireGuard or AmneziaWG. Make an interface of it in Network, Interfaces, then choose the type Interface here."
-msgstr "Ссылки WireGuard и AmneziaWG prohod не принимает. Создайте по ней интерфейс в разделе «Сеть» → «Интерфейсы», затем выберите здесь тип «Интерфейс»."
+msgstr "Ссылки WireGuard и AmneziaWG Svoboda не принимает. Создайте по ней интерфейс в разделе «Сеть» → «Интерфейсы», затем выберите здесь тип «Интерфейс»."
 
 msgid "prohod gets no traffic of the LAN: the interface %s has no address"
-msgstr "prohod не получает трафик локальной сети: у интерфейса %s нет адреса"
+msgstr "Svoboda не получает трафик локальной сети: у интерфейса %s нет адреса"
 
 msgid "prohod gets no traffic of the LAN: the interfaces %s have no address"
-msgstr "prohod не получает трафик локальной сети: у интерфейсов %s нет адреса"
+msgstr "Svoboda не получает трафик локальной сети: у интерфейсов %s нет адреса"
 
 msgid "Prohod is not running: press Start prohod"
-msgstr "prohod не работает: нажмите «Запустить prohod»"
+msgstr "Svoboda не работает: нажмите «Запустить Svoboda»"
 
 msgid "prohod is not running: start it to load the list"
-msgstr "prohod не запущен: запустите его, чтобы загрузить список"
+msgstr "Svoboda не запущен: запустите его, чтобы загрузить список"
 
 msgid "Prohod is not running."
-msgstr "Prohod не запущен."
+msgstr "Svoboda не запущен."
 
 msgid "Prohod is running"
-msgstr "Prohod работает"
+msgstr "Svoboda работает"
 
 msgid "prohod is starting"
-msgstr "prohod запускается"
+msgstr "Svoboda запускается"
 
 msgid "prohod is stopped: a network whose DNS is sent to 127.0.0.42 resolves no names"
-msgstr "prohod остановлен: если DNS сети направлен на 127.0.0.42, имена не разрешаются"
+msgstr "Svoboda остановлен: если DNS сети направлен на 127.0.0.42, имена не разрешаются"
 
 msgid "prohod is stopped: the sites of the lists open directly"
-msgstr "prohod остановлен: сайты из списков открываются напрямую"
+msgstr "Svoboda остановлен: сайты из списков открываются напрямую"
 
 msgid "prohod itself runs. Either the internet connection is down, or the servers are blocked or out of date"
-msgstr "Сам prohod работает. Либо нет интернета, либо серверы заблокированы или устарели"
+msgstr "Сам Svoboda работает. Либо нет интернета, либо серверы заблокированы или устарели"
 
 msgid "prohod leaves dnsmasq alone. The lists of domains then work only if you send the network's DNS to 127.0.0.42 yourself, as the only server; while prohod is stopped, no name is resolved then"
-msgstr "prohod не трогает dnsmasq. Списки доменов тогда работают, только если вы сами направите DNS сети на 127.0.0.42, единственным сервером; пока prohod остановлен, имена не разрешаются"
+msgstr "Svoboda не трогает dnsmasq. Списки доменов тогда работают, только если вы сами направите DNS сети на 127.0.0.42, единственным сервером; пока Svoboda остановлен, имена не разрешаются"
 
 msgid "Prohod listens for the DNS of the LAN and the transparent proxy"
-msgstr "Prohod принимает DNS-запросы локальной сети и соединения прозрачного прокси"
+msgstr "Svoboda принимает DNS-запросы локальной сети и соединения прозрачного прокси"
 
 msgid "Prohod rules (with fallback)"
-msgstr "Правила Prohod (с резервным вариантом)"
+msgstr "Правила Svoboda (с резервным вариантом)"
 
 msgid "prohod runs with the previous settings: the last changes were refused. %s"
-msgstr "prohod работает на прежних настройках: последние изменения не приняты. %s"
+msgstr "Svoboda работает на прежних настройках: последние изменения не приняты. %s"
 
 msgid "Prohod runs, but does not listen for the DNS of the LAN or the transparent proxy: press Restart prohod"
-msgstr "prohod работает, но не принимает DNS-запросы сети или соединения прозрачного прокси: нажмите «Перезапустить Prohod»"
+msgstr "Svoboda работает, но не принимает DNS-запросы сети или соединения прозрачного прокси: нажмите «Перезапустить Svoboda»"
 
 msgid "Prohod runs, but routes nothing yet: no rule has a server, the settings cannot be used, or sing-box has not started. The top of the Dashboard tells which."
-msgstr "prohod запущен, но пока ничего не направляет: ни у одного правила нет сервера, настройки нельзя использовать или sing-box не запустился. Что именно, написано вверху вкладки «Дашборд»."
+msgstr "Svoboda запущен, но пока ничего не направляет: ни у одного правила нет сервера, настройки нельзя использовать или sing-box не запустился. Что именно, написано вверху вкладки «Дашборд»."
 
 msgid "prohod server_links did not return a list"
-msgstr "prohod server_links не вернул список"
+msgstr "Svoboda server_links не вернул список"
 
 msgid "prohod server_links failed"
-msgstr "prohod server_links завершился ошибкой"
+msgstr "Svoboda server_links завершился ошибкой"
 
 msgid "prohod server_links failed (code %s)"
-msgstr "prohod server_links завершился ошибкой (код %s)"
+msgstr "Svoboda server_links завершился ошибкой (код %s)"
 
 msgid "Prohod Settings"
-msgstr "Настройки prohod"
+msgstr "Настройки Svoboda"
 
 msgid "prohod will not start after a reboot (autostart is off)"
-msgstr "После перезагрузки prohod не запустится (автозапуск выключен)"
+msgstr "После перезагрузки Svoboda не запустится (автозапуск выключен)"
 
 msgid "prohod works without this part of the settings:"
-msgstr "prohod работает без этой части настроек:"
+msgstr "Svoboda работает без этой части настроек:"
 
 msgid "prohod works, no rule reports a failure"
-msgstr "prohod работает, сбоев в правилах нет"
+msgstr "Svoboda работает, сбоев в правилах нет"
 
 msgid "Protocol"
 msgstr "Протокол"
@@ -2724,7 +2724,7 @@ msgid "Resolve real IP for routing"
 msgstr "Разрешение реальных IP-адресов"
 
 msgid "Restart prohod"
-msgstr "Перезапустить Prohod"
+msgstr "Перезапустить Svoboda"
 
 msgid "Route section for DNS"
 msgstr "Секция маршрута для DNS"
@@ -2733,10 +2733,10 @@ msgid "Route section for these DNS servers"
 msgstr "Секция маршрута для этих DNS-серверов"
 
 msgid "Router DNS is not routed through prohod"
-msgstr "DNS роутера не проходит через prohod"
+msgstr "DNS роутера не проходит через Svoboda"
 
 msgid "Router DNS is routed through prohod"
-msgstr "DNS роутера проходит через prohod"
+msgstr "DNS роутера проходит через Svoboda"
 
 msgid "Routing & Links"
 msgstr "Маршрутизация и ссылки"
@@ -2805,7 +2805,7 @@ msgid "Rules proxy exist"
 msgstr "Правила прокси существуют"
 
 msgid "rules: Prohod domain/list rules apply to matched names, unmatched go to fallback (routing_section) or direct. direct: all client traffic goes direct. section: all client traffic goes to one rule's servers."
-msgstr "rules: к совпадающим именам применяются правила доменов/списков Prohod, остальное идёт в fallback (routing_section) или напрямую. direct: весь трафик клиентов напрямую. section: весь трафик клиентов идёт к серверам одной секции правила."
+msgstr "rules: к совпадающим именам применяются правила доменов/списков Svoboda, остальное идёт в fallback (routing_section) или напрямую. direct: весь трафик клиентов напрямую. section: весь трафик клиентов идёт к серверам одной секции правила."
 
 msgid "Run Check preview for the current text and format before importing. Nothing was changed."
 msgstr "Перед импортом выполните «Проверить (превью)» для текущего текста и формата. Ничего не изменено."
@@ -2835,7 +2835,7 @@ msgid "Saved treatments for servers not in use now: %d. A server changed, was re
 msgstr "Сохранённых обходов для серверов, которых сейчас нет в работе: %d. Сервер изменился, удалён или его подписка ещё не загружена."
 
 msgid "Saved. prohod does not run: the settings take effect when it starts"
-msgstr "Сохранено. prohod не запущен: настройки вступят в силу, когда он запустится"
+msgstr "Сохранено. Svoboda не запущен: настройки вступят в силу, когда он запустится"
 
 msgid "Searching…"
 msgstr "Поиск…"
@@ -3024,7 +3024,7 @@ msgid "Some of the test connections were lost, the rest passed."
 msgstr "Часть проверочных подключений потерялась, остальные прошли."
 
 msgid "Some providers give the servers only to the apps they name. If the list is empty or a web page comes instead, choose another app and press “Download the list”. prohod takes the servers only: not the provider's rules, DNS or groups, and a server behind another one is connected to directly. The router takes a place of its own among the devices of the subscription"
-msgstr "Некоторые провайдеры отдают серверы только определённым приложениям. Если список пуст или вместо него приходит веб-страница, выберите другое приложение и нажмите «Скачать список». prohod берёт только серверы, без правил, DNS и групп провайдера; к серверу из цепочки подключается напрямую. Роутер занимает отдельное место среди устройств подписки"
+msgstr "Некоторые провайдеры отдают серверы только определённым приложениям. Если список пуст или вместо него приходит веб-страница, выберите другое приложение и нажмите «Скачать список». Svoboda берёт только серверы, без правил, DNS и групп провайдера; к серверу из цепочки подключается напрямую. Роутер занимает отдельное место среди устройств подписки"
 
 msgid "Some rows of the rules cannot be used"
 msgstr "Некоторые строки правил нельзя использовать"
@@ -3048,7 +3048,7 @@ msgid "Specify a local IP address to be excluded from routing"
 msgstr "Укажите локальный IP-адрес, который следует исключить из маршрутизации."
 
 msgid "Start prohod"
-msgstr "Запустить prohod"
+msgstr "Запустить Svoboda"
 
 msgid "Start the statistics again from now"
 msgstr "Начать статистику заново с этого момента"
@@ -3072,7 +3072,7 @@ msgid "Statistics"
 msgstr "Статистика"
 
 msgid "Stop prohod"
-msgstr "Остановить prohod"
+msgstr "Остановить Svoboda"
 
 msgid "Subnets by link"
 msgstr "Подсети по ссылке"
@@ -3114,7 +3114,7 @@ msgid "Table exists"
 msgstr "Таблица существует"
 
 msgid "takes nothing: “Only for devices” has no address or subnet prohod can read"
-msgstr "не берёт ничего: в поле «Только для устройств» нет адреса или подсети, которые prohod может прочитать"
+msgstr "не берёт ничего: в поле «Только для устройств» нет адреса или подсети, которые Svoboda может прочитать"
 
 msgid "takes nothing: it has no list"
 msgstr "не берёт ничего: в нём нет списков"
@@ -3144,7 +3144,7 @@ msgid "TCP to uncommon ports"
 msgstr "TCP на необычные порты"
 
 msgid "TCP told by its handshake in prohod"
-msgstr "TCP, узнанный по рукопожатию уже в prohod"
+msgstr "TCP, узнанный по рукопожатию уже в Svoboda"
 
 msgid "Test build"
 msgstr "Тестовая сборка"
@@ -3183,13 +3183,13 @@ msgid "The answer of the provider has no servers"
 msgstr "В ответе провайдера нет серверов"
 
 msgid "The answer of the provider to this User-Agent has no servers. In Ask as, choose another app or prohod"
-msgstr "В ответе провайдера на этот User-Agent нет серверов. Выберите в «Запрашивать как» другое приложение или prohod"
+msgstr "В ответе провайдера на этот User-Agent нет серверов. Выберите в «Запрашивать как» другое приложение или Svoboda"
 
 msgid "The backend gave no JSON answer for the import call"
 msgstr "Бэкенд не вернул JSON-ответ на вызов импорта"
 
 msgid "The bits 0x100000, 0x200000 and 0x400000 are the marks of prohod"
-msgstr "Биты 0x100000, 0x200000 и 0x400000 заняты метками prohod"
+msgstr "Биты 0x100000, 0x200000 и 0x400000 заняты метками Svoboda"
 
 msgid "The bits 0x3F00 are the mask of mwan3"
 msgstr "Биты 0x3F00 заняты маской mwan3"
@@ -3243,22 +3243,22 @@ msgid "The deleted tunnel was used by the rules: %s. Their rows show it as delet
 msgstr "Удалённый туннель использовался правилами: %s. В их строках он отмечен как удалённый — выберите там другой источник"
 
 msgid "The device %s asks the DNS server %s, not the router, and a firewall rule of the router drops its questions. Leave the rule as it is: without it the sites of the lists would open past prohod."
-msgstr "Устройство %s спрашивает DNS-сервер %s, а не роутер, и правило файрвола роутера отбрасывает его запросы. Правило оставьте: без него сайты из списков открывались бы мимо prohod."
+msgstr "Устройство %s спрашивает DNS-сервер %s, а не роутер, и правило файрвола роутера отбрасывает его запросы. Правило оставьте: без него сайты из списков открывались бы мимо Svoboda."
 
 msgid "The device %s asks the DNS server %s, not the router, and a firewall rule of the router sends its questions to another server, past prohod."
-msgstr "Устройство %s спрашивает DNS-сервер %s, а не роутер, и правило файрвола роутера отправляет его запросы на другой сервер, мимо prohod."
+msgstr "Устройство %s спрашивает DNS-сервер %s, а не роутер, и правило файрвола роутера отправляет его запросы на другой сервер, мимо Svoboda."
 
 msgid "The device %s asks the DNS server %s, not the router, so the sites of the lists open past prohod."
-msgstr "Устройство %s спрашивает DNS-сервер %s, а не роутер, поэтому сайты из списков открываются мимо prohod."
+msgstr "Устройство %s спрашивает DNS-сервер %s, а не роутер, поэтому сайты из списков открываются мимо Svoboda."
 
 msgid "The device %s asks the router, but a firewall rule of the router drops its DNS questions. Change the rule so that they come to port 53 of the router."
 msgstr "Устройство %s спрашивает роутер, но правило файрвола роутера отбрасывает его DNS-запросы. Измените правило так, чтобы они приходили на порт 53 роутера."
 
 msgid "The device %s asks the router, but a firewall rule of the router sends its DNS questions to another server, past prohod. Turn the rule off, or make it lead to port 53 of the router. If that server is a DNS filter of your home, you can give it the router as its only upstream server instead."
-msgstr "Устройство %s спрашивает роутер, но правило файрвола роутера отправляет его DNS-запросы на другой сервер, мимо prohod. Выключите правило или направьте его на порт 53 роутера. Если этот сервер — домашний DNS-фильтр, можно вместо этого указать в нём роутер как единственный вышестоящий (upstream) сервер."
+msgstr "Устройство %s спрашивает роутер, но правило файрвола роутера отправляет его DNS-запросы на другой сервер, мимо Svoboda. Выключите правило или направьте его на порт 53 роутера. Если этот сервер — домашний DNS-фильтр, можно вместо этого указать в нём роутер как единственный вышестоящий (upstream) сервер."
 
 msgid "The devices behind these interfaces go through prohod"
-msgstr "Через prohod идут устройства за этими интерфейсами"
+msgstr "Через Svoboda идут устройства за этими интерфейсами"
 
 msgid "The devices limit the lists and the fully routed addresses of the rule, and it has neither: the field does nothing."
 msgstr "Список устройств ограничивает списки и полностью маршрутизированные адреса правила, а у него нет ни того, ни другого: поле ничего не делает."
@@ -3267,16 +3267,16 @@ msgid "The devices YACD is opened from; with none chosen, those of Source Networ
 msgstr "Устройства, с которых открывается YACD; если не выбрано ни одного — устройства из «Сетевой интерфейс источника» на вкладке «Сеть». Для устройства WAN порт 9090 нужно также открыть в межсетевом экране роутера"
 
 msgid "The DNS of the LAN does not ask prohod: %s"
-msgstr "DNS локальной сети не обращается к prohod: %s"
+msgstr "DNS локальной сети не обращается к Svoboda: %s"
 
 msgid "The DNS question of this browser came to prohod, its connection did not. The global check tells what became of it."
-msgstr "DNS-запрос этого браузера пришёл к prohod, а его соединение — нет. Что с ним стало, скажет глобальная проверка."
+msgstr "DNS-запрос этого браузера пришёл к Svoboda, а его соединение — нет. Что с ним стало, скажет глобальная проверка."
 
 msgid "The DNS question of this browser did not come to prohod, and the router cannot tell why. The global check may tell more."
-msgstr "DNS-запрос этого браузера не пришёл к prohod, и роутер не знает почему. Возможно, больше скажет глобальная проверка."
+msgstr "DNS-запрос этого браузера не пришёл к Svoboda, и роутер не знает почему. Возможно, больше скажет глобальная проверка."
 
 msgid "The DNS questions of the device %s reach the router, but the DNS server there does not pass them to prohod. If AdGuard Home or another DNS filter runs on the router, or you set up its DNS yourself, give it 127.0.0.42 as its only upstream server. Otherwise restart prohod."
-msgstr "DNS-запросы устройства %s доходят до роутера, но DNS-сервер на нём не передаёт их prohod. Если на роутере работает AdGuard Home или другой DNS-фильтр или вы настроили DNS роутера сами, укажите там 127.0.0.42 как единственный вышестоящий (upstream) сервер. Иначе перезапустите prohod."
+msgstr "DNS-запросы устройства %s доходят до роутера, но DNS-сервер на нём не передаёт их Svoboda. Если на роутере работает AdGuard Home или другой DNS-фильтр или вы настроили DNS роутера сами, укажите там 127.0.0.42 как единственный вышестоящий (upstream) сервер. Иначе перезапустите Svoboda."
 
 msgid "The DNS server asked through the servers of the rules cannot be used: questions of other types get an empty answer."
 msgstr "DNS-сервер, который спрашивают через серверы правил, не подходит: на вопросы других типов приходит пустой ответ."
@@ -3288,10 +3288,10 @@ msgid "The DNS servers above are reached through the outbound of a route section
 msgstr "DNS-серверы выше доступны через outbound секции маршрута. Bootstrap DNS, DNS провайдера и FakeIP остаются прямыми, чтобы имена прокси и DNS-серверов не разрешались по кругу"
 
 msgid "The download is lost: prohod restarted, or it ended long ago. Download the list again"
-msgstr "Загрузка потеряна: prohod перезапускался или она закончилась давно. Нажмите «Скачать список» ещё раз"
+msgstr "Загрузка потеряна: Svoboda перезапускался или она закончилась давно. Нажмите «Скачать список» ещё раз"
 
 msgid "The download stopped on a fault of prohod: see the log"
-msgstr "Загрузка прервана сбоем prohod: подробности в журнале"
+msgstr "Загрузка прервана сбоем Svoboda: подробности в журнале"
 
 msgid "The download takes long: the state tells what it came to once it ends"
 msgstr "Загрузка идёт долго: чем она кончилась, будет видно в состоянии, когда она завершится"
@@ -3333,7 +3333,7 @@ msgid "The firewall is not set up: %s"
 msgstr "Файрвол не настроен: %s"
 
 msgid "The firewall table of prohod is missing: start prohod, or restart it if it runs"
-msgstr "Таблицы prohod в файрволе нет: запустите prohod, а если он работает — перезапустите"
+msgstr "Таблицы Svoboda в файрволе нет: запустите Svoboda, а если он работает — перезапустите"
 
 msgid "The fully routed IP %s is not among the devices: left out"
 msgstr "IP %s, направляемого целиком, нет среди устройств: он пропущен"
@@ -3351,7 +3351,7 @@ msgid "The hello to this server is cut into small records already and gets no an
 msgstr "Приветствие этому серверу уже нарезается на мелкие записи и остаётся без ответа: нарезка не помогает."
 
 msgid "The http(s) address your provider gave for apps (it is a secret: prohod masks it), or a path to a file on the router inside /etc/prohod/ or /etc/subscriptions/ (links, Clash YAML, sing-box/Xray JSON or SIP008). A local file is re-read within about 15 seconds after its size or modification time changes; if a read fails, the last good list stays in use"
-msgstr "HTTP(S)-адрес от провайдера для приложений (это секрет: prohod маскирует его) или путь к файлу на роутере внутри /etc/prohod/ или /etc/subscriptions/ (ссылки, Clash YAML, sing-box/Xray JSON или SIP008). Локальный файл перечитывается примерно через 15 секунд после изменения размера или времени изменения; при ошибке чтения остаётся последний рабочий список"
+msgstr "HTTP(S)-адрес от провайдера для приложений (это секрет: Svoboda маскирует его) или путь к файлу на роутере внутри /etc/prohod/ или /etc/subscriptions/ (ссылки, Clash YAML, sing-box/Xray JSON или SIP008). Локальный файл перечитывается примерно через 15 секунд после изменения размера или времени изменения; при ошибке чтения остаётся последний рабочий список"
 
 msgid "The import answer is not valid JSON:"
 msgstr "Ответ импорта не является корректным JSON:"
@@ -3381,7 +3381,7 @@ msgid "the link is damaged: copy it whole"
 msgstr "ссылка повреждена: скопируйте её целиком"
 
 msgid "The link was made by prohod from the provider's configuration: other apps may read it differently"
-msgstr "Ссылку составил prohod из конфигурации провайдера: другие приложения могут прочитать её иначе"
+msgstr "Ссылку составил Svoboda из конфигурации провайдера: другие приложения могут прочитать её иначе"
 
 msgid "The links appear here after Save & Apply"
 msgstr "Ссылки появятся здесь после «Сохранить и применить»"
@@ -3411,7 +3411,7 @@ msgid "The local subscription path is not a clean absolute file path"
 msgstr "Путь локальной подписки не является корректным абсолютным путём к файлу"
 
 msgid "The mark of the connections for pbr or the router's own routing rules (not the bits of mwan3, 0x3F00, nor those of prohod). Empty: no mark"
-msgstr "Метка соединений для pbr или собственных правил маршрутизации роутера (не биты mwan3, 0x3F00, и не биты prohod). Пусто: без метки"
+msgstr "Метка соединений для pbr или собственных правил маршрутизации роутера (не биты mwan3, 0x3F00, и не биты svoboda). Пусто: без метки"
 
 msgid "the mask cannot be used with this server"
 msgstr "с этим сервером маску использовать нельзя"
@@ -3420,7 +3420,7 @@ msgid "the mask is not a host name"
 msgstr "маска — не имя сайта"
 
 msgid "The mixed proxy is not made: another program of the router has its port ({1}). prohod makes it by itself, within half a minute after the port is free."
-msgstr "Смешанный прокси не создан: его порт ({1}) занят другой программой роутера. Когда порт освободится, prohod сам создаст прокси в течение полминуты."
+msgstr "Смешанный прокси не создан: его порт ({1}) занят другой программой роутера. Когда порт освободится, Svoboda сам создаст прокси в течение полминуты."
 
 msgid "The mixed proxy is not made: its login has {1}."
 msgstr "Смешанный прокси не создан, в его логине {1}."
@@ -3438,10 +3438,10 @@ msgid "The names of the rules are not up to date: %s"
 msgstr "Имена правил не обновлены: %s"
 
 msgid "The new list has %s servers, and this prohod can use none of them (%s): the list before stays in use"
-msgstr "В новом списке серверов: %s, и ни один из них этот prohod использовать не может (%s): остаётся прежний список"
+msgstr "В новом списке серверов: %s, и ни один из них этот Svoboda использовать не может (%s): остаётся прежний список"
 
 msgid "The new list has %s servers, and this prohod can use none of them: the list before stays in use"
-msgstr "В новом списке серверов: %s, и ни один из них этот prohod использовать не может: остаётся прежний список"
+msgstr "В новом списке серверов: %s, и ни один из них этот Svoboda использовать не может: остаётся прежний список"
 
 msgid "The outbound is not a JSON object: the source has no server."
 msgstr "Это не объект JSON: у источника нет сервера."
@@ -3453,7 +3453,7 @@ msgid "The outbound of {names} is a group, which connects through nothing: the r
 msgstr "Outbound источника {names} — группа, она ни через что не подключается: серверов из строки не взято. Укажите detour у тех outbound, из которых группа выбирает."
 
 msgid "the package prohod has it"
-msgstr "он есть в пакете prohod"
+msgstr "он есть в пакете Svoboda"
 
 msgid "The port is open, but the TLS hello gets no answer from here; through another server of yours the handshake passes. The server is on; the provider drops the hello on the way."
 msgstr "Порт открыт, но на TLS-приветствие отсюда нет ответа; через другой ваш сервер рукопожатие проходит. Сервер включён; приветствие отбрасывает провайдер по пути."
@@ -3498,19 +3498,19 @@ msgid "The provider refused the address (HTTP %s): it is wrong or out of date, o
 msgstr "Провайдер отклонил адрес (HTTP %s): он неверен или устарел, либо подписка заблокирована"
 
 msgid "The provider refused the address (HTTP %s): it is wrong or out of date, or the subscription is blocked, or the provider does not accept this User-Agent: in Ask as, choose another app or prohod"
-msgstr "Провайдер отклонил адрес (HTTP %s): он неверен или устарел, либо подписка заблокирована, либо провайдер не принимает этот User-Agent: выберите в «Запрашивать как» другое приложение или prohod"
+msgstr "Провайдер отклонил адрес (HTTP %s): он неверен или устарел, либо подписка заблокирована, либо провайдер не принимает этот User-Agent: выберите в «Запрашивать как» другое приложение или Svoboda"
 
 msgid "The provider says: %s"
 msgstr "Провайдер пишет: %s"
 
 msgid "The provider sent a configuration of Clash (YAML) that prohod could not read: invalid YAML or no proxies list"
-msgstr "Провайдер прислал конфигурацию Clash (YAML), которую prohod не смог прочитать: неверный YAML или нет списка proxies"
+msgstr "Провайдер прислал конфигурацию Clash (YAML), которую Svoboda не смог прочитать: неверный YAML или нет списка proxies"
 
 msgid "The provider sent a configuration of Clash (YAML) to this User-Agent that prohod could not read (invalid YAML or no proxies list). In Ask as, choose another app or prohod"
-msgstr "Провайдер прислал конфигурацию Clash (YAML) для этого User-Agent, которую prohod не смог прочитать (неверный YAML или нет списка proxies). В поле «Запрашивать как» выберите другое приложение или prohod"
+msgstr "Провайдер прислал конфигурацию Clash (YAML) для этого User-Agent, которую Svoboda не смог прочитать (неверный YAML или нет списка proxies). В поле «Запрашивать как» выберите другое приложение или Svoboda"
 
 msgid "The provider sent a web page to this User-Agent: providers show their page to browsers. In Ask as, choose an app or prohod. It may also be the address of the provider's site, not of the subscription"
-msgstr "На этот User-Agent провайдер прислал веб-страницу: провайдеры показывают её браузерам. Выберите в «Запрашивать как» приложение или prohod. Возможно также, что это адрес сайта провайдера, а не подписки"
+msgstr "На этот User-Agent провайдер прислал веб-страницу: провайдеры показывают её браузерам. Выберите в «Запрашивать как» приложение или Svoboda. Возможно также, что это адрес сайта провайдера, а не подписки"
 
 msgid "The provider sent an empty list"
 msgstr "Провайдер прислал пустой список"
@@ -3519,10 +3519,10 @@ msgid "The provider sent JSON that is not a configuration of Xray or sing-box"
 msgstr "Провайдер прислал JSON, который не является конфигурацией Xray или sing-box"
 
 msgid "The provider sent JSON that is not a configuration of Xray or sing-box to this User-Agent. In Ask as, choose another app or prohod"
-msgstr "На этот User-Agent провайдер прислал JSON, который не является конфигурацией Xray или sing-box. Выберите в «Запрашивать как» другое приложение или prohod"
+msgstr "На этот User-Agent провайдер прислал JSON, который не является конфигурацией Xray или sing-box. Выберите в «Запрашивать как» другое приложение или Svoboda"
 
 msgid "The provider sent notes instead of servers to this User-Agent: %s. In Ask as, choose another app or prohod"
-msgstr "На этот User-Agent провайдер прислал вместо серверов заметки: %s. Выберите в «Запрашивать как» другое приложение или prohod"
+msgstr "На этот User-Agent провайдер прислал вместо серверов заметки: %s. Выберите в «Запрашивать как» другое приложение или Svoboda"
 
 msgid "The provider sent notes instead of servers: %s"
 msgstr "Провайдер прислал вместо серверов заметки: %s"
@@ -3534,7 +3534,7 @@ msgid "The provider sent only links encrypted for Happ (happ://crypt…), which 
 msgstr "Провайдер прислал только ссылки, зашифрованные для Happ (happ://crypt…), а их читает только Happ. Выберите в «Запрашивать как» другое приложение, например INCY, или попросите у провайдера обычные ссылки"
 
 msgid "The provider sent this User-Agent only links encrypted for Happ (happ://crypt…), which only Happ reads. In Ask as, choose another app, such as INCY, or prohod"
-msgstr "На этот User-Agent провайдер прислал только ссылки, зашифрованные для Happ (happ://crypt…), а их читает только Happ. Выберите в «Запрашивать как» другое приложение, например INCY, или prohod"
+msgstr "На этот User-Agent провайдер прислал только ссылки, зашифрованные для Happ (happ://crypt…), а их читает только Happ. Выберите в «Запрашивать как» другое приложение, например INCY, или Svoboda"
 
 msgid "The provider's DNS"
 msgstr "DNS провайдера"
@@ -3591,7 +3591,7 @@ msgid "The router has no internet connection (no default route)"
 msgstr "У роутера нет выхода в интернет (нет маршрута по умолчанию)"
 
 msgid "The router has no IPv6: IPv6 goes past prohod."
-msgstr "На роутере нет IPv6: IPv6 идёт мимо prohod."
+msgstr "На роутере нет IPv6: IPv6 идёт мимо Svoboda."
 
 msgid "The router knows no DNS server of the provider now."
 msgstr "Роутер сейчас не знает ни одного DNS-сервера провайдера."
@@ -3612,7 +3612,7 @@ msgid "the routing mark is not a number"
 msgstr "метка маршрутизации — не число"
 
 msgid "the routing mark is one of prohod's own"
-msgstr "такую метку маршрутизации использует сам prohod"
+msgstr "такую метку маршрутизации использует сам Svoboda"
 
 msgid "The row Block is left out: it works as the only row of a rule without fallbacks, or as a fallback."
 msgstr "Строка «Блокировать» не взята: она работает единственной строкой правила без запасных или как запасная."
@@ -3654,7 +3654,7 @@ msgid "The rule is not running now."
 msgstr "Правило сейчас не работает."
 
 msgid "The rule takes the traffic of these devices only: IPv4 or IPv6 addresses and subnets. The other devices go on to the rules below, and directly when none takes them. The DNS answers stay the same for all. Give a device a fixed address (a static DHCP lease). IPv6 addresses matter only with IPv6 traffic: Through prohod. Does not limit the mixed proxy."
-msgstr "Правило берёт трафик только этих устройств: адреса и подсети IPv4 или IPv6. Остальные устройства идут дальше, к правилам ниже, а если ни одно их не берёт — напрямую. Ответы DNS для всех одинаковы. Закрепите за устройством постоянный адрес (статическая аренда DHCP). Адреса IPv6 важны только при «Трафик IPv6: Через prohod». На смешанный прокси не действует."
+msgstr "Правило берёт трафик только этих устройств: адреса и подсети IPv4 или IPv6. Остальные устройства идут дальше, к правилам ниже, а если ни одно их не берёт — напрямую. Ответы DNS для всех одинаковы. Закрепите за устройством постоянный адрес (статическая аренда DHCP). Адреса IPv6 важны только при «Трафик IPv6: Через Svoboda». На смешанный прокси не действует."
 
 msgid "the rule used a group that was not there: it has no servers"
 msgstr "группы, которую использовало правило, нет, серверов у него нет"
@@ -3663,7 +3663,7 @@ msgid "The rule uses the servers of these rows; how one is chosen is set below. 
 msgstr "Правило использует серверы этих строк; как выбирается сервер, задаётся ниже. Слова фильтра пишите через запятую, ищется начало слова: «AI» найдёт «USA AI-1», но не «Spain». «Напрямую» и «Блокировать» работают только единственной строкой, «Блокировать» — ещё и без запасных. Для «Напрямую» с запасными укажите ниже адресом проверки страницу одного из сайтов правила"
 
 msgid "the rule was of a type prohod does not know: it has no servers"
-msgstr "prohod не знает прежний тип правила, серверов у него нет"
+msgstr "Svoboda не знает прежний тип правила, серверов у него нет"
 
 msgid "the rule went through two other rules in turn: it goes through the servers of the first alone"
 msgstr "правило шло по очереди через два других, теперь только через серверы первого"
@@ -3690,7 +3690,7 @@ msgid "The rules that are on name no server yet"
 msgstr "Во включённых правилах пока не выбран ни один сервер"
 
 msgid "The rules that hand the traffic to prohod counted no packets"
-msgstr "Правила, которые передают трафик в prohod, не посчитали ни одного пакета"
+msgstr "Правила, которые передают трафик в Svoboda, не посчитали ни одного пакета"
 
 msgid "The rules that run have no server yet"
 msgstr "В работающих настройках у правил пока нет серверов"
@@ -3777,7 +3777,7 @@ msgid "The sets of the BitTorrent detector are full, it tells less: %d packets a
 msgstr "Наборы детектора BitTorrent заполнены, он распознаёт меньше: для %d пакетов и пиров не нашлось места"
 
 msgid "The settings are not in use. Of them prohod could not take:"
-msgstr "Настройки не применены. Из них prohod не смог взять:"
+msgstr "Настройки не применены. Из них Svoboda не смог взять:"
 
 msgid "The settings are not saved. These rows connect through a source that cannot be used:"
 msgstr "Настройки не сохранены. Эти строки подключаются через источник, который нельзя использовать:"
@@ -3786,7 +3786,7 @@ msgid "The settings put the cache file in RAM: it is lost at every reboot"
 msgstr "По настройкам файл кэша лежит в оперативной памяти и теряется при каждой перезагрузке"
 
 msgid "The settings run in part: some traffic may go as before the change. prohod tries again by itself. %s"
-msgstr "Настройки действуют не полностью: часть трафика может идти как до изменения. prohod повторит попытку сам. %s"
+msgstr "Настройки действуют не полностью: часть трафика может идти как до изменения. Svoboda повторит попытку сам. %s"
 
 msgid "The sites of the rules open directly. Choose the interface the LAN is on now: Settings → Network → Source Network Interface"
 msgstr "Сайты из правил открываются напрямую. Выберите интерфейс, на котором теперь локальная сеть: Настройки → Сеть → Сетевой интерфейс источника"
@@ -3804,7 +3804,7 @@ msgid "The source %s to connect through is not filled"
 msgstr "Источник %s, через который идёт подключение, не заполнен"
 
 msgid "The source has no server: prohod does not permit its Tor outbound to start other programs or to open tor to others ({1}), as they would run as root. If you trust this JSON, turn on “Let a Tor server start other programs” (Settings → Advanced). A Tor server with bridges (obfs4) needs it."
-msgstr "У источника нет сервера: prohod не разрешает его Tor-подключению запускать другие программы и открывать tor посторонним ({1}): всё это работало бы от root. Если вы доверяете этому JSON, включите «Разрешить серверу Tor запускать другие программы» (Настройки → Прочее). Серверу Tor с мостами (obfs4) она нужна."
+msgstr "У источника нет сервера: Svoboda не разрешает его Tor-подключению запускать другие программы и открывать tor посторонним ({1}): всё это работало бы от root. Если вы доверяете этому JSON, включите «Разрешить серверу Tor запускать другие программы» (Настройки → Прочее). Серверу Tor с мостами (obfs4) она нужна."
 
 msgid "The source is left out: {1}."
 msgstr "Источник не взят: {1}."
@@ -3819,7 +3819,7 @@ msgid "The subscriptions are being updated"
 msgstr "Подписки обновляются"
 
 msgid "The test could not be started. Check that prohod runs."
-msgstr "Проверку не удалось начать. Посмотрите, запущен ли prohod."
+msgstr "Проверку не удалось начать. Посмотрите, запущен ли Svoboda."
 
 msgid "The test download went through in full."
 msgstr "Проверочная загрузка прошла полностью."
@@ -3900,7 +3900,7 @@ msgid "These tunnels connect through the deleted tunnel (tunnel_detour): %s. Cha
 msgstr "Эти туннели подключаются через удалённый туннель (tunnel_detour): %s. Измените их настройки каскада"
 
 msgid "They save prohod's DNS settings to flash; a router that starts without prohod then has no DNS on its network"
-msgstr "Они сохраняют DNS-настройки prohod во флеш-память; если роутер загрузится без prohod, в его сети не будет DNS"
+msgstr "Они сохраняют DNS-настройки Svoboda во флеш-память; если роутер загрузится без Svoboda, в его сети не будет DNS"
 
 msgid "This is a key of AmneziaVPN, not a link. Make an AmneziaWG interface in Network, Interfaces, then choose the type Interface here."
 msgstr "Это ключ AmneziaVPN, а не ссылка. Создайте интерфейс AmneziaWG в разделе «Сеть» → «Интерфейсы», затем выберите здесь тип «Интерфейс»."
@@ -3912,7 +3912,7 @@ msgid "This number is from the last test, %s. “Test latency” tests the serve
 msgstr "Это число последней проверки (%s). «Проверить задержку» проверит сервер сейчас."
 
 msgid "This page (version %s) is newer than the backend (version %s): after an update restart prohod, after a downgrade reload this page without the cache"
-msgstr "Эта страница (версия %s) новее бэкенда (версия %s): после обновления перезапустите prohod, после возврата на прежнюю версию перезагрузите эту страницу без кэша"
+msgstr "Эта страница (версия %s) новее бэкенда (версия %s): после обновления перезапустите Svoboda, после возврата на прежнюю версию перезагрузите эту страницу без кэша"
 
 msgid "This page (version %s) is older than the backend (version %s): reload it without the cache"
 msgstr "Эта страница (версия %s) старее бэкенда (версия %s): перезагрузите её без кэша"
@@ -3963,10 +3963,10 @@ msgid "through %s"
 msgstr "через %s"
 
 msgid "Through prohod"
-msgstr "Через prohod"
+msgstr "Через Svoboda"
 
 msgid "Through prohod: IPv6 to the IPv6 subnets of the lists goes by their rules, as IPv4 does (the servers of a rule need IPv6 for it). The names of the lists are not affected: their traffic goes as IPv4. Devices routed whole are routed by IPv4 only"
-msgstr "Через prohod: IPv6 к подсетям IPv6 из списков идёт по их правилам, как IPv4 (для этого серверам правила нужен IPv6). Имён из списков это не касается: их трафик идёт как IPv4. Устройства, направляемые целиком, направляются только по IPv4"
+msgstr "Через Svoboda: IPv6 к подсетям IPv6 из списков идёт по их правилам, как IPv4 (для этого серверам правила нужен IPv6). Имён из списков это не касается: их трафик идёт как IPv4. Устройства, направляемые целиком, направляются только по IPv4"
 
 msgid "Through sing-box, being checked"
 msgstr "Через sing-box, на проверке"
@@ -4056,7 +4056,7 @@ msgid "Tunnels"
 msgstr "Туннели"
 
 msgid "Turn it on if Hysteria2 misbehaves after the update to 0.8.30: prohod then moves the data of Hysteria2 servers the way it did before, which loads the processor more and can be slower"
-msgstr "Включите, если после обновления до 0.8.30 Hysteria2 работает неправильно: prohod будет передавать данные серверов Hysteria2 так, как раньше, — это сильнее нагружает процессор и может быть медленнее"
+msgstr "Включите, если после обновления до 0.8.30 Hysteria2 работает неправильно: Svoboda будет передавать данные серверов Hysteria2 так, как раньше, — это сильнее нагружает процессор и может быть медленнее"
 
 msgid "Turn on UDP over TCP in the source, if the server supports it."
 msgstr "Включите «UDP через TCP» в источнике, если сервер это поддерживает."
@@ -4071,7 +4071,7 @@ msgid "Type"
 msgstr "Тип"
 
 msgid "Type the User-Agent, or choose prohod in Ask as"
-msgstr "Впишите User-Agent или выберите prohod в «Запрашивать как»"
+msgstr "Впишите User-Agent или выберите Svoboda в «Запрашивать как»"
 
 msgid "ubus rpc is not available"
 msgstr "ubus RPC недоступен"
@@ -4107,7 +4107,7 @@ msgid "unavailable through a relay"
 msgstr "недоступно через промежуточный сервер"
 
 msgid "Unexpected answer of prohod server_links"
-msgstr "Неожиданный ответ prohod server_links"
+msgstr "Неожиданный ответ Svoboda server_links"
 
 msgid "Unexpected JSON shape in the import answer"
 msgstr "Неожиданная структура JSON в ответе импорта"
@@ -4269,13 +4269,13 @@ msgid "Way"
 msgstr "Путь"
 
 msgid "What a question for a record other than an address (MX, TXT, SRV, NS, CNAME and so on) gets for a name of the lists. The address of such a name is always an address of prohod (FakeIP), and HTTPS and SVCB records are refused for every name"
-msgstr "Что получает запрос не об адресе (MX, TXT, SRV, NS, CNAME и другие) для имени из списков. Адрес такого имени — всегда адрес prohod (FakeIP), а записи HTTPS и SVCB не выдаются ни для каких имён"
+msgstr "Что получает запрос не об адресе (MX, TXT, SRV, NS, CNAME и другие) для имени из списков. Адрес такого имени — всегда адрес Svoboda (FakeIP), а записи HTTPS и SVCB не выдаются ни для каких имён"
 
 msgid "What changed: renamed %d, other server under the name %d, removed %d, added %d"
 msgstr "Что изменилось: переименовано %d, другой сервер под тем же именем %d, удалено %d, добавлено %d"
 
 msgid "What happens to the traffic of BitTorrent clients that prohod would take (fully routed IPs, the addresses of the lists). Past prohod: straight to the internet, and the router can offload it. Block: dropped. Through the servers of a rule: for example to servers without a data cap"
-msgstr "Что делать с трафиком BitTorrent-клиентов, который взял бы prohod (полностью маршрутизированные IP-адреса, адреса из списков). Мимо prohod: напрямую в интернет, и роутер может ускорять его (flow offloading). Блокировать: отбрасывать. Через серверы правила: например, на серверы без лимита трафика"
+msgstr "Что делать с трафиком BitTorrent-клиентов, который взял бы Svoboda (полностью маршрутизированные IP-адреса, адреса из списков). Мимо Svoboda: напрямую в интернет, и роутер может ускорять его (flow offloading). Блокировать: отбрасывать. Через серверы правила: например, на серверы без лимита трафика"
 
 msgid "What is below is of %s"
 msgstr "Ниже то, что было в %s"
@@ -4290,7 +4290,7 @@ msgid "Where to block BitTorrent"
 msgstr "Где блокировать BitTorrent"
 
 msgid "Which addresses the devices and the router get for names outside the lists. The names of the lists always get an IPv4 address of prohod (FakeIP), never an IPv6 one"
-msgstr "Какие адреса получают устройства и роутер для имён вне списков. Имена из списков всегда получают адрес IPv4 от prohod (FakeIP), никогда не IPv6"
+msgstr "Какие адреса получают устройства и роутер для имён вне списков. Имена из списков всегда получают адрес IPv4 от Svoboda (FakeIP), никогда не IPv6"
 
 msgid "Which sites go through which servers. When a site is in several rules, the upper one works. Drag ☰ to change the order. The server in use is shown on the dashboard."
 msgstr "Какие сайты через какие серверы идут. Если сайт есть в нескольких правилах, работает верхнее. Порядок меняется перетаскиванием за ☰. Какой сервер работает сейчас, видно на дашборде."
@@ -4302,7 +4302,7 @@ msgid "WireGuard and AmneziaWG tunnels from .conf profiles. Add a tunnel to a ru
 msgstr "Туннели WireGuard и AmneziaWG из профилей .conf. Добавьте туннель в серверы правила так же, как подписку, или подключите один туннель через другой в его настройках."
 
 msgid "With %s the provider would send a part of the list or none: prohod needs the whole list"
-msgstr "С %s провайдер пришлёт часть списка или ничего: prohod нужен весь список"
+msgstr "С %s провайдер пришлёт часть списка или ничего: Svoboda нужен весь список"
 
 msgid "With a user name and a password, apps sign in to the proxy (SOCKS5 or HTTP; SOCKS4 no longer works). Both empty: any device that reaches the port can use it"
 msgstr "С именем и паролем приложения входят в прокси (SOCKS5 или HTTP; SOCKS4 тогда не работает). Оба пусты — прокси может пользоваться любое устройство, которому доступен порт"
@@ -4311,13 +4311,13 @@ msgid "without %s"
 msgstr "без %s"
 
 msgid "Without it, prohod's own connections go where the routing of the router sends them (mwan3 included)"
-msgstr "Без этого собственные соединения prohod идут туда, куда их отправляет маршрутизация роутера (в том числе mwan3)"
+msgstr "Без этого собственные соединения Svoboda идут туда, куда их отправляет маршрутизация роутера (в том числе mwan3)"
 
 msgid "Write the name in its ASCII form: %s"
 msgstr "Запишите имя в форме ASCII: %s"
 
 msgid "Writes accept rules to the fw4 input include 31-prohod-servers.nft and reloads fw4 without editing /etc/config/firewall. Turn off only if you open the ports with your own firewall rules."
-msgstr "Записывает правила разрешения в include fw4 31-prohod-servers.nft и перезагружает fw4 без изменения /etc/config/firewall. Отключайте, только если открываете порты своими правилами файрвола."
+msgstr "Записывает правила разрешения в include fw4 31-Svoboda-servers.nft и перезагружает fw4 без изменения /etc/config/firewall. Отключайте, только если открываете порты своими правилами файрвола."
 
 msgid "xtls-rprx-vision requires TLS, Reality or VLESS Encryption (without encryption and TLS it is refused)"
 msgstr "xtls-rprx-vision требует TLS, Reality или VLESS Encryption (без них отклоняется)"
@@ -4341,7 +4341,7 @@ msgid "Your account may view this page but may not start a search."
 msgstr "Вашей учётной записи можно смотреть эту страницу, но нельзя запускать поиск."
 
 msgid "A timer of 60 seconds starts on the router. Press \"Keep Prohod\" in this panel to keep it and turn off Tachyon autostart. If you do not confirm, or close the page, the previous tunnel starts again automatically after 60 seconds."
-msgstr "На роутере запущен таймер на 60 секунд. Нажмите «Оставить Prohod» в этой панели, чтобы сохранить Prohod и отключить автозапуск Tachyon. Если не подтвердить или закрыть страницу, предыдущий туннель автоматически запустится снова через 60 секунд."
+msgstr "На роутере запущен таймер на 60 секунд. Нажмите «Оставить Svoboda» в этой панели, чтобы сохранить Svoboda и отключить автозапуск Tachyon. Если не подтвердить или закрыть страницу, предыдущий туннель автоматически запустится снова через 60 секунд."
 
 msgid "Add a server or subscription right here"
 msgstr "Добавьте сервер или подписку прямо здесь"
@@ -4359,13 +4359,13 @@ msgid "Also active nftables tables of another router tool: %s"
 msgstr "Также активны таблицы nftables другой программы роутера: %s"
 
 msgid "Another program occupies Prohod ports"
-msgstr "Другая программа занимает порты Prohod"
+msgstr "Другая программа занимает порты Svoboda"
 
 msgid "Before switching, make sure Prohod already has working servers; otherwise Prohod stays idle and only the auto-return will bring the other tunnel back."
-msgstr "Перед переключением убедитесь, что в Prohod уже добавлены рабочие серверы; иначе Prohod останется в простое и вернуть другой туннель сможет только авто-возврат."
+msgstr "Перед переключением убедитесь, что в Svoboda уже добавлены рабочие серверы; иначе Svoboda останется в простое и вернуть другой туннель сможет только авто-возврат."
 
 msgid "Blocks Prohod: Tachyon occupies Prohod ports and DNS"
-msgstr "Мешает работе Prohod: Tachyon занимает порты и DNS Prohod"
+msgstr "Мешает работе Svoboda: Tachyon занимает порты и DNS Svoboda"
 
 msgid "By community lists and optional own domains. Default lists go through the servers; other traffic keeps the next rules (by default: direct). Keep default community lists or add your domains below."
 msgstr "По community-спискам и дополнительным своим доменам. Выбранные списки идут через серверы, остальной трафик идёт по следующим правилам (по умолчанию — напрямую). Оставьте стандартный список или добавьте свои домены ниже."
@@ -4438,7 +4438,7 @@ msgid "Invalid ports list"
 msgstr "Некорректный список портов"
 
 msgid "Keep Prohod (confirm)"
-msgstr "Оставить Prohod (подтвердить)"
+msgstr "Оставить Svoboda (подтвердить)"
 
 msgid "Links accepted by the engine: %d of %d"
 msgstr "Ядро приняло ссылок: %d из %d"
@@ -4516,7 +4516,7 @@ msgid "Press Save & Apply at the bottom of the page."
 msgstr "Нажмите «Сохранить и применить» внизу страницы."
 
 msgid "Previous tunnel confirmed replaced by Prohod; its autostart is off."
-msgstr "Переход на Prohod подтверждён: предыдущий туннель остановлен, его автозапуск отключён."
+msgstr "Переход на Svoboda подтверждён: предыдущий туннель остановлен, его автозапуск отключён."
 
 msgid "Profile invalid: "
 msgstr "Профиль некорректен: "
@@ -4525,13 +4525,13 @@ msgid "Profile is valid: %d peer(s), %s, addresses %s"
 msgstr "Профиль корректен: пиров — %d, %s, адреса %s"
 
 msgid "Prohod could not apply its settings; the previous tunnel was started again."
-msgstr "Prohod не смог применить настройки; предыдущий туннель запущен снова."
+msgstr "Svoboda не смог применить настройки; предыдущий туннель запущен снова."
 
 msgid "Prohod service"
-msgstr "Служба Prohod"
+msgstr "Служба Svoboda"
 
 msgid "Prohod was started; the previous tunnel is stopped for now. If it works for you, press \"Keep Prohod\". Otherwise the router returns to the previous tunnel automatically when the timer ends, even if this page is closed."
-msgstr "Prohod запущен, предыдущий туннель временно остановлен. Если интернет работает, нажмите «Оставить Prohod». Иначе роутер сам вернёт предыдущий туннель по окончании таймера, даже если эта страница закрыта."
+msgstr "Svoboda запущен, предыдущий туннель временно остановлен. Если интернет работает, нажмите «Оставить Svoboda». Иначе роутер сам вернёт предыдущий туннель по окончании таймера, даже если эта страница закрыта."
 
 msgid "Refresh overlaps"
 msgstr "Обновить пересечения"
@@ -4546,7 +4546,7 @@ msgid "Return the previous tunnel now"
 msgstr "Вернуть предыдущий туннель сейчас"
 
 msgid "Routed via Prohod"
-msgstr "DNS направлен в Prohod"
+msgstr "DNS направлен в Svoboda"
 
 msgid "Router DNS"
 msgstr "DNS роутера"
@@ -4570,7 +4570,7 @@ msgid "Running"
 msgstr "Работает"
 
 msgid "Safe switch from another tunnel to Prohod"
-msgstr "Безопасный переход с другого туннеля на Prohod"
+msgstr "Безопасный переход с другого туннеля на Svoboda"
 
 msgid "Safe switch in progress: previous tunnel will return in %s s"
 msgstr "Идёт проверка переключения: предыдущий туннель вернётся через %s с"
@@ -4579,13 +4579,13 @@ msgid "Source %s added for rule %s"
 msgstr "Источник %s добавлен для правила %s"
 
 msgid "Start Prohod service"
-msgstr "Запустить службу Prohod"
+msgstr "Запустить службу Svoboda"
 
 msgid "Stop the other tunnel and start Prohod"
-msgstr "Остановить другой туннель и запустить Prohod"
+msgstr "Остановить другой туннель и запустить Svoboda"
 
 msgid "Stop the other tunnel and start Prohod (60 s auto-return)"
-msgstr "Остановить другой туннель и включить Prohod (авто-возврат через 60 с)"
+msgstr "Остановить другой туннель и включить Svoboda (авто-возврат через 60 с)"
 
 msgid "Stopped"
 msgstr "Остановлена"
@@ -4600,7 +4600,7 @@ msgid "Tachyon autostart is enabled: after a router reboot the port conflict wil
 msgstr "Включён автозапуск Tachyon: после перезагрузки роутера конфликт портов вернётся, если его не отключить."
 
 msgid "The other tunnel (Tachyon) will be stopped and Prohod will apply its current settings."
-msgstr "Другой туннель (Tachyon) будет остановлен, а Prohod применит текущие настройки."
+msgstr "Другой туннель (Tachyon) будет остановлен, а Svoboda применит текущие настройки."
 
 msgid "Time until automatic return: "
 msgstr "Время до авто-возврата: "
@@ -4729,7 +4729,7 @@ msgid "Server exclusions"
 msgstr "Исключение серверов"
 
 msgid "Servers excluded from this source are removed from its server list and are never used by Prohod: not connected and not checked. Choose servers below or enter a name, host, or host:port."
-msgstr "Исключённые из этого источника серверы убираются из списка серверов и не используются Prohod: к ним нет подключения и проверки. Выберите серверы ниже или введите имя, адрес или адрес:порт."
+msgstr "Исключённые из этого источника серверы убираются из списка серверов и не используются Svoboda: к ним нет подключения и проверки. Выберите серверы ниже или введите имя, адрес или адрес:порт."
 
 msgid "The server list is not loaded yet: press Load server list to fetch or read it from the router cache."
 msgstr "Список серверов ещё не загружен: нажмите «Загрузить список серверов», чтобы скачать его или прочитать из кэша роутера."
