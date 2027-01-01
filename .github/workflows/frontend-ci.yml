@@ -7,12 +7,12 @@ on:
       - 'rc/**'
     paths:
       - 'fe-app-prohod/**'
-      - 'luci-app-prohod/**'
+      - 'luci-app-svoboda/**'
       - '.github/workflows/frontend-ci.yml'
   pull_request:
     paths:
       - 'fe-app-prohod/**'
-      - 'luci-app-prohod/**'
+      - 'luci-app-svoboda/**'
       - '.github/workflows/frontend-ci.yml'
   workflow_dispatch:
   workflow_call:
@@ -45,7 +45,7 @@ jobs:
       - name: Check formatting (src and LuCI view modules)
         run: |
           files=()
-          for f in ../luci-app-prohod/htdocs/luci-static/resources/view/prohod/*.js; do
+          for f in ../luci-app-svoboda/htdocs/luci-static/resources/view/svoboda/*.js; do
             [ "$(basename "$f")" = "main.js" ] || files+=("$f")
           done
           ./node_modules/.bin/prettier --check src "${files[@]}"
@@ -59,9 +59,9 @@ jobs:
       - name: Rebuild LuCI bundle and verify it is committed in sync
         run: |
           yarn build
-          git -C "$GITHUB_WORKSPACE/prohod" diff --exit-code -- luci-app-prohod/htdocs/luci-static/resources/view/prohod/main.js
+          git -C "$GITHUB_WORKSPACE/prohod" diff --exit-code -- luci-app-svoboda/htdocs/luci-static/resources/view/svoboda/main.js
 
       - name: Verify generated bundle is unchanged by a second build
         run: |
           yarn build
-          git -C "$GITHUB_WORKSPACE/prohod" diff --exit-code -- luci-app-prohod/htdocs/luci-static/resources/view/prohod/main.js
+          git -C "$GITHUB_WORKSPACE/prohod" diff --exit-code -- luci-app-svoboda/htdocs/luci-static/resources/view/svoboda/main.js

@@ -29,6 +29,6 @@ var commandMigrate = &cobra.Command{
 }
 
 func init() {
-	commandMigrate.Flags().StringVar(&commandMigrateFlagUCI, "uci", "/etc/config/prohod", "The settings file")
+	commandMigrate.Flags().StringVar(&commandMigrateFlagUCI, "uci", "/etc/config/svoboda", "The settings file")
 	mainCommand.AddCommand(commandMigrate)
 }

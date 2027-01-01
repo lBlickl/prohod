@@ -20,7 +20,7 @@ function tagClasses(kind?: 'warning' | 'success' | 'neutral') {
   const root = renderSystemInfo({
     items: [
       {
-        key: 'Prohod',
+        key: 'Svoboda',
         value: '0.8.20.1',
         ...(kind ? { tag: { label: 'label', kind } } : {}),
       },

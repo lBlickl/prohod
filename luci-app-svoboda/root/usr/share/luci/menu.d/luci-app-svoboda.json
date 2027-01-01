@@ -1,0 +1,14 @@
+{
+  "admin/services/svoboda": {
+    "title": "Svoboda",
+    "order": 42,
+    "action": {
+      "type": "view",
+      "path": "svoboda/svoboda"
+    },
+    "depends": {
+      "acl": [ "luci-app-svoboda" ],
+      "uci": { "svoboda": true }
+    }
+  }
+}

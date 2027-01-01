@@ -200,7 +200,7 @@ func SystemInfo(ctx context.Context, version string, singBoxVersion string, askL
 			report.PodkopLatestVersion = string(found[1])
 		}
 	}
-	if content, err := os.ReadFile("/www/luci-static/resources/view/prohod/main.js"); err == nil {
+	if content, err := os.ReadFile("/www/luci-static/resources/view/svoboda/main.js"); err == nil {
 		report.LuCIAppVersion = ""
 		if found := luciAppVersion.FindSubmatch(content); found != nil {
 			report.LuCIAppVersion = string(found[1])

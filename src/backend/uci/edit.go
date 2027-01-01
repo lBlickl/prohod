@@ -84,7 +84,7 @@ func editOnce(path string, edit func(parsed *Package) error) (bool, error) {
 		return false, err
 	}
 	mode := info.Mode().Perm()
-	if filepath.Base(target) == "prohod" {
+	if filepath.Base(target) == "svoboda" {
 		mode = 0o600
 	}
 	temporary, err := writeBeside(target, after, info, mode)
@@ -110,7 +110,7 @@ func Copy(from string, to string) error {
 		return err
 	}
 	mode := info.Mode().Perm()
-	if filepath.Base(to) == "prohod" {
+	if filepath.Base(to) == "svoboda" {
 		mode = 0o600
 	}
 	temporary, err := writeBeside(to, content, info, mode)

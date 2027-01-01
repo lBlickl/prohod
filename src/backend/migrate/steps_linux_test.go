@@ -59,7 +59,7 @@ func router(t *testing.T, text string) place {
 	t.Helper()
 	root := t.TempDir()
 	require.NoError(t, os.MkdirAll(root+"/etc/config", 0o755))
-	place := place{settingsPath: root + "/etc/config/prohod", root: root}
+	place := place{settingsPath: root + "/etc/config/svoboda", root: root}
 	require.NoError(t, os.WriteFile(place.settingsPath, []byte(text), 0o600))
 	return place
 }
@@ -131,15 +131,15 @@ func TestInstall(t *testing.T) {
 	notes, err := place.installed(t)
 	require.NoError(t, err)
 	require.Equal(t, []string{
-		"the settings of prohod as they were are kept as /etc/config/prohod.pre-0.8.8",
+		"the settings of prohod as they were are kept as /etc/config/svoboda.pre-0.8.8",
 		"the cache file moved from /tmp/sing-box/cache.db to /usr/share/prohod/cache.db",
-		"the settings were converted to the format 2: the old file is /etc/config/prohod.pre-0.8.8",
+		"the settings were converted to the format 2: the old file is /etc/config/svoboda.pre-0.8.8",
 	}, notes)
 	require.Equal(t, settings2, "\n"+place.read(t))
 	require.Equal(t, map[string]string{
 		// as it was before anything was changed, byte for byte: the way back to podkop 0.7
-		"/etc/config/prohod.pre-0.8.8": settings07,
-		"/usr/share/prohod/cache.db":   "the cache",
+		"/etc/config/svoboda.pre-0.8.8": settings07,
+		"/usr/share/prohod/cache.db":    "the cache",
 	}, place.files(t))
 
 	// a second run has nothing to do
@@ -167,7 +167,7 @@ func TestInstallCutShort(t *testing.T) {
 		_, err := place.installed(t)
 		require.NoError(t, err)
 		require.Equal(t, settings2, "\n"+place.read(t), "cut short after %d steps", count)
-		require.Equal(t, map[string]string{"/etc/config/prohod.pre-0.8.8": settings07, "/usr/share/prohod/cache.db": "the cache"}, place.files(t))
+		require.Equal(t, map[string]string{"/etc/config/svoboda.pre-0.8.8": settings07, "/usr/share/prohod/cache.db": "the cache"}, place.files(t))
 	}
 }
 
@@ -228,7 +228,7 @@ func TestKeepOldSettings(t *testing.T) {
 		require.NoError(t, os.Chmod(place.settingsPath, 0o640))
 		require.NoError(t, os.Chtimes(place.settingsPath, then, then))
 		if test.there != "" {
-			place.file(t, "/etc/config/prohod.pre-0.8.8", test.there)
+			place.file(t, "/etc/config/svoboda.pre-0.8.8", test.there)
 		}
 		notes, err := stepNamed(t, "copy of the old settings").run(place)
 		require.NoError(t, err, test.name)
@@ -236,14 +236,14 @@ func TestKeepOldSettings(t *testing.T) {
 		switch {
 		case test.kept:
 			require.Len(t, notes, 1, test.name)
-			require.Equal(t, map[string]string{"/etc/config/prohod.pre-0.8.8": test.text}, place.files(t), test.name)
+			require.Equal(t, map[string]string{"/etc/config/svoboda.pre-0.8.8": test.text}, place.files(t), test.name)
 			info, err := os.Stat(Backup(place.settingsPath))
 			require.NoError(t, err)
 			require.Equal(t, os.FileMode(0o640), info.Mode(), test.name)
 			require.True(t, info.ModTime().Equal(then), test.name)
 		case test.there != "":
 			require.Empty(t, notes, test.name)
-			require.Equal(t, map[string]string{"/etc/config/prohod.pre-0.8.8": test.there}, place.files(t), test.name)
+			require.Equal(t, map[string]string{"/etc/config/svoboda.pre-0.8.8": test.there}, place.files(t), test.name)
 		default:
 			require.Empty(t, notes, test.name)
 			require.Empty(t, place.files(t), test.name)
@@ -300,8 +300,8 @@ func TestInstallStepFails(t *testing.T) {
 	notes, err := place.installed(t)
 	require.ErrorContains(t, err, "the cache file was not moved: ")
 	require.Equal(t, []string{
-		"the settings of prohod as they were are kept as /etc/config/prohod.pre-0.8.8",
-		"the settings were converted to the format 2: the old file is /etc/config/prohod.pre-0.8.8",
+		"the settings of prohod as they were are kept as /etc/config/svoboda.pre-0.8.8",
+		"the settings were converted to the format 2: the old file is /etc/config/svoboda.pre-0.8.8",
 	}, notes)
 	require.Equal(t, settings2, "\n"+place.read(t))
 	content, err := os.ReadFile(place.root + "/tmp/sing-box/cache.db")
@@ -526,7 +526,7 @@ func TestFileAtOnce(t *testing.T) {
 		}
 		group.Wait()
 		require.Len(t, all, 1, "converted once")
-		require.Equal(t, map[string]string{"/etc/config/prohod.pre-0.8.8": settings07}, place.files(t))
+		require.Equal(t, map[string]string{"/etc/config/svoboda.pre-0.8.8": settings07}, place.files(t))
 	}
 }
 

@@ -19,7 +19,7 @@ function drawnField() {
   const field = new FakeNode('div', { class: 'cbi-value-field' });
   const frame = new FakeNode(
     'div',
-    { class: 'cbi-value', id: 'cbi-prohod-rule1-only_devices' },
+    { class: 'cbi-value', id: 'cbi-svoboda-rule1-only_devices' },
     [field],
   );
   return { field, frame };
@@ -42,7 +42,7 @@ async function ruleWindow(
   const devices = view.section.lookup('only_devices');
   const fully = view.section.lookup('fully_routed_ips');
   const drawn = drawnField();
-  view.map.elements['cbi-prohod-rule1-only_devices'] = drawn.frame;
+  view.map.elements['cbi-svoboda-rule1-only_devices'] = drawn.frame;
   const root = new FakeNode('div');
   view.map.root = root;
   view.form.DynamicList.prototype.render = () => Promise.resolve(drawn.frame);
@@ -264,7 +264,7 @@ describe("the user's own lists", () => {
       item('https://YouTube.com/x'),
       item('A.example'),
     ]);
-    map.elements['cbi-prohod-rule1-user_domains'] = new FakeNode('div', {}, [
+    map.elements['cbi-svoboda-rule1-user_domains'] = new FakeNode('div', {}, [
       field,
     ]);
     domains.call('onchange', null, 'rule1');
@@ -281,7 +281,7 @@ describe("the user's own lists", () => {
     ]);
     // left without "+", the text is an item at the Save
     domains.call('write', 'rule1', ['a.example', 'B.example/x', 'a.example']);
-    expect(uci.get('prohod', 'rule1', 'user_domains')).toEqual([
+    expect(uci.get('svoboda', 'rule1', 'user_domains')).toEqual([
       'a.example',
       'b.example',
     ]);
@@ -429,7 +429,7 @@ describe('a list a rule above takes first', () => {
     });
     const field = new FakeNode('div', { class: 'cbi-value-field' });
     const frame = new FakeNode('div', {}, [field]);
-    view.map.elements['cbi-prohod-new-community_lists'] = frame;
+    view.map.elements['cbi-svoboda-new-community_lists'] = frame;
     const root = new FakeNode('div');
     view.map.root = root;
     view.form.DynamicList.prototype.render = () => Promise.resolve(frame);
@@ -444,7 +444,7 @@ describe('a list a rule above takes first', () => {
       text: () => field.querySelector('.pdk-above-note')?.textContent ?? '',
       button: () => field.querySelector('button'),
       order: () =>
-        view.uci.sections('prohod', 'section').map((rule) => rule['.name']),
+        view.uci.sections('svoboda', 'section').map((rule) => rule['.name']),
     };
   }
 
@@ -608,7 +608,7 @@ describe('a row added or removed in the window', () => {
     Object.assign(view.map, { save });
     view.servers.rule = 'rule1';
     await (view.servers.handleAdd as Handler).call(view.servers);
-    const rows = view.uci.sections('prohod', 'member').length;
+    const rows = view.uci.sections('svoboda', 'member').length;
     await (view.servers.handleRemove as Handler).call(view.servers, 'row1');
     return { save, rows };
   };
@@ -628,7 +628,7 @@ describe('a row added or removed in the window', () => {
     const remove = (view.servers.handleRemove as Handler).bind(view.servers);
     await (view.servers.handleAdd as Handler).call(view.servers);
     const rows = () =>
-      view.uci.sections('prohod', 'member').map((row) => row['.name']);
+      view.uci.sections('svoboda', 'member').map((row) => row['.name']);
     const [first, second] = rows();
     await Promise.all([remove(first), remove(second)]);
     await remove(second);
@@ -872,7 +872,7 @@ describe('what a row connects through', () => {
           ]),
       ),
     );
-    view.map.elements['widget.cbid.prohod.row1.via'] = list;
+    view.map.elements['widget.cbid.svoboda.row1.via'] = list;
     return list;
   }
 
@@ -983,7 +983,7 @@ describe('the choice among the fallbacks', () => {
     const removed = (choice: string) => {
       const view = rule(MODES, { fallback_choice: choice });
       view.section.lookup('fallback_choice').call('remove', 'rule1');
-      return view.uci.get('prohod', 'rule1', 'fallback_choice');
+      return view.uci.get('svoboda', 'rule1', 'fallback_choice');
     };
     expect(removed('order')).toBe('order');
     expect(removed('loss')).toBeUndefined();
@@ -1141,7 +1141,7 @@ describe('route simulator and rule overlap hints', () => {
         new FakeNode('div', {
           'data-tab': 'section',
           'data-tab-title': 'Rules',
-          id: 'cbi-prohod-section',
+          id: 'cbi-svoboda-section',
         }),
       );
     view.exports.createRulesContent(view.section, [], null, []);

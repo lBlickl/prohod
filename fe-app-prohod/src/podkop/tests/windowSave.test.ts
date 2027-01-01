@@ -40,7 +40,7 @@ function drawWindow(fields: Field[], tabs: Record<string, string>) {
     input.value = field.typed?.text ?? '';
     const frame = new FakeNode(
       'div',
-      { 'data-field': `cbid.prohod.rule1.${field.name}` },
+      { 'data-field': `cbid.svoboda.rule1.${field.name}` },
       [input],
     );
     instances.set(frame, {
@@ -358,11 +358,11 @@ describe('a window drawn again', () => {
 });
 
 // The windows of the rules and of the sources are saved through it, both made by gridSection
-describe('prohod.js', () => {
+describe('svoboda.js', () => {
   const text = readFileSync(
     join(
       __dirname,
-      '../../../../luci-app-prohod/htdocs/luci-static/resources/view/prohod/prohod.js',
+      '../../../../luci-app-svoboda/htdocs/luci-static/resources/view/svoboda/svoboda.js',
     ),
     'utf8',
   );

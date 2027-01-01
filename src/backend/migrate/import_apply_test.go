@@ -124,7 +124,7 @@ func writeTempSettings(t *testing.T, content string) string {
 	t.Helper()
 	dir := filepath.Join(t.TempDir(), "etc", "config")
 	require.NoError(t, os.MkdirAll(dir, 0o700))
-	path := filepath.Join(dir, "prohod")
+	path := filepath.Join(dir, "svoboda")
 	require.NoError(t, os.WriteFile(path, []byte(content), 0o600))
 	return path
 }
@@ -168,7 +168,7 @@ func TestConfigImportPreviewWritesNothing(t *testing.T) {
 	after, err := os.ReadFile(path)
 	require.NoError(t, err)
 	require.Equal(t, before, after)
-	backups, _ := filepath.Glob(filepath.Join(filepath.Dir(filepath.Dir(path)), "prohod", "backups", "*.uci"))
+	backups, _ := filepath.Glob(filepath.Join(filepath.Dir(filepath.Dir(path)), "svoboda", "backups", "*.uci"))
 	require.Empty(t, backups)
 }
 

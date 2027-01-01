@@ -61,7 +61,7 @@ describe('versionText', () => {
     // nothing answered, or it is not a version
     ['0.8.23', ''],
     ['0.8.23', 'unknown'],
-    ['0.8.23', 'Usage: /usr/bin/prohod <command>'],
+    ['0.8.23', 'Usage: /usr/bin/svoboda <command>'],
     // a backend built without a version
     ['0.8.23', '0.8.0-dev'],
     // the page of the sources: no package wrote its version
@@ -189,7 +189,7 @@ describe('createVersionBar', () => {
 });
 
 describe('reloadWithoutCache', () => {
-  const VIEW = 'http://192.168.1.1/luci-static/resources/view/prohod/';
+  const VIEW = 'http://192.168.1.1/luci-static/resources/view/svoboda/';
   const order: string[] = [];
 
   beforeEach(() => {
@@ -200,7 +200,7 @@ describe('reloadWithoutCache', () => {
         type === 'resource'
           ? [
               { name: 'http://192.168.1.1/luci-static/resources/ui.js?v=1' },
-              { name: VIEW + 'prohod.js?v=1' },
+              { name: VIEW + 'svoboda.js?v=1' },
               { name: 'http://192.168.1.1/ubus/' },
               { name: VIEW + 'main.js?v=1' },
             ]
@@ -221,11 +221,11 @@ describe('reloadWithoutCache', () => {
     vi.stubGlobal('fetch', fetched);
     await reloadWithoutCache();
     expect(fetched.mock.calls).toEqual([
-      [VIEW + 'prohod.js?v=1', { cache: 'reload' }],
+      [VIEW + 'svoboda.js?v=1', { cache: 'reload' }],
       [VIEW + 'main.js?v=1', { cache: 'reload' }],
     ]);
     expect(order).toEqual([
-      VIEW + 'prohod.js?v=1',
+      VIEW + 'svoboda.js?v=1',
       VIEW + 'main.js?v=1',
       'reload',
     ]);

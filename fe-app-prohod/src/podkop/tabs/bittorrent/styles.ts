@@ -2,8 +2,8 @@
 export const styles = `
 /* The field that holds the statistics takes the whole width of its row, as that of the dashboard does
    (tabs/dashboard/styles.ts). It is a field of the section "settings", whose options the tab shows. */
-#cbi-prohod-settings-_mount_node > output,
-#cbi-prohod-settings-_mount_node > div {
+#cbi-svoboda-settings-_mount_node > output,
+#cbi-svoboda-settings-_mount_node > div {
     display: block;
     flex: 1 1 100%;
     width: 100%;
@@ -12,7 +12,7 @@ export const styles = `
     box-sizing: border-box;
 }
 
-#cbi-prohod-bittorrent > h3 {
+#cbi-svoboda-bittorrent > h3 {
     display: none;
 }
 

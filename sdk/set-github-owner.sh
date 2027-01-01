@@ -1,12 +1,12 @@
 #!/bin/sh
-# Replace the OWNER/prohod placeholders of release URLs with a GitHub owner and app repo name
+# Replace the OWNER/svoboda placeholders of release URLs with a GitHub owner and app repo name
 # before publishing. Leaves the PLACEHOLDER_REPO guard constant in install.sh intact so the
 # installer still rejects an unconfigured placeholder build.
 # Usage: sdk/set-github-owner.sh <github-owner> [app-repo-name]
 set -eu
 
 OWNER=${1:-}
-REPO_NAME=${2:-prohod}
+REPO_NAME=${2:-svoboda}
 case "$OWNER" in
 	"" | *[!A-Za-z0-9-]* | -* | *-) echo "Invalid GitHub owner '$OWNER'" >&2; exit 1 ;;
 esac
@@ -20,16 +20,16 @@ command -v git >/dev/null || { echo "git is required" >&2; exit 1; }
 
 git ls-files | while IFS= read -r f; do
 	case "$f" in
-		sdk/set-github-owner.sh | prohod/files/usr/share/prohod/yacd/* | luci-app-prohod/htdocs/luci-static/resources/view/prohod/main.js)
+		sdk/set-github-owner.sh | svoboda/files/usr/share/svoboda/yacd/* | luci-app-svoboda/htdocs/luci-static/resources/view/svoboda/main.js)
 			continue ;;
 	esac
-	if grep -qI 'OWNER/prohod' "$f" 2>/dev/null; then
-		sed -i "/PLACEHOLDER_REPO=/!s|OWNER/prohod|$OWNER/$REPO_NAME|g" "$f"
+	if grep -qI 'OWNER/svoboda' "$f" 2>/dev/null; then
+		sed -i "/PLACEHOLDER_REPO=/!s|OWNER/svoboda|$OWNER/$REPO_NAME|g" "$f"
 	fi
 done
 
-if [ -f prohod/Makefile ]; then
-	sed -i "s|\$(or \$(PROHOD_GITHUB_OWNER),OWNER)/prohod|$OWNER/$REPO_NAME|g; s|github.com/OWNER/prohod|github.com/$OWNER/$REPO_NAME|g" prohod/Makefile
+if [ -f svoboda/Makefile ]; then
+	sed -i "s|\$(or \$(PROHOD_GITHUB_OWNER),OWNER)/svoboda|$OWNER/$REPO_NAME|g; s|github.com/OWNER/svoboda|github.com/$OWNER/$REPO_NAME|g" svoboda/Makefile
 fi
 
 echo "Updated release URL placeholders to $OWNER/$REPO_NAME."

@@ -5,7 +5,7 @@ import path from 'path';
 export default defineConfig({
   entry: ['src/main.ts'],
   format: ['esm'], // пусть tsup генерит export {...}
-  outDir: '../luci-app-prohod/htdocs/luci-static/resources/view/prohod',
+  outDir: '../luci-app-svoboda/htdocs/luci-static/resources/view/svoboda',
   outExtension: () => ({ js: '.js' }),
   dts: false,
   clean: false,
@@ -18,7 +18,7 @@ export default defineConfig({
   },
   onSuccess: () => {
     const outDir =
-      '../luci-app-prohod/htdocs/luci-static/resources/view/prohod';
+      '../luci-app-svoboda/htdocs/luci-static/resources/view/svoboda';
     const file = path.join(outDir, 'main.js');
     let code = fs.readFileSync(file, 'utf8');
 

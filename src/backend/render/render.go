@@ -21,7 +21,7 @@ import (
 
 // Request says what to read and where to write.
 type Request struct {
-	// UCIPath is the settings file, /etc/config/prohod on a router.
+	// UCIPath is the settings file, /etc/config/svoboda on a router.
 	UCIPath string
 	// Facts are what is known of the router besides the settings.
 	Facts plan.Facts

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds Prohod .apk packages for OpenWrt 25.12 (apk only, single backend package prohod
-# plus optional LuCI packages luci-app-prohod and luci-i18n-prohod-ru) for one architecture
+# Builds Prohod .apk packages for OpenWrt 25.12 (apk only, single backend package svoboda
+# plus optional LuCI packages luci-app-svoboda and luci-i18n-svoboda-ru) for one architecture
 # inside an official image openwrt/sdk (architectures come from sdk/gen-matrix.py):
 #
 #   docker run --rm --user root -e PROHOD_VERSION=0.1.0 -v <repo>:/src:ro -v <out>:/out \
@@ -10,14 +10,14 @@
 #   SRC         source checkout mount (default /src)
 #   OUT         output directory (default /out)
 #   PROHOD_VERSION  strict version x.y.z (default 0.1.0; a leading v is stripped)
-#   BUILD_LUCI  1 (default) builds luci-app-prohod and luci-i18n-prohod-ru alongside prohod
+#   BUILD_LUCI  1 (default) builds luci-app-svoboda and luci-i18n-svoboda-ru alongside svoboda
 #   ENGINE_SRC  path of our prohod-engine source checkout inside the container (default /engine)
 #   PROHOD_ENGINE_COMMIT  short commit id embedded in version metadata (optional)
 #
 # Output in OUT:
-#   prohod-<version>-<dashed-pkgarch>.apk
-#   luci-app-prohod-<version>.apk            (when BUILD_LUCI=1)
-#   luci-i18n-prohod-ru-<version>.apk        (when BUILD_LUCI=1 and catalog enabled)
+#   svoboda-<version>-<dashed-pkgarch>.apk
+#   luci-app-svoboda-<version>.apk            (when BUILD_LUCI=1)
+#   luci-i18n-svoboda-ru-<version>.apk        (when BUILD_LUCI=1 and catalog enabled)
 #   SHA256SUMS                               (sha256 of the .apk files written above)
 #   build.log
 set -eu
@@ -91,26 +91,26 @@ grep -q '^CONFIG_USE_APK=y' .config || {
 }
 
 mkdir -p package/feeds/utilities
-rm -rf package/feeds/utilities/prohod
-cp -a "$SRC/prohod" package/feeds/utilities/prohod
-mkdir -p package/feeds/utilities/prohod/src
-cp -a "$SRC/src/backend" package/feeds/utilities/prohod/src/backend
+rm -rf package/feeds/utilities/svoboda
+cp -a "$SRC/svoboda" package/feeds/utilities/svoboda
+mkdir -p package/feeds/utilities/svoboda/src
+cp -a "$SRC/src/backend" package/feeds/utilities/svoboda/src/backend
 
 if [ "$BUILD_LUCI" = "1" ]; then
 	mkdir -p package/feeds/luci
-	rm -rf package/feeds/luci/luci-app-prohod
-	cp -a "$SRC/luci-app-prohod" package/feeds/luci/luci-app-prohod
+	rm -rf package/feeds/luci/luci-app-svoboda
+	cp -a "$SRC/luci-app-svoboda" package/feeds/luci/luci-app-svoboda
 fi
 
 rm -f .config
 make defconfig > /dev/null 2>&1
-printf '%s\n' 'CONFIG_PACKAGE_prohod=m' >> .config
+printf '%s\n' 'CONFIG_PACKAGE_svoboda=m' >> .config
 if [ "$BUILD_LUCI" = "1" ]; then
-	printf '%s\n' 'CONFIG_PACKAGE_luci-app-prohod=m' 'CONFIG_PACKAGE_luci-i18n-prohod-ru=m' >> .config
+	printf '%s\n' 'CONFIG_PACKAGE_luci-app-svoboda=m' 'CONFIG_PACKAGE_luci-i18n-svoboda-ru=m' >> .config
 fi
 make defconfig > /dev/null 2>&1
-set -- prohod
-[ "$BUILD_LUCI" != "1" ] || set -- "$@" luci-app-prohod luci-i18n-prohod-ru
+set -- svoboda
+[ "$BUILD_LUCI" != "1" ] || set -- "$@" luci-app-svoboda luci-i18n-svoboda-ru
 for package do
 	grep -q "^CONFIG_PACKAGE_$package=m" .config || { echo "$package is not selected: a dependency is missing in the feeds" >&2; exit 1; }
 done
@@ -120,15 +120,15 @@ pkgarch=$(sed -n 's/^CONFIG_TARGET_ARCH_PACKAGES="\(.*\)"$/\1/p' .config)
 dashed=$(echo "$pkgarch" | tr '_' '-')
 
 rm -rf bin/packages
-if ! make package/prohod/compile -j"$(nproc)" V=s PROHOD_VERSION="$version" PROHOD_ENGINE_SRC="$PROHOD_ENGINE_SRC" PROHOD_ENGINE_COMMIT="$PROHOD_ENGINE_COMMIT" > "$OUT/build.log" 2>&1; then
-	echo "BUILD FAILED (prohod, $pkgarch)"
+if ! make package/svoboda/compile -j"$(nproc)" V=s PROHOD_VERSION="$version" PROHOD_ENGINE_SRC="$PROHOD_ENGINE_SRC" PROHOD_ENGINE_COMMIT="$PROHOD_ENGINE_COMMIT" > "$OUT/build.log" 2>&1; then
+	echo "BUILD FAILED (svoboda, $pkgarch)"
 	tail -40 "$OUT/build.log"
 	grep 'Patch failed!' "$OUT/build.log" || :
 	exit 1
 fi
 if [ "$BUILD_LUCI" = "1" ]; then
-	# luci-i18n-prohod-ru is a subpackage of luci-app-prohod (luci.mk), built by this one target
-	if ! make package/luci-app-prohod/compile -j"$(nproc)" V=s PROHOD_VERSION="$version" >> "$OUT/build.log" 2>&1; then
+	# luci-i18n-svoboda-ru is a subpackage of luci-app-svoboda (luci.mk), built by this one target
+	if ! make package/luci-app-svoboda/compile -j"$(nproc)" V=s PROHOD_VERSION="$version" >> "$OUT/build.log" 2>&1; then
 		echo "LUCI BUILD FAILED ($pkgarch)"
 		tail -40 "$OUT/build.log"
 		exit 1
@@ -136,7 +136,7 @@ if [ "$BUILD_LUCI" = "1" ]; then
 fi
 
 # The binary's Go build info keeps -tags=: check our canonical full feature build was compiled.
-bin=$(find build_dir -path '*/prohod/usr/bin/prohod' -type f | head -n 1)
+bin=$(find build_dir -path '*/svoboda/usr/bin/svoboda' -type f | head -n 1)
 tags_line=$([ -n "$bin" ] && grep -ao -- '-tags=[a-z0-9_,]*' "$bin" | head -n 1 || true)
 for want_tag in podkop_full prohod_servers with_trusttunnel with_mieru with_wireguard; do
 	if ! echo "$tags_line" | grep -q "$want_tag"; then
@@ -146,37 +146,37 @@ for want_tag in podkop_full prohod_servers with_trusttunnel with_mieru with_wire
 done
 
 mkdir -p "$OUT"
-main_out="$OUT/prohod-$version-$dashed.apk"
-page_out="$OUT/luci-app-prohod-$version.apk"
-ru_out="$OUT/luci-i18n-prohod-ru-$version.apk"
+main_out="$OUT/svoboda-$version-$dashed.apk"
+page_out="$OUT/luci-app-svoboda-$version.apk"
+ru_out="$OUT/luci-i18n-svoboda-ru-$version.apk"
 rm -f "$main_out" "$page_out" "$ru_out"
 
 tmpd=$(mktemp -d)
 trap 'rm -rf "$tmpd"' EXIT
 
-find bin/packages -type f -name 'prohod*.apk' ! -name 'prohod-full*' > "$tmpd/main.list"
+find bin/packages -type f -name 'svoboda*.apk' ! -name 'svoboda-full*' > "$tmpd/main.list"
 found_main=$(wc -l < "$tmpd/main.list" | tr -d ' ')
-[ "$found_main" = "1" ] || { echo "expected 1 main prohod .apk in bin/packages, found $found_main" >&2; exit 1; }
+[ "$found_main" = "1" ] || { echo "expected 1 main svoboda .apk in bin/packages, found $found_main" >&2; exit 1; }
 cp "$(cat "$tmpd/main.list")" "$main_out"
 
 if [ "$BUILD_LUCI" = "1" ]; then
-	find bin/packages -type f -name 'luci-app-prohod*.apk' > "$tmpd/page.list"
+	find bin/packages -type f -name 'luci-app-svoboda*.apk' > "$tmpd/page.list"
 	found_page=$(wc -l < "$tmpd/page.list" | tr -d ' ')
-	[ "$found_page" = "1" ] || { echo "expected 1 luci-app-prohod .apk, found $found_page" >&2; exit 1; }
+	[ "$found_page" = "1" ] || { echo "expected 1 luci-app-svoboda .apk, found $found_page" >&2; exit 1; }
 	cp "$(cat "$tmpd/page.list")" "$page_out"
 
-	find bin/packages -type f -name 'luci-i18n-prohod-ru*.apk' > "$tmpd/ru.list"
+	find bin/packages -type f -name 'luci-i18n-svoboda-ru*.apk' > "$tmpd/ru.list"
 	found_ru=$(wc -l < "$tmpd/ru.list" | tr -d ' ')
-	[ "$found_ru" -le 1 ] || { echo "expected at most 1 luci-i18n-prohod-ru .apk, found $found_ru" >&2; exit 1; }
+	[ "$found_ru" -le 1 ] || { echo "expected at most 1 luci-i18n-svoboda-ru .apk, found $found_ru" >&2; exit 1; }
 	[ "$found_ru" = "0" ] || cp "$(cat "$tmpd/ru.list")" "$ru_out"
 fi
 
 # Verify package contents when the APK is tar-based (v2); non-tar formats were already
 # checked via the compiled package output above.
 if tar -tf "$main_out" > "$tmpd/list.txt" 2>/dev/null; then
-	grep -Eq '(^\./)?usr/bin/prohod$' "$tmpd/list.txt" || { echo "$main_out does not contain usr/bin/prohod" >&2; exit 1; }
+	grep -Eq '(^\./)?usr/bin/svoboda$' "$tmpd/list.txt" || { echo "$main_out does not contain usr/bin/svoboda" >&2; exit 1; }
 	if tar -xf "$main_out" -C "$tmpd" .PKGINFO 2>/dev/null && [ -f "$tmpd/.PKGINFO" ]; then
-		grep -q '^pkgname = prohod$' "$tmpd/.PKGINFO" || { echo "$main_out is not package prohod" >&2; exit 1; }
+		grep -q '^pkgname = svoboda$' "$tmpd/.PKGINFO" || { echo "$main_out is not package svoboda" >&2; exit 1; }
 	fi
 fi
 

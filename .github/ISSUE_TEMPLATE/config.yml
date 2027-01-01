@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: 📚 README проекта Prohod
-    url: https://github.com/lBlickl/prohod
+    url: https://github.com/lBlickl/svoboda
     about: Установка, переезд с podkop и описание пакетов Prohod
   - name: 📚 Руководство Prohod
-    url: https://github.com/lBlickl/prohod/blob/main/docs/GUIDE.ru.md
+    url: https://github.com/lBlickl/svoboda/blob/main/docs/GUIDE.ru.md
     about: Вкладки страницы и что делать, если что-то не работает

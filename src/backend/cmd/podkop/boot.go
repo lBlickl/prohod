@@ -19,7 +19,7 @@ var commandBootDNSFlagGiveBack bool
 var commandBootDNS = &cobra.Command{
 	Use:   "boot-dns",
 	Short: "At boot, before dnsmasq starts: set it to ask the backend",
-	Long: "For /etc/init.d/prohod-early, which runs it at boot before dnsmasq starts when prohod\n" +
+	Long: "For /etc/init.d/svoboda-early, which runs it at boot before dnsmasq starts when prohod\n" +
 		"starts at boot: dnsmasq is set to ask the backend as the backend sets it, so that it\n" +
 		"starts that way, unless dont_touch_dhcp is on or a backend runs. The backend then finds\n" +
 		"it set and does not start it again.\n\n" +
@@ -31,7 +31,7 @@ var commandBootDNS = &cobra.Command{
 		if commandBootDNSFlagGiveBack {
 			os.Exit(bootGiveBack(os.Stdout, dnsmasq.Router{}, lock))
 		}
-		os.Exit(bootDNS(os.Stdout, "/etc/config/prohod", dnsmasq.Router{}, lock))
+		os.Exit(bootDNS(os.Stdout, "/etc/config/svoboda", dnsmasq.Router{}, lock))
 	},
 }
 

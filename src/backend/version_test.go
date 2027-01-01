@@ -36,7 +36,7 @@ func TestNaiveOnlyWithTheFullOutbounds(t *testing.T) {
 func TestEngineReleaseOfGoMod(t *testing.T) {
 	goMod, err := os.ReadFile("go.mod")
 	require.NoError(t, err)
-	makefile, err := os.ReadFile("../../prohod/Makefile")
+	makefile, err := os.ReadFile("../../svoboda/Makefile")
 	if os.IsNotExist(err) {
 		t.Skip("no Makefile of the package next to the backend")
 	}

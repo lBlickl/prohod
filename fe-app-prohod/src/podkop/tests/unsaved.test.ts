@@ -32,7 +32,7 @@ class RouterUci {
   }
 
   get values() {
-    return (this.state.values.prohod ?? {}) as Record<string, Section>;
+    return (this.state.values.svoboda ?? {}) as Record<string, Section>;
   }
 
   asked() {
@@ -45,7 +45,7 @@ class RouterUci {
   }
 
   load() {
-    this.state.values.prohod = this.asked();
+    this.state.values.svoboda = this.asked();
   }
 
   async callLoad() {
@@ -54,7 +54,7 @@ class RouterUci {
   }
 
   made() {
-    return (this.state.creates.prohod ?? {}) as Record<string, Section>;
+    return (this.state.creates.svoboda ?? {}) as Record<string, Section>;
   }
 
   get(_config: string, name: string) {
@@ -62,7 +62,7 @@ class RouterUci {
   }
 
   sections() {
-    const gone = this.state.deletes.prohod ?? {};
+    const gone = this.state.deletes.svoboda ?? {};
     return [
       ...Object.values(this.values).filter(
         (section) => gone[section['.name']] !== true,
@@ -74,7 +74,7 @@ class RouterUci {
   }
 
   add(name: string) {
-    this.state.creates.prohod = {
+    this.state.creates.svoboda = {
       ...this.made(),
       [name]: { '.name': name, '.index': 1000 },
     };
@@ -86,21 +86,21 @@ class RouterUci {
       .filter((other) => other !== name);
     order.splice(order.indexOf(before), 0, name);
     order.forEach((other, index) => {
-      const section = this.get('prohod', other);
+      const section = this.get('svoboda', other);
       if (section) section['.index'] = index;
     });
-    this.state.reorder.prohod = true;
+    this.state.reorder.svoboda = true;
   }
 
   unload() {
-    delete this.state.values.prohod;
-    delete this.state.creates.prohod;
-    delete this.state.changes.prohod;
-    delete this.state.deletes.prohod;
+    delete this.state.values.svoboda;
+    delete this.state.creates.svoboda;
+    delete this.state.changes.svoboda;
+    delete this.state.deletes.svoboda;
   }
 
   async save() {
-    const deletes = this.state.deletes.prohod;
+    const deletes = this.state.deletes.svoboda;
     Object.entries(deletes ?? {}).forEach(([name, what]) => {
       this.calls.push('delete ' + name);
       if (what === true)
@@ -112,7 +112,7 @@ class RouterUci {
       this.router.push({ '.name': section['.name'] });
       this.calls.push('add');
     });
-    if (this.state.reorder.prohod && !deletes) {
+    if (this.state.reorder.svoboda && !deletes) {
       const order = [...made, ...Object.values(this.values)]
         .sort((a, b) => Number(a['.index']) - Number(b['.index']))
         .map((section) => section['.name']);
@@ -136,9 +136,9 @@ describe('what the page holds unsaved', () => {
     const uci = new RouterUci('a', 'b');
     expect(hasUnsaved(local(uci))).toBe(false);
     // what uci.js leaves behind when the last one is taken back
-    uci.state.creates.prohod = {};
+    uci.state.creates.svoboda = {};
     expect(hasUnsaved(local(uci))).toBe(false);
-    uci.state.changes.prohod = { a: { label: 'x' } };
+    uci.state.changes.svoboda = { a: { label: 'x' } };
     expect(hasUnsaved(local(uci))).toBe(true);
     uci.unload();
     uci.move('b', 'a');
@@ -161,9 +161,9 @@ describe('dropUnsaved', () => {
     // rows of a window moved, one added, one deleted, and one read as a whole after a change
     uci.add('new1');
     uci.move('b', 'a');
-    uci.state.deletes.prohod = { a: true };
-    uci.state.changes.prohod = { b: { label: 'x' } };
-    Object.assign(uci.get('prohod', 'b') as object, { label: 'x' });
+    uci.state.deletes.svoboda = { a: true };
+    uci.state.changes.svoboda = { b: { label: 'x' } };
+    Object.assign(uci.get('svoboda', 'b') as object, { label: 'x' });
     return { uci, before };
   };
   const names = (uci: RouterUci) =>
@@ -208,9 +208,9 @@ describe('dropUnsaved', () => {
     const { uci, before } = opened();
     uci.router[1].label = 'taken';
     const asked = dropUnsaved(local(uci), before);
-    uci.state.changes.prohod = { a: { label: 'next' } };
+    uci.state.changes.svoboda = { a: { label: 'next' } };
     expect(await asked).toBe(false);
-    expect(uci.state.changes.prohod).toEqual({ a: { label: 'next' } });
+    expect(uci.state.changes.svoboda).toEqual({ a: { label: 'next' } });
     expect(names(uci)).toEqual(WAS);
   });
 
@@ -227,7 +227,7 @@ describe('keepOrder', () => {
   const change = (uci: RouterUci) => {
     uci.add('new1');
     uci.move('new1', 'a');
-    uci.state.deletes.prohod = { b: true };
+    uci.state.deletes.svoboda = { b: true };
   };
 
   it('saves a new order beside a deletion, which LuCI alone loses', async () => {
@@ -256,7 +256,7 @@ describe('keepOrder', () => {
     await uci.save();
     expect(save).toHaveBeenCalledOnce();
     expect(uci.names()).toBe('b a');
-    uci.state.deletes.prohod = { a: { label: true } };
+    uci.state.deletes.svoboda = { a: { label: true } };
     await uci.save();
     expect(save).toHaveBeenCalledTimes(2);
   });
@@ -274,9 +274,9 @@ describe('unsavedRecords', () => {
   it('are those uci.changes() would have of the same', () => {
     const uci = new RouterUci('rule1', 'row1');
     expect(unsavedRecords(uci as unknown as LocalUci)).toEqual([]);
-    uci.state.creates.prohod = { row2: { '.type': 'member' } };
-    uci.state.changes.prohod = { rule1: { label: 'x', link: ['a'] } };
-    uci.state.deletes.prohod = { row1: true, rule1: { url: true } };
+    uci.state.creates.svoboda = { row2: { '.type': 'member' } };
+    uci.state.changes.svoboda = { rule1: { label: 'x', link: ['a'] } };
+    uci.state.deletes.svoboda = { row1: true, rule1: { url: true } };
     expect(unsavedRecords(uci as unknown as LocalUci)).toEqual([
       ['add', 'row2'],
       ['set', 'rule1', 'label', ''],

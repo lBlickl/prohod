@@ -14,21 +14,21 @@ trap 'rm -rf "$tmp"' EXIT
 # the scripts of the packages' Makefiles, $$ of make as $; at a fixed place for stable names
 mk=/tmp/makefile-scripts
 rm -rf "$mk" && mkdir -p "$mk"
-for makefile in prohod/Makefile luci-app-prohod/Makefile; do
+for makefile in svoboda/Makefile luci-app-svoboda/Makefile; do
 	awk -v out="$mk/${makefile%/Makefile}" '
 		/^define Package\/[^\/]+\/(preinst|postinst|prerm|postrm)$/ { split($2, p, "/"); name = out "." p[2] "." p[3]; next }
 		/^endef$/ { name = ""; next }
 		name != "" { gsub(/\$\$/, "$"); print > name }' "$makefile"
 done
 
-find prohod/files luci-app-prohod/root -type f | while read -r f; do
+find svoboda/files luci-app-svoboda/root -type f | while read -r f; do
 	case $f in
 	*.sh) echo "$f" ;;
 	*) case $(head -n 1 "$f") in '#!'*/sh | '#!'*/sh\ *) echo "$f" ;; esac ;;
 	esac
 done > "$tmp/openwrt"
 { echo install.sh; find "$mk" -type f; } >> "$tmp/openwrt"
-find . \( -path ./.git -o -name node_modules -o -path ./prohod/files -o -path ./luci-app-prohod/root \) -prune \
+find . \( -path ./.git -o -name node_modules -o -path ./svoboda/files -o -path ./luci-app-svoboda/root \) -prune \
 	-o -type f -name '*.sh' ! -path ./install.sh -print | sed 's|^\./||' > "$tmp/other"
 sort -o "$tmp/openwrt" "$tmp/openwrt"
 sort -o "$tmp/other" "$tmp/other"

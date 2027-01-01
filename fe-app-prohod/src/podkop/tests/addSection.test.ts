@@ -14,7 +14,7 @@ async function added(
   page: Settings,
   router: () => Promise<Settings | null>,
 ): Promise<string> {
-  const text = readFileSync(join(VIEWS, 'prohod.js'), 'utf8').replace(
+  const text = readFileSync(join(VIEWS, 'svoboda.js'), 'utf8').replace(
     /return view\.extend\(EntryPoint\);\s*$/,
     'return gridSection;',
   );
@@ -67,7 +67,7 @@ describe('the name of a new source or rule', () => {
   it('is given without an answer of the router as well', async () => {
     const silent = vi.fn(() => Promise.reject(new Error('timed out')));
     expect(await added('rule', { rule1: rule }, silent)).toBe('rule2');
-    expect(silent).toHaveBeenCalledWith('prohod');
+    expect(silent).toHaveBeenCalledWith('svoboda');
     expect(await added('rule', { rule1: rule }, async () => null)).toBe(
       'rule2',
     );

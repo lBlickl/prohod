@@ -127,7 +127,7 @@ function mountPage(settings: Record<string, Record<string, unknown>>) {
     tab() {}
     cfgsections(): string[] {
       const names = uci
-        .sections('prohod', this.sectiontype)
+        .sections('svoboda', this.sectiontype)
         .map((item) => item['.name'] as string);
       return this.filter
         ? names.filter((id) => this.filter!.call(this, id))
@@ -142,7 +142,7 @@ function mountPage(settings: Record<string, Record<string, unknown>>) {
     }
     renderContents(): FakeNode {
       return E('div', {
-        id: `cbi-prohod-${this.sectiontype}`,
+        id: `cbi-svoboda-${this.sectiontype}`,
         class: 'cbi-section cbi-tblsection',
         'data-tab': this.map.tabbed ? this.sectiontype : null,
         'data-tab-title': this.map.tabbed
@@ -175,7 +175,7 @@ function mountPage(settings: Record<string, Record<string, unknown>>) {
   class TestMap {
     tabbed = false;
     children: TestSection[] = [];
-    config = 'prohod';
+    config = 'svoboda';
     data = uci;
     section(
       cls: new (
@@ -208,7 +208,8 @@ function mountPage(settings: Record<string, Record<string, unknown>>) {
     // Mirrors LuCI CBIMap.renderContents and dom.append: a null inside the child results
     // array becomes a text node without getAttribute, and initTabGroup touches every child.
     renderContents(): Promise<FakeNode> {
-      this.root = this.root ?? E('div', { id: 'cbi-prohod', class: 'cbi-map' });
+      this.root =
+        this.root ?? E('div', { id: 'cbi-svoboda', class: 'cbi-map' });
       return this.renderChildren().then((nodes) => {
         const childNodes: unknown[] = nodes.map((item) =>
           item && typeof item.getAttribute === 'function'
@@ -317,7 +318,7 @@ function mountPage(settings: Record<string, Record<string, unknown>>) {
       String(item.label || item['.name'] || ''),
   });
 
-  const prohod = loadModule('prohod.js', {
+  const prohod = loadModule('svoboda.js', {
     settings: settingsView,
     source,
     rules,
@@ -544,8 +545,8 @@ describe('prohod.js full page with new tabs', () => {
 
     // Add on Tunnels via gridSection handleAdd -> freeName("tun") -> tun1, tunnelAdded sets type
     await tunnelsSection!.handleAdd();
-    expect(page.uci.get('prohod', 'tun1', 'type')).toBe('tunnel');
-    expect(page.uci.get('prohod', 'tun1', '.type')).toBe('source');
+    expect(page.uci.get('svoboda', 'tun1', 'type')).toBe('tunnel');
+    expect(page.uci.get('svoboda', 'tun1', '.type')).toBe('source');
     // Sources filter keeps excluding the new tunnel
     expect(sourcesSection!.cfgsections()).toEqual(['sub1']);
     expect(tunnelsSection!.cfgsections()).toEqual(['wg1', 'tun1']);

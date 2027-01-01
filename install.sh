@@ -1,19 +1,19 @@
 #!/bin/sh
 # shellcheck shell=dash
 #
-# install.sh: install or upgrade Prohod (packages prohod, luci-app-prohod and optional
-# luci-i18n-prohod-ru) on OpenWrt 25.12+ with apk. OpenWrt 23.05/24.10 and opkg/IPK are NOT
+# install.sh: install or upgrade Svoboda (packages svoboda, luci-app-svoboda and optional
+# luci-i18n-svoboda-ru) on OpenWrt 25.12+ with apk. OpenWrt 23.05/24.10 and opkg/IPK are NOT
 # supported and are refused before anything is changed.
 #
-# Releases: https://github.com/lBlickl/prohod/releases (placeholder lBlickl/prohod).
+# Releases: https://github.com/lBlickl/svoboda/releases (placeholder lBlickl/svoboda).
 # Set the repository WITHOUT editing the script with the environment variable PROHOD_REPO:
-#     PROHOD_REPO=myorg/prohod sh install.sh ...
-# Or replace lBlickl/prohod in this script once:
-#     sed -i 's|lBlickl/prohod|myorg/prohod|g' install.sh
+#     PROHOD_REPO=myorg/svoboda sh install.sh ...
+# Or replace lBlickl/svoboda in this script once:
+#     sed -i 's|lBlickl/svoboda|myorg/svoboda|g' install.sh
 # PROHOD_REPO accepts "owner/repo" or "https://github.com/owner/repo". All downloads use
 # HTTPS only.
 #
-# Package integrity: custom Prohod APKs are unsigned unless CI signs them, so local APK files
+# Package integrity: custom Svoboda APKs are unsigned unless CI signs them, so local APK files
 # are installed with `apk add --allow-untrusted`. That trust bypass of apk's signature check
 # is paired here with MANDATORY SHA-256 verification BEFORE apk runs:
 #   - from a GitHub release: the GitHub API asset `digest` (sha256:...) or the release's
@@ -22,23 +22,25 @@
 #   - from --from DIR: verified against DIR/SHA256SUMS when present; a DIR without
 #     SHA256SUMS is refused unless --allow-unverified is given.
 #
-# Migration and conflicts: Prohod conflicts with podkop / podkop-exp / podkop-full and their
-# LuCI apps and engines, which must be removed so the old service cannot fight Prohod over
+# Migration and conflicts: Svoboda conflicts with podkop / podkop-exp / podkop-full and their
+# LuCI apps and engines, which must be removed so the old service cannot fight Svoboda over
 # dnsmasq, nftables and routing. Removal is listed and asked (or automatic with --yes).
 # /etc/config/podkop is NEVER deleted and is backed up around package removal; on a fresh
-# Prohod install the package imports it once into /etc/config/prohod (mode 0600) and leaves
-# the original file in place.
+# Svoboda install the package imports it once into /etc/config/svoboda (mode 0600) and leaves
+# the original file in place. An existing /etc/config/prohod is carried over to
+# /etc/config/svoboda and the old prohod/luci-app-prohod packages are removed after install.
 #
 # Exit status: 0 installed or already installed; 1 failure (nothing changed on early checks);
 # 2 invalid command line option. Options: install.sh -h.
 
-PLACEHOLDER_REPO='OWNER/prohod'
-REPO=${PROHOD_REPO:-lBlickl/prohod}
+PLACEHOLDER_REPO='OWNER/svoboda'
+REPO=${PROHOD_REPO:-lBlickl/svoboda}
 REPO=${REPO#https://github.com/}
 REPO=${REPO%/}
 
-D=/tmp/prohod-install
-LOGFILE=/tmp/prohod-install.log
+D=/tmp/svoboda-install
+SV_CFG=/etc/config/svoboda
+LOGFILE=/tmp/svoboda-install.log
 LOG=
 
 YES=0
@@ -66,7 +68,7 @@ trap cleanup_dir EXIT INT TERM HUP
 
 log_start() {
     rm -f "$LOGFILE"
-    (umask 077 && echo "prohod install.sh $(date '+%Y-%m-%d %H:%M:%S')" >"$LOGFILE") 2>/dev/null && LOG=$LOGFILE
+    (umask 077 && echo "svoboda install.sh $(date '+%Y-%m-%d %H:%M:%S')" >"$LOGFILE") 2>/dev/null && LOG=$LOGFILE
     return 0
 }
 
@@ -81,11 +83,11 @@ run() {
 
 usage() {
     cat <<EOF
-install.sh [options]: install or upgrade Prohod (OpenWrt 25.12+ apk only) from $REPO
+install.sh [options]: install or upgrade Svoboda (OpenWrt 25.12+ apk only) from $REPO
   -y, --yes            non-interactive: answer yes to removal of conflicting Podkop/Tachyon/DNS
                        packages listed below and to installing an older release
-  --ru                 install the Russian translation luci-i18n-prohod-ru
-  --no-ru              do not install luci-i18n-prohod-ru
+  --ru                 install the Russian translation luci-i18n-svoboda-ru
+  --no-ru              do not install luci-i18n-svoboda-ru
   --release X.Y.Z      install release X.Y.Z (vX.Y.Z also accepted) instead of the latest
   --from DIR           install local .apk files from DIR instead of downloading a release;
                        verified against DIR/SHA256SUMS when present, otherwise requires
@@ -95,7 +97,7 @@ install.sh [options]: install or upgrade Prohod (OpenWrt 25.12+ apk only) from $
   -h, --help           show this help
 
 Environment:
-  PROHOD_REPO          GitHub owner/repo for Prohod releases (default lBlickl/prohod; also
+  PROHOD_REPO          GitHub owner/repo for Svoboda releases (default lBlickl/svoboda; also
                        settable by sed on the REPO= line above)
 EOF
 }
@@ -131,7 +133,7 @@ fi
 
 # 0. Router checks before any change
 if [ ! -f /etc/openwrt_release ]; then
-    red "Prohod install: /etc/openwrt_release is missing. Only OpenWrt 25.12+ (apk) is supported."
+    red "Svoboda install: /etc/openwrt_release is missing. Only OpenWrt 25.12+ (apk) is supported."
     exit 1
 fi
 # shellcheck disable=SC1091
@@ -139,12 +141,12 @@ fi
 case "${DISTRIB_RELEASE:-}" in
 25.*) ;;
 *)
-    red "Prohod supports OpenWrt 25.x with apk only (this router reports DISTRIB_RELEASE='${DISTRIB_RELEASE:-unknown}')."
+    red "Svoboda supports OpenWrt 25.x with apk only (this router reports DISTRIB_RELEASE='${DISTRIB_RELEASE:-unknown}')."
     red "Refusing to install. Nothing was changed."
     exit 1
     ;;
 esac
-command -v apk >/dev/null 2>&1 || { red "Prohod requires apk (OpenWrt 25.12+); apk was not found."; exit 1; }
+command -v apk >/dev/null 2>&1 || { red "Svoboda requires apk (OpenWrt 25.12+); apk was not found."; exit 1; }
 command -v jsonfilter >/dev/null 2>&1 || { red "jsonfilter is required on OpenWrt."; exit 1; }
 command -v sha256sum >/dev/null 2>&1 || { red "sha256sum is required on OpenWrt."; exit 1; }
 command -v wget >/dev/null 2>&1 || command -v curl >/dev/null 2>&1 || { red "Neither wget nor curl is available."; exit 1; }
@@ -330,7 +332,7 @@ in_place() {
 RESERVE_KB=1024
 SHARE=115
 SWAP=
-WANT=prohod
+WANT=svoboda
 LAST_PICK=
 
 # Locate packages from GitHub release or --from DIR
@@ -340,30 +342,30 @@ RUF=
 
 if [ -n "$FROM" ]; then
     [ -d "$FROM" ] || die "--from directory $FROM does not exist"
-    if pick_one "$FROM"/prohod-[0-9]*-"$DASHED".apk "$FROM"/prohod-[0-9]*-"$PKGARCH".apk; then
+    if pick_one "$FROM"/svoboda-[0-9]*-"$DASHED".apk "$FROM"/svoboda-[0-9]*-"$PKGARCH".apk; then
         PKGF=$LAST_PICK
     else
-        die "Expected exactly one Prohod package prohod-<version>-$DASHED.apk in $FROM"
+        die "Expected exactly one Svoboda package svoboda-<version>-$DASHED.apk in $FROM"
     fi
-    if pick_one "$FROM"/luci-app-prohod-*.apk; then
+    if pick_one "$FROM"/luci-app-svoboda-*.apk; then
         PAGEF=$LAST_PICK
     else
-        die "Expected exactly one luci-app-prohod-*.apk in $FROM"
+        die "Expected exactly one luci-app-svoboda-*.apk in $FROM"
     fi
     RUF=
-    if pick_one "$FROM"/luci-i18n-prohod-ru-*.apk; then RUF=$LAST_PICK; fi
+    if pick_one "$FROM"/luci-i18n-svoboda-ru-*.apk; then RUF=$LAST_PICK; fi
 
     local_sha256_check "$PKGF"
     local_sha256_check "$PAGEF"
     if [ -n "$RUF" ] && [ "$RU" != no ]; then local_sha256_check "$RUF"; fi
     b=${PKGF##*/}
-    VER=${b#prohod-}
+    VER=${b#svoboda-}
     VER=${VER%-"$DASHED".apk}
     TAG="v$VER"
 else
     case "$REPO" in
     "$PLACEHOLDER_REPO")
-        die "Release repository is the placeholder lBlickl/prohod. Set PROHOD_REPO=owner/repo (or run sdk/set-github-owner.sh OWNER) to your Prohod releases repository, or use --from DIR."
+        die "Release repository is the placeholder lBlickl/svoboda. Set PROHOD_REPO=owner/repo (or run sdk/set-github-owner.sh OWNER) to your Svoboda releases repository, or use --from DIR."
         ;;
     */?*) ;;
     *) die "PROHOD_REPO must be owner/repo (got $REPO)" ;;
@@ -375,7 +377,7 @@ else
     else
         MSG_URL="$APIBASE/releases/latest"
     fi
-    msg "Asking GitHub for Prohod release metadata: $MSG_URL"
+    msg "Asking GitHub for Svoboda release metadata: $MSG_URL"
     if ! fetch "$MSG_URL" "$D/release.json"; then
         die "Could not fetch release metadata over HTTPS from $MSG_URL (check internet/DNS, repository name and release tag)"
     fi
@@ -390,12 +392,12 @@ else
     fi
 
     ASSET_NAMES=$(jsonfilter -i "$D/release.json" -e '@.assets[*].name' 2>/dev/null)
-    PKG_ASSET=$(printf '%s\n' "$ASSET_NAMES" | grep -E "^prohod-${VER}(-r[0-9]+)?-${DASHED}\.apk$" | head -n 1)
-    [ -n "$PKG_ASSET" ] || PKG_ASSET=$(printf '%s\n' "$ASSET_NAMES" | grep -E "^prohod-.*-${DASHED}\.apk$" | head -n 1)
-    [ -n "$PKG_ASSET" ] || die "Release $TAG has no prohod backend APK for architecture $PKGARCH ($DASHED.apk)"
-    PAGE_ASSET=$(printf '%s\n' "$ASSET_NAMES" | grep -E "^luci-app-prohod-.*\.apk$" | head -n 1)
-    [ -n "$PAGE_ASSET" ] || die "Release $TAG has no luci-app-prohod APK"
-    RU_ASSET=$(printf '%s\n' "$ASSET_NAMES" | grep -E "^luci-i18n-prohod-ru-.*\.apk$" | head -n 1)
+    PKG_ASSET=$(printf '%s\n' "$ASSET_NAMES" | grep -E "^svoboda-${VER}(-r[0-9]+)?-${DASHED}\.apk$" | head -n 1)
+    [ -n "$PKG_ASSET" ] || PKG_ASSET=$(printf '%s\n' "$ASSET_NAMES" | grep -E "^svoboda-.*-${DASHED}\.apk$" | head -n 1)
+    [ -n "$PKG_ASSET" ] || die "Release $TAG has no svoboda backend APK for architecture $PKGARCH ($DASHED.apk)"
+    PAGE_ASSET=$(printf '%s\n' "$ASSET_NAMES" | grep -E "^luci-app-svoboda-.*\.apk$" | head -n 1)
+    [ -n "$PAGE_ASSET" ] || die "Release $TAG has no luci-app-svoboda APK"
+    RU_ASSET=$(printf '%s\n' "$ASSET_NAMES" | grep -E "^luci-i18n-svoboda-ru-.*\.apk$" | head -n 1)
 
     download_asset "$PKG_ASSET"
     PKGF=$D/$PKG_ASSET
@@ -406,15 +408,15 @@ else
         download_asset "$RU_ASSET"
         RUF=$D/$RU_ASSET
     elif [ "$RU" = yes ] && [ -z "$RU_ASSET" ]; then
-        die "Release $TAG has no luci-i18n-prohod-ru APK although --ru was given"
+        die "Release $TAG has no luci-i18n-svoboda-ru APK although --ru was given"
     fi
 fi
 
 # Check if the requested main package version is already installed and complete
-INST_VER=$(version_of prohod)
+INST_VER=$(version_of svoboda)
 WANT_VER=${VER:-0.1.0}
-if [ -z "$FROM" ] && [ -n "$INST_VER" ] && [ "${INST_VER%%-*}" = "$WANT_VER" ] && [ -x /usr/bin/prohod ] && has luci-app-prohod; then
-    msg "Prohod $WANT_VER is already installed. Reinstalling from the verified package anyway."
+if [ -z "$FROM" ] && [ -n "$INST_VER" ] && [ "${INST_VER%%-*}" = "$WANT_VER" ] && [ -x /usr/bin/svoboda ] && has luci-app-svoboda; then
+    msg "Svoboda $WANT_VER is already installed. Reinstalling from the verified package anyway."
 fi
 
 # Installed size / space estimate before any removal
@@ -422,11 +424,11 @@ UNPACKED=$(size_kb_new "$PKGF")
 if [ -n "$PKGF" ]; then
     [ -s "$PKGF" ] || die "Package file $PKGF is missing or empty"
 fi
-if [ -z "$SWAP" ] && has prohod && ! in_place; then
-    note "Overlay space is tight for replacing prohod in place (free $(free_kb) KB); removing conflicting old packages first."
+if [ -z "$SWAP" ] && has svoboda && ! in_place; then
+    note "Overlay space is tight for replacing svoboda in place (free $(free_kb) KB); removing conflicting old packages first."
 fi
 
-# Packages that must go so the old service cannot fight Prohod over DNS/nft
+# Packages that must go so the old service cannot fight Svoboda over DNS/nft
 CONFLICT_RE='^(podkop|podkop-exp|podkop-exp-full|podkop-engine|podkop-engine-full|luci-app-podkop|luci-app-podkop-exp|luci-i18n-podkop-ru|luci-i18n-podkop-exp-ru)$'
 DNS_CONFLICT_RE='^(https-dns-proxy|nextdns|luci-app-xray)$'
 OLD_PKGS=$(installed | grep -E "$CONFLICT_RE" | tr '\n' ' ')
@@ -436,8 +438,8 @@ DNS_PKGS=$(echo "$DNS_PKGS" | sed 's/[[:space:]]*$//')
 
 if [ -n "$OLD_PKGS" ] || [ -n "$DNS_PKGS" ]; then
     if [ -n "$OLD_PKGS" ]; then
-        msg "Packages of Podkop that conflict with Prohod and must be removed: $OLD_PKGS"
-        msg "Their removal stops the old service and frees its DNS/nft tables. Prohod's own settings go to /etc/config/prohod."
+        msg "Packages of Podkop that conflict with Svoboda and must be removed: $OLD_PKGS"
+        msg "Their removal stops the old service and frees its DNS/nft tables. Svoboda's own settings go to /etc/config/svoboda."
     fi
     if [ -n "$DNS_PKGS" ]; then
         note "Packages that also take over dnsmasq DNS forwarding: $DNS_PKGS"
@@ -466,7 +468,7 @@ fi
 # keep it installed and switch manually later.
 TACHYON_PKGS=$(installed | grep -E '^(tachyon|luci-app-tachyon)$' | tr '\n' ' ' | sed 's/[[:space:]]*$//')
 if [ -n "$TACHYON_PKGS" ]; then
-    note "Tachyon takes the same ports and DNS address as Prohod (only one of them can route): $TACHYON_PKGS"
+    note "Tachyon takes the same ports and DNS address as Svoboda (only one of them can route): $TACHYON_PKGS"
     if ask "Remove Tachyon packages now (their UCI configs are backed up; answer No to keep them)?"; then
         for cfg in /etc/config/tachyon /etc/config/tachyon-core; do
             [ ! -f "$cfg" ] || cp -p "$cfg" "$D/$(basename "$cfg").bak" 2>/dev/null || true
@@ -474,9 +476,9 @@ if [ -n "$TACHYON_PKGS" ]; then
         set --
         for p in $TACHYON_PKGS; do set -- "$@" "$p"; done
         run apk del "$@" || die "apk del failed for: $TACHYON_PKGS"
-        note "Tachyon packages removed (UCI configs backed up under $D; Prohod's service is unaffected until you add servers)."
+        note "Tachyon packages removed (UCI configs backed up under $D; Svoboda's service is unaffected until you add servers)."
     else
-        note "Tachyon kept installed. Stop it (/etc/init.d/tachyon stop) before enabling Prohod rules, or use Prohod's Dashboard conflict banner."
+        note "Tachyon kept installed. Stop it (/etc/init.d/tachyon stop) before enabling Svoboda rules, or use Svoboda's Dashboard conflict banner."
     fi
 fi
 
@@ -486,6 +488,27 @@ if ! has kmod-nft-tproxy || ! has kmod-nf-conntrack-netlink; then
     run apk update || note "apk update reported an error; trying cached indexes"
     run apk add kmod-nft-tproxy kmod-nf-conntrack-netlink || die "Could not install required kernel modules from OpenWrt feeds"
 fi
+
+# Carry over settings from an installed Prohod and stop its services before Svoboda starts.
+MIGRATED_FROM_PROHOD=0
+if [ -s /etc/config/prohod ] && [ ! -s "$SV_CFG" ]; then
+    cp -p /etc/config/prohod "$D/prohod.config" 2>/dev/null || note "WARNING: could not back up /etc/config/prohod under $D"
+    if cp -p /etc/config/prohod "$SV_CFG"; then
+        chmod 0600 "$SV_CFG"
+        MIGRATED_FROM_PROHOD=1
+        msg "Copied Prohod settings from /etc/config/prohod to /etc/config/svoboda (mode 0600)."
+    else
+        note "WARNING: could not copy /etc/config/prohod to /etc/config/svoboda"
+    fi
+elif [ -f /etc/config/prohod ]; then
+    cp -p /etc/config/prohod "$D/prohod.config" 2>/dev/null || true
+fi
+for old_init in /etc/init.d/prohod /etc/init.d/prohod-early; do
+    if [ -x "$old_init" ]; then
+        "$old_init" stop >/dev/null 2>&1 || true
+        "$old_init" disable >/dev/null 2>&1 || true
+    fi
+done
 
 # Install our verified local APK files. apk's signature check is bypassed (--allow-untrusted)
 # ONLY for these local files because custom release APKs are unsigned unless CI signs them;
@@ -498,7 +521,7 @@ add() {
 # no-network keeps apk from fetching anything else during local file install
 DOWN="--no-network"
 
-msg "Installing Prohod backend package..."
+msg "Installing Svoboda backend package..."
 # shellcheck disable=SC2086
 run add $DOWN "$PKGF" || die "apk failed to install $PKGF"
 
@@ -511,22 +534,47 @@ set -- "$PAGEF"
 if [ -n "$RUF" ] && [ "$RU" != no ]; then
     set -- "$@" "$RUF"
 fi
-msg "Installing Prohod LuCI page${RUF:+ and translation}..."
+msg "Installing Svoboda LuCI page${RUF:+ and translation}..."
 install_page "$@" || die "apk failed to install the LuCI page package(s)"
 
-[ -f /etc/config/prohod ] && chmod 0600 /etc/config/prohod
+[ -f /etc/config/svoboda ] && chmod 0600 /etc/config/svoboda
 rm -f /tmp/luci-indexcache.* 2>/dev/null
 rm -rf /tmp/luci-modulecache/ 2>/dev/null
 /etc/init.d/rpcd reload >/dev/null 2>&1 || true
 sync
 
-if [ -x /usr/bin/prohod ] && /usr/bin/prohod show_version >/dev/null 2>&1; then
-    PV=$(/usr/bin/prohod show_version 2>/dev/null | head -n 1)
-    msg "Prohod $PV ($TAG) is installed. Clear the browser's cache (or use a private window) before opening Services → Prohod."
+# Remove old Prohod packages after the new ones are installed and Svoboda config is in place.
+OLD_PROHOD_REMOVE=""
+has luci-app-prohod && OLD_PROHOD_REMOVE="$OLD_PROHOD_REMOVE luci-app-prohod"
+has prohod && OLD_PROHOD_REMOVE="$OLD_PROHOD_REMOVE prohod"
+if [ -n "$OLD_PROHOD_REMOVE" ] && [ -s "$SV_CFG" ] && [ -x /usr/bin/svoboda ]; then
+    cp -p "$SV_CFG" "$D/svoboda.config.keep" 2>/dev/null || true
+    note "Removing old Prohod packages:$OLD_PROHOD_REMOVE"
+    # shellcheck disable=SC2086
+    run apk del $OLD_PROHOD_REMOVE || note "WARNING: removing old prohod packages returned an error; continuing"
+    if [ ! -s "$SV_CFG" ] && [ -s "$D/svoboda.config.keep" ]; then
+        cp -p "$D/svoboda.config.keep" "$SV_CFG"
+        chmod 0600 "$SV_CFG"
+        note "Restored /etc/config/svoboda after removal of the old prohod package."
+    fi
+    # The old package's prerm/postrm may have stopped the daemon or touched firewall/DNS:
+    # put the DNS routing back through the new binary and service.
+    /usr/bin/svoboda migrate 2>&1 | logger -t svoboda || true
+    /etc/init.d/svoboda restart >/dev/null 2>&1 || true
+    /usr/bin/svoboda restore_routing >/dev/null 2>&1 || true
+    msg "Migration from prohod finished: settings are in /etc/config/svoboda. Package, command and LuCI menu are now Svoboda / svoboda (Services -> Svoboda, admin/services/svoboda, /usr/bin/svoboda)."
+fi
+
+if [ -x /usr/bin/svoboda ] && /usr/bin/svoboda show_version >/dev/null 2>&1; then
+    PV=$(/usr/bin/svoboda show_version 2>/dev/null | head -n 1)
+    msg "Svoboda $PV ($TAG) is installed. Clear the browser's cache (or use a private window) before opening Services → Svoboda."
 else
-    red "Package installed, but /usr/bin/prohod show_version did not succeed; check 'logread -e prohod'."
+    red "Package installed, but /usr/bin/svoboda show_version did not succeed; check 'logread -e svoboda'."
 fi
 if [ -f /etc/config/podkop ]; then
-    msg "Your old Podkop settings file was left untouched at /etc/config/podkop. Prohod settings are in /etc/config/prohod."
+    msg "Your old Podkop settings file was left untouched at /etc/config/podkop. Svoboda settings are in /etc/config/svoboda."
+fi
+if [ "$MIGRATED_FROM_PROHOD" = 1 ]; then
+    note "Your settings were carried over from /etc/config/prohod. Open Services -> Svoboda (admin/services/svoboda); CLI command: /usr/bin/svoboda."
 fi
 exit 0

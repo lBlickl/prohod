@@ -91,7 +91,7 @@ function field(
 ) {
   const frame = new FakeNode(
     'div',
-    { 'data-field': `cbid.prohod.${section}.${option}`, 'data-name': option },
+    { 'data-field': `cbid.svoboda.${section}.${option}`, 'data-name': option },
     [new FakeNode('div', { class: 'cbi-value-field' })],
   );
   instances.set(frame, {
@@ -218,7 +218,7 @@ describe('the notices in the lists', () => {
     // a row deleted: nobody knows whose it was
     tellStaged([['remove', 'row9']]);
     expect(shown()).toEqual([REFUSED_TEXT, DOMAINS_TEXT]);
-    local = { changes: { prohod: { rule1: { user_domains: ['b.c'] } } } };
+    local = { changes: { svoboda: { rule1: { user_domains: ['b.c'] } } } };
     tellStaged([]);
     expect(shown()).toEqual([REFUSED_TEXT, DIRECT_TEXT]);
   });

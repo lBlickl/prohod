@@ -90,13 +90,13 @@ var commandImportConfig = &cobra.Command{
 }
 
 func init() {
-	commandExportConfig.Flags().StringVar(&backupExportFile, "file", "/etc/config/prohod", "Prohod UCI settings file to export")
+	commandExportConfig.Flags().StringVar(&backupExportFile, "file", "/etc/config/svoboda", "Prohod UCI settings file to export")
 	mainCommand.AddCommand(commandExportConfig)
 
 	commandImportConfig.Flags().BoolVar(&backupImportApply, "apply", false, "Replace settings after backup and apply on the running daemon (default is a dry-run preview)")
 	commandImportConfig.Flags().StringVar(&backupImportSource, "source", "auto", "Source format: auto, prohod, podkop or forkop")
 	commandImportConfig.Flags().BoolVar(&backupImportNoReload, "no-reload", false, "With --apply: write settings and backup but do not ask the running backend to apply")
-	commandImportConfig.Flags().StringVar(&backupImportFile, "file", "/etc/config/prohod", "Destination Prohod UCI settings file")
+	commandImportConfig.Flags().StringVar(&backupImportFile, "file", "/etc/config/svoboda", "Destination Prohod UCI settings file")
 	commandImportConfig.Flags().StringVar(&backupImportFromFile, "from-file", "", "Read source UCI from a router file path instead of stdin")
 	commandImportConfig.Flags().StringVar(&backupImportSocket, "socket", api.SocketPath, "Control socket of the running Prohod daemon")
 	mainCommand.AddCommand(commandImportConfig)

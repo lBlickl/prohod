@@ -1,6 +1,6 @@
 // The chapter of our guide for what does not work, in the language of the page
 export function troubleshootingUrl(): string {
-  const guide = 'https://github.com/lBlickl/prohod/blob/main/docs/';
+  const guide = 'https://github.com/lBlickl/svoboda/blob/main/docs/';
 
   return document.documentElement.lang.startsWith('ru')
     ? guide + 'GUIDE.ru.md#если-что-то-не-работает'

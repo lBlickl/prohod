@@ -41,20 +41,20 @@ describe('countChanges', () => {
   it("counts prohod's change records apart from the others", () => {
     expect(
       countChanges({
-        prohod: [
+        svoboda: [
           ['set', 'main', 'label', 'x'],
           ['remove', 'src2'],
         ],
         network: [['set', 'lan', 'ipaddr', '192.168.2.1']],
         firewall: [],
       }),
-    ).toEqual({ podkop: 2, other: 1 });
+    ).toEqual({ prohod: 2, other: 1 });
   });
 
   it('takes nothing for no answer', () => {
-    expect(countChanges(undefined)).toEqual({ podkop: 0, other: 0 });
-    expect(countChanges({})).toEqual({ podkop: 0, other: 0 });
-    expect(countChanges({ prohod: 'x' })).toEqual({ podkop: 0, other: 0 });
+    expect(countChanges(undefined)).toEqual({ prohod: 0, other: 0 });
+    expect(countChanges({})).toEqual({ prohod: 0, other: 0 });
+    expect(countChanges({ svoboda: 'x' })).toEqual({ prohod: 0, other: 0 });
   });
 });
 
@@ -316,7 +316,7 @@ describe('clockOf', () => {
 });
 
 describe('barView', () => {
-  const none = { podkop: 0, other: 0 };
+  const none = { prohod: 0, other: 0 };
 
   it('shows nothing without changes or a result', () => {
     expect(barView({ changes: none, waiting: false }).kind).toBe('none');

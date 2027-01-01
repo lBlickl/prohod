@@ -73,7 +73,7 @@ describe('backup.js helpers', () => {
 });
 
 describe('makeBackupController', () => {
-  const TMP = '/tmp/prohod-import.uci';
+  const TMP = '/tmp/svoboda-import.uci';
   function fakeFileIo() {
     return { write: vi.fn(async () => {}), remove: vi.fn(async () => {}) };
   }

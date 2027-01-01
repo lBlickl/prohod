@@ -38,7 +38,7 @@ var otherDoors = map[string][]string{
 	"src/backend/dataplane/dataplane.go": {"clash-api port"},
 	// the service: the provider's DNS as the fallback (settings dns_fallback), the memory limit of
 	// the settings in place of the engine's own (memory_limit)
-	"prohod/files/etc/init.d/prohod": {"switch GOMEMLIMIT", "switch SING_BOX_DNS_FALLBACK"},
+	"svoboda/files/etc/init.d/svoboda": {"switch GOMEMLIMIT", "switch SING_BOX_DNS_FALLBACK"},
 }
 
 // clashRoutes are the routes of the Clash API of sing-box (experimental/clashapi: server.go,
@@ -67,9 +67,9 @@ var engineSwitch = regexp.MustCompile(`\b(?:SING_BOX_|SINGBOX_|ENABLE_DEPRECATED
 // packageScripts are the places of the files of the packages, from the root of the repository;
 // the files of the dashboard are skipped.
 var (
-	packageScripts = []string{"prohod", "luci-app-prohod/Makefile", "luci-app-prohod/root", "install.sh"}
-	dashboardFiles = "prohod/files/usr/share/prohod/yacd"
-	initScript     = "prohod/files/etc/init.d/prohod"
+	packageScripts = []string{"svoboda", "luci-app-svoboda/Makefile", "luci-app-svoboda/root", "install.sh"}
+	dashboardFiles = "svoboda/files/usr/share/svoboda/yacd"
+	initScript     = "svoboda/files/etc/init.d/svoboda"
 )
 
 func TestOtherDoorsToSingBox(t *testing.T) {

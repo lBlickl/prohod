@@ -6,8 +6,8 @@ export const styles = `
    as wide as its content: the grids below (auto-fill) ask for little, so with short names of
    servers the dashboard of 0.8.19 took 65-76 % of its place on a desktop, the rest empty. As a flex
    item it could also grow to its widest unbreakable content: min-width 0. */
-#cbi-prohod-dashboard-_mount_node > output,
-#cbi-prohod-dashboard-_mount_node > div {
+#cbi-svoboda-dashboard-_mount_node > output,
+#cbi-svoboda-dashboard-_mount_node > div {
     display: block;
     flex: 1 1 100%;
     width: 100%;
@@ -16,7 +16,7 @@ export const styles = `
     box-sizing: border-box;
 }
 
-#cbi-prohod-dashboard > h3 {
+#cbi-svoboda-dashboard > h3 {
     display: none;
 }
     

@@ -4,7 +4,7 @@ import { Prohod } from '../../types';
 export async function callBaseMethod<T>(
   method: Prohod.AvailableMethods,
   args: string[] = [],
-  command: string = '/usr/bin/prohod',
+  command: string = '/usr/bin/svoboda',
   timeout: number = 15000,
 ): Promise<Prohod.MethodResponse<T>> {
   const response = await executeShellCommand({

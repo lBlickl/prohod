@@ -15,8 +15,8 @@ import (
 // image is built (IPKG_INSTROOT), whose sync would be one of the machine that builds it.
 func TestAnInstallationEndsOnTheFlash(t *testing.T) {
 	for file, define := range map[string]string{
-		"../../prohod/Makefile":          "define Package/prohod/postinst",
-		"../../luci-app-prohod/Makefile": "define Package/$(PKG_NAME)/postinst",
+		"../../svoboda/Makefile":          "define Package/svoboda/postinst",
+		"../../luci-app-svoboda/Makefile": "define Package/$(PKG_NAME)/postinst",
 	} {
 		lines := scriptLines(t, file)
 		begin := slices.Index(lines, define)

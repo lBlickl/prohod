@@ -32,9 +32,9 @@ jobs:
         run: |
           shopt -s nullglob
           mkdir -p runtime-apks
-          main_files=(./downloaded/*/prohod-*.apk)
+          main_files=(./downloaded/*/svoboda-*.apk)
           if [ ${#main_files[@]} -eq 0 ]; then
-            echo "No x86_64 prohod APK found in artifacts of run ${{ inputs.run_id }}" >&2
+            echo "No x86_64 svoboda APK found in artifacts of run ${{ inputs.run_id }}" >&2
             exit 1
           fi
           for s in ./downloaded/*/SHA256SUMS; do

@@ -38,7 +38,7 @@ func runSwitchScript(t *testing.T, script string, env []string, args ...string) 
 }
 
 func TestSafeSwitchScriptTimerConfirmAndRollback(t *testing.T) {
-	scriptPath, err := filepath.Abs(filepath.Join("..", "..", "..", "prohod", "files", "usr", "share", "prohod", "safe-switch.sh"))
+	scriptPath, err := filepath.Abs(filepath.Join("..", "..", "..", "svoboda", "files", "usr", "share", "svoboda", "safe-switch.sh"))
 	require.NoError(t, err)
 	require.FileExists(t, scriptPath)
 

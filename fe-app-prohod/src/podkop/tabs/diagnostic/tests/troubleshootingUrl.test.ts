@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { troubleshootingUrl } from '../helpers/troubleshootingUrl';
 
 const DOCS = join(__dirname, '..', '..', '..', '..', '..', '..', 'docs');
-const GUIDE = 'https://github.com/lBlickl/prohod/blob/main/docs/';
+const GUIDE = 'https://github.com/lBlickl/svoboda/blob/main/docs/';
 
 describe('troubleshootingUrl', () => {
   afterEach(() => vi.unstubAllGlobals());

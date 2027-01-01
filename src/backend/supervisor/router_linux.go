@@ -188,7 +188,7 @@ func memoryNow() string {
 }
 
 // SettingsPath is the UCI file of the backend.
-var SettingsPath = "/etc/config/prohod"
+var SettingsPath = "/etc/config/svoboda"
 
 // compat: clean-shutdown
 // markCleanShutdown keeps a promise to the shell backend, which may be installed again in

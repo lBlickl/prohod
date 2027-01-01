@@ -3,11 +3,11 @@
 # list only shrinks (a finding fixed must leave it).
 
 # /etc/rc.common sources the init scripts: it reads START, STOP and USE_PROCD and sets action
-prohod/files/etc/init.d/prohod: warning: START appears unused. Verify use (or export if used externally). [SC2034]
-prohod/files/etc/init.d/prohod: warning: STOP appears unused. Verify use (or export if used externally). [SC2034]
-prohod/files/etc/init.d/prohod: warning: USE_PROCD appears unused. Verify use (or export if used externally). [SC2034]
-prohod/files/etc/init.d/prohod: warning: action is referenced but not assigned. [SC2154]
-prohod/files/etc/init.d/prohod-early: warning: START appears unused. Verify use (or export if used externally). [SC2034]
+svoboda/files/etc/init.d/svoboda: warning: START appears unused. Verify use (or export if used externally). [SC2034]
+svoboda/files/etc/init.d/svoboda: warning: STOP appears unused. Verify use (or export if used externally). [SC2034]
+svoboda/files/etc/init.d/svoboda: warning: USE_PROCD appears unused. Verify use (or export if used externally). [SC2034]
+svoboda/files/etc/init.d/svoboda: warning: action is referenced but not assigned. [SC2154]
+svoboda/files/etc/init.d/svoboda-early: warning: START appears unused. Verify use (or export if used externally). [SC2034]
 
 # the list of the files removed from Yacd split into words on purpose (no spaces in the names)
 yacd/build.sh: warning: Quote this to prevent word splitting. [SC2046]

@@ -90,7 +90,7 @@ describe('settings another page applied', () => {
   const callLoad = vi.fn();
   // uci.js as far as the dashboard reads it
   const fakeUci = (values: Sections) => ({
-    state: { values: { prohod: values } },
+    state: { values: { svoboda: values } },
     load: async () => 'podkop',
     sections: () => Object.values(values),
     get: (_config: string, name: string) => values[name],

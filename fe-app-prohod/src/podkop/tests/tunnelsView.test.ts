@@ -91,20 +91,20 @@ describe('tunnels.js LuCI module', () => {
   it('sets type = tunnel on tunnelAdded and on wrapped Add of a new source section', async () => {
     const view = await tunnelsView();
     (view.exports.tunnelAdded as AnyFn)('fresh');
-    expect(view.uci.get('prohod', 'fresh', 'type')).toBe('tunnel');
+    expect(view.uci.get('svoboda', 'fresh', 'type')).toBe('tunnel');
 
     const custom = await tunnelsView();
     (custom.section as Record<string, unknown>).handleAdd = function () {
-      const id = custom.uci.add('prohod', 'source', 'fromluci');
-      custom.uci.set('prohod', id, 'type', 'subscription');
+      const id = custom.uci.add('svoboda', 'source', 'fromluci');
+      custom.uci.set('svoboda', id, 'type', 'subscription');
       return Promise.resolve(id);
     };
     custom.exports.createTunnelsContent(custom.section);
     await (
       custom.section as unknown as { handleAdd(): Promise<unknown> }
     ).handleAdd();
-    expect(custom.uci.get('prohod', 'fromluci', 'type')).toBe('tunnel');
-    expect(custom.uci.get('prohod', 'sub1', 'type')).toBe('subscription');
+    expect(custom.uci.get('svoboda', 'fromluci', 'type')).toBe('tunnel');
+    expect(custom.uci.get('svoboda', 'sub1', 'type')).toBe('subscription');
 
     const typeOption = view.section.lookup('type');
     expect(typeOption.cfgvalue('wg1')).toBe('tunnel');

@@ -52,7 +52,7 @@ var commandDaemon = &cobra.Command{
 		// started would be no service of procd: rpcd kills it at its exec timeout, and nothing
 		// gives the router back its DNS, its firewall and its routing.
 		if parentName() == "rpcd" {
-			os.Stderr.WriteString("error: the backend runs as the service (/etc/init.d/prohod start), not as a command of the page\n")
+			os.Stderr.WriteString("error: the backend runs as the service (/etc/init.d/svoboda start), not as a command of the page\n")
 			os.Exit(1)
 		}
 		// one backend at a time, and a way for the release command to know this one is gone
@@ -327,7 +327,7 @@ func lockFile(path string, patience time.Duration) (*os.File, error) {
 }
 
 func init() {
-	commandDaemon.Flags().StringVar(&commandDaemonFlagUCI, "uci", "/etc/config/prohod", "The settings file")
+	commandDaemon.Flags().StringVar(&commandDaemonFlagUCI, "uci", "/etc/config/svoboda", "The settings file")
 	mainCommand.AddCommand(commandDaemon, commandRelease)
 }
 

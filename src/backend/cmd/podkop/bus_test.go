@@ -161,7 +161,7 @@ func TestBusForceDetect(t *testing.T) {
 // object. A method the ACL does not name is denied to the page, and the denial is easy to miss: the
 // page goes on without what it asked for.
 func TestBusMethodsInACL(t *testing.T) {
-	const path = "luci-app-prohod/root/usr/share/rpcd/acl.d/luci-app-prohod.json"
+	const path = "luci-app-svoboda/root/usr/share/rpcd/acl.d/luci-app-svoboda.json"
 	content, err := os.ReadFile("../../../../" + path)
 	require.NoError(t, err)
 	var acl map[string]struct {
@@ -175,8 +175,8 @@ func TestBusMethodsInACL(t *testing.T) {
 		} `json:"write"`
 	}
 	require.NoError(t, json.Unmarshal(content, &acl))
-	group, ok := acl["luci-app-prohod"]
-	require.True(t, ok, "the ACL has no luci-app-prohod group")
+	group, ok := acl["luci-app-svoboda"]
+	require.True(t, ok, "the ACL has no luci-app-svoboda group")
 	table := methods(fixedTraffic{})
 	object := ctl.BusObject(ctl.Environment{}, api.Direct{}, table)
 	require.Equal(t, "prohod", object.Name)
@@ -197,7 +197,7 @@ func TestBusMethodsInACL(t *testing.T) {
 	require.Contains(t, group.Read.Ubus[object.Name], "detect")
 	require.Contains(t, group.Write.Ubus[object.Name], "force_detect")
 
-	// Read ACL: no file exec at all (so no CLI fallback of /usr/bin/prohod or service control),
+	// Read ACL: no file exec at all (so no CLI fallback of /usr/bin/svoboda or service control),
 	// ubus run is granted and run_write is not.
 	require.Empty(t, group.Read.File, "read ACL grants file rights: %v", group.Read.File)
 	require.Contains(t, group.Read.Ubus[object.Name], "run")
@@ -205,9 +205,9 @@ func TestBusMethodsInACL(t *testing.T) {
 	require.NotContains(t, group.Write.Ubus[object.Name], "run")
 
 	// Write ACL: CLI/service fallback and run_write live only here.
-	require.Equal(t, []string{"exec"}, group.Write.File["/usr/bin/prohod"])
-	require.Equal(t, []string{"exec"}, group.Write.File["/etc/init.d/prohod"])
-	require.Equal(t, []string{"write", "remove"}, group.Write.File["/tmp/prohod-import.uci"])
+	require.Equal(t, []string{"exec"}, group.Write.File["/usr/bin/svoboda"])
+	require.Equal(t, []string{"exec"}, group.Write.File["/etc/init.d/svoboda"])
+	require.Equal(t, []string{"write", "remove"}, group.Write.File["/tmp/svoboda-import.uci"])
 	execFiles := 0
 	for _, rights := range group.Write.File {
 		if slices.Contains(rights, "exec") {

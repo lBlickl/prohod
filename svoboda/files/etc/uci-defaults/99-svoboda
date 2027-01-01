@@ -1,0 +1,53 @@
+#!/bin/sh
+# apk (OpenWrt 25.12 and later) does not overwrite a file under /etc that was edited in place
+# or that no package owns: it keeps that file and installs the package's one beside it as
+# .apk-new. Put the package's init scripts in place when apk left an old script behind, keeping
+# the old ones aside in /usr/share/prohod (not in /etc/init.d, where they would show as services).
+for service in svoboda svoboda-early; do
+	[ -f /etc/init.d/$service.apk-new ] || continue
+	mkdir -p /usr/share/prohod
+	old=/usr/share/prohod/$service.init.before-svoboda kept=""
+	if [ -f /etc/init.d/$service ] && mv -f /etc/init.d/$service "$old" 2>/dev/null; then
+		chmod 0644 "$old"
+		kept=", the old one is $old"
+	fi
+	if mv -f /etc/init.d/$service.apk-new /etc/init.d/$service 2>/dev/null; then
+		logger -t svoboda "/etc/init.d/$service was not the one of the package and apk kept it: replaced$kept"
+	else
+		[ -z "$kept" ] || mv -f "$old" /etc/init.d/$service
+		logger -t svoboda "/etc/init.d/$service could not be replaced by /etc/init.d/$service.apk-new"
+	fi
+done
+
+# fw4 runs Svoboda's script include after each start of the firewall: a stop of the firewall
+# deletes Svoboda's nftables table and the start after it sets it up at once. fw4 knows script
+# includes only from /etc/config/firewall: the section "svoboda" there, made when missing and
+# removed by prerm when it still names this script.
+if [ -x /sbin/fw4 ] && [ -f /etc/config/firewall ]; then
+	case "$(uci -q get firewall.svoboda)" in
+	"")
+		uci -q set firewall.svoboda=include &&
+			uci -q set firewall.svoboda.type=script &&
+			uci -q set firewall.svoboda.path=/usr/share/prohod/fw4-include.sh &&
+			uci -q set firewall.svoboda.fw4_compatible=1 &&
+			uci -q commit firewall
+		;;
+	include) ;;
+	*) logger -t svoboda "/etc/config/firewall has a section svoboda that is no include: fw4 does not ask Svoboda after a firewall start" ;;
+	esac
+fi
+
+# Carry over an existing Prohod configuration before any Podkop import, then apply in-place
+# settings steps of older formats to an existing /etc/config/svoboda. Fresh installs that had
+# /etc/config/podkop only import it when neither Svoboda nor Prohod settings exist; the old
+# /etc/config/podkop is never deleted or modified here.
+if [ ! -s /etc/config/svoboda ] && [ -s /etc/config/prohod ]; then
+	cp -p /etc/config/prohod /etc/config/svoboda
+fi
+if [ ! -s /etc/config/svoboda ] && [ ! -f /etc/config/prohod ] && [ -f /etc/config/podkop ] && [ -x /usr/bin/svoboda ]; then
+	/usr/bin/svoboda import_podkop 2>&1 | logger -t svoboda
+	logger -t svoboda "settings imported from /etc/config/podkop; the original file was left unchanged at /etc/config/podkop"
+fi
+[ -x /usr/bin/svoboda ] && [ -f /etc/config/svoboda ] && /usr/bin/svoboda migrate 2>&1 | logger -t svoboda
+[ -f /etc/config/svoboda ] && chmod 0600 /etc/config/svoboda
+exit 0

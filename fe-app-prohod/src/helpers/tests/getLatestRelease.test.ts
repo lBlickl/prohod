@@ -92,7 +92,7 @@ describe('getLatestRelease', () => {
     expect(await getLatestRelease('v0.8.21')).toBe('v0.8.21');
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe(
-      'https://api.github.com/repos/lBlickl/prohod/releases/latest',
+      'https://api.github.com/repos/lBlickl/svoboda/releases/latest',
     );
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ cache: 'no-cache' });
     expect(kept()).toMatchObject({ tag: 'v0.8.21', page: 'v0.8.21' });

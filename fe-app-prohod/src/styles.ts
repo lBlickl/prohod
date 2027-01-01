@@ -11,13 +11,13 @@ ${PartialStyles}
 
 /* A row of the provider's DNS has no address: no title of the hidden cell on a phone. LuCI
    marks the cell inactive only when the field is hidden later, not when the row is drawn so */
-#cbi-prohod-dns_server .td.cbi-value-field.inactive,
-#cbi-prohod-dns_server .td.cbi-value-field:has(> [data-field].hidden) {
+#cbi-svoboda-dns_server .td.cbi-value-field.inactive,
+#cbi-svoboda-dns_server .td.cbi-value-field:has(> [data-field].hidden) {
     padding: 0;
 }
 
-#cbi-prohod-dns_server .td.cbi-value-field.inactive::before,
-#cbi-prohod-dns_server .td.cbi-value-field:has(> [data-field].hidden)::before {
+#cbi-svoboda-dns_server .td.cbi-value-field.inactive::before,
+#cbi-svoboda-dns_server .td.cbi-value-field:has(> [data-field].hidden)::before {
     content: none;
 }
 

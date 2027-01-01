@@ -21,15 +21,15 @@ let newerThan: unknown;
 let readAfter: string | undefined;
 
 const held = (): Sections | undefined =>
-  newer && loaded().state.values.prohod === newerThan ? newer : undefined;
+  newer && loaded().state.values.svoboda === newerThan ? newer : undefined;
 
 // followSettings reads the settings again when the router tells of an apply they were not read after.
 // Tells whether they were read.
 export async function followSettings(applied?: string): Promise<boolean> {
   if (!applied || applied === readAfter) return false;
   try {
-    const before = loaded().state.values.prohod;
-    const values = await loaded().callLoad('prohod');
+    const before = loaded().state.values.svoboda;
+    const values = await loaded().callLoad('svoboda');
     if (!before || !values || !Object.keys(values).length) return false;
     [newer, newerThan, readAfter] = [values, before, applied];
     return true;
@@ -43,11 +43,11 @@ export function sectionsNow(): Section[] {
   const now = held();
   return now
     ? Object.values(now).sort((a, b) => (a['.index'] ?? 0) - (b['.index'] ?? 0))
-    : (uci.sections('prohod') as unknown as Section[]);
+    : (uci.sections('svoboda') as unknown as Section[]);
 }
 
 export function settingsNow(): Prohod.ConfigSettings {
   return (held()?.settings ??
-    uci.get('prohod', 'settings') ??
+    uci.get('svoboda', 'settings') ??
     {}) as Prohod.ConfigSettings;
 }

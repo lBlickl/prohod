@@ -45,6 +45,6 @@ var commandImport = &cobra.Command{
 
 func init() {
 	commandImport.Flags().BoolVar(&commandImportFlagForce, "force", false, "Overwrite an existing non-empty destination settings file")
-	commandImport.Flags().StringVar(&commandImportFlagOut, "out", "/etc/config/prohod", "Destination Prohod settings file")
+	commandImport.Flags().StringVar(&commandImportFlagOut, "out", "/etc/config/svoboda", "Destination Prohod settings file")
 	mainCommand.AddCommand(commandImport)
 }

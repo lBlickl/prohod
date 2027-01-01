@@ -20,7 +20,7 @@ it.each([
   stdout = printed;
   expect(await ProhodShellMethods.showVersion()).toBe(version);
   expect(executeShellCommand).toHaveBeenLastCalledWith({
-    command: '/usr/bin/prohod',
+    command: '/usr/bin/svoboda',
     args: ['show_version'],
   });
 });

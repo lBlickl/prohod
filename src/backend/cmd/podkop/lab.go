@@ -51,7 +51,7 @@ var commandRender = &cobra.Command{
 }
 
 func init() {
-	commandRender.Flags().StringVar(&commandRenderFlagUCI, "uci", "/etc/config/prohod", "The settings file")
+	commandRender.Flags().StringVar(&commandRenderFlagUCI, "uci", "/etc/config/svoboda", "The settings file")
 	commandRender.Flags().StringVar(&commandRenderFlagOutput, "output", "/tmp/prohod-render/config.json", "Where the configuration goes")
 	commandRender.Flags().StringVar(&commandRenderFlagRuleSetDir, "rule-set-dir", "", "Where the rule-set files go (default "+plan.DefaultRuleSetDir+")")
 	commandRender.Flags().StringVar(&commandRenderFlagRoot, "root", "", "A directory put before every path read or written, the settings file excepted")
@@ -80,7 +80,7 @@ var commandCheckDNS = &cobra.Command{
 }
 
 func init() {
-	commandCheckDNS.Flags().StringVar(&commandCheckDNSFlagUCI, "uci", "/etc/config/prohod", "The settings file")
+	commandCheckDNS.Flags().StringVar(&commandCheckDNSFlagUCI, "uci", "/etc/config/svoboda", "The settings file")
 	commandCheckDNS.Flags().StringVar(&commandCheckDNSFlagDHCP, "dhcp", "/etc/config/dhcp", "The settings file of dnsmasq")
 	mainCommand.AddCommand(commandCheckDNS)
 }

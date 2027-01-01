@@ -5,11 +5,11 @@ import { normalizeCompiledVersion } from './normalizeCompiledVersion';
 // (60 requests an hour from one address) is not spent at every opening of a tab. A failed
 // request is kept too, for 10 minutes, so that a browser that cannot reach GitHub does not
 // wait for it at every opening. The tag is kept for the version of the page that asked
-// (luci-app-prohod, the version its package wrote into it): after an upgrade or a
+// (luci-app-svoboda, the version its package wrote into it): after an upgrade or a
 // downgrade the new page asks again. A page of the sources (its version not written) keeps
 // nothing. Empty when it is not known.
 const RELEASE_URL =
-  'https://api.github.com/repos/lBlickl/prohod/releases/latest';
+  'https://api.github.com/repos/lBlickl/svoboda/releases/latest';
 const CACHE_KEY = 'prohod-latest-release';
 const CACHE_MS = 60 * 60 * 1000;
 const FAILURE_MS = 10 * 60 * 1000;

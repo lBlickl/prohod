@@ -141,7 +141,7 @@ describe('the table of the DNS servers', () => {
     const view = open(settings, FEATURES, ({ form, uci }) =>
       Object.assign(form.TableSection.prototype, {
         cfgsections: () =>
-          uci.sections('prohod', 'dns_server').map((row) => row['.name']),
+          uci.sections('svoboda', 'dns_server').map((row) => row['.name']),
         handleRemove: () => 'removed',
       }),
     );
@@ -159,7 +159,7 @@ describe('the table of the DNS servers', () => {
     await method('load');
     const servers = () =>
       view.uci
-        .sections('prohod', 'dns_server')
+        .sections('svoboda', 'dns_server')
         .map(({ type, server }) => ({ type, server }));
     return { ...view, rows, method, servers };
   }
@@ -257,7 +257,7 @@ describe('the settings for the protocols', () => {
       expect(field.load('settings')).toBe('');
       // what LuCI does with an empty value at a save
       field.remove('settings');
-      expect(uci.get('prohod', 'settings', 'tls_cipher_order')).toBe(stored);
+      expect(uci.get('svoboda', 'settings', 'tls_cipher_order')).toBe(stored);
     },
   );
 

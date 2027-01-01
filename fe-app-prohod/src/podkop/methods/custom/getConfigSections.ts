@@ -4,9 +4,9 @@ import { Prohod } from '../../types';
 // rules take their servers from, not sections themselves (getConfigModel reads them).
 export async function getConfigSections(): Promise<Prohod.ConfigSection[]> {
   return uci
-    .load('prohod')
+    .load('svoboda')
     .then(() =>
-      (uci.sections('prohod') as unknown as Prohod.ConfigSection[]).filter(
+      (uci.sections('svoboda') as unknown as Prohod.ConfigSection[]).filter(
         (section) =>
           section['.type'] === 'settings' || section['.type'] === 'section',
       ),

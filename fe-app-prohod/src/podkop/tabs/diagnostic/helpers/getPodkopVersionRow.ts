@@ -33,14 +33,14 @@ export function getProhodVersionRow(
 
   if (order === undefined) {
     return {
-      key: 'Prohod',
+      key: 'Svoboda',
       value: version,
     };
   }
 
   if (order < 0) {
     return {
-      key: 'Prohod',
+      key: 'Svoboda',
       value: version,
       tag: {
         label: _('Update available: %s').format(latest),
@@ -51,7 +51,7 @@ export function getProhodVersionRow(
 
   if (order > 0 && !isRelease(version)) {
     return {
-      key: 'Prohod',
+      key: 'Svoboda',
       value: version,
       tag: {
         label: _('Test build'),
@@ -61,7 +61,7 @@ export function getProhodVersionRow(
   }
 
   return {
-    key: 'Prohod',
+    key: 'Svoboda',
     value: version,
     tag: {
       label: _('Latest'),

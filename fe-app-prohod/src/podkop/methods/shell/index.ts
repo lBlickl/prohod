@@ -73,31 +73,31 @@ export const ProhodShellMethods = {
     callBaseMethod<unknown>(
       Prohod.AvailableMethods.RESTART,
       [],
-      '/etc/init.d/prohod',
+      '/etc/init.d/svoboda',
     ),
   start: async () =>
     callBaseMethod<unknown>(
       Prohod.AvailableMethods.START,
       [],
-      '/etc/init.d/prohod',
+      '/etc/init.d/svoboda',
     ),
   stop: async () =>
     callBaseMethod<unknown>(
       Prohod.AvailableMethods.STOP,
       [],
-      '/etc/init.d/prohod',
+      '/etc/init.d/svoboda',
     ),
   enable: async () =>
     callBaseMethod<unknown>(
       Prohod.AvailableMethods.ENABLE,
       [],
-      '/etc/init.d/prohod',
+      '/etc/init.d/svoboda',
     ),
   disable: async () =>
     callBaseMethod<unknown>(
       Prohod.AvailableMethods.DISABLE,
       [],
-      '/etc/init.d/prohod',
+      '/etc/init.d/svoboda',
     ),
   // with the label and the port of a check name this browser opens connections to while
   // the report is made, the report tells what became of them (it waits up to 5 s for one)
@@ -105,7 +105,7 @@ export const ProhodShellMethods = {
     callBaseMethod<unknown>(
       Prohod.AvailableMethods.GLOBAL_CHECK,
       label && port ? [label, String(port)] : [],
-      '/usr/bin/prohod',
+      '/usr/bin/svoboda',
       // LuCI aborts a call after 20 s whatever is asked here
       19000,
     ),
@@ -119,7 +119,7 @@ export const ProhodShellMethods = {
   // nothing answers. A line of text, not JSON, which a build named by its date (0.24112026) is
   showVersion: async () => {
     const { stdout } = await executeShellCommand({
-      command: '/usr/bin/prohod',
+      command: '/usr/bin/svoboda',
       args: [Prohod.AvailableMethods.SHOW_VERSION],
     });
     return stdout.trim();
@@ -149,7 +149,7 @@ export const ProhodShellMethods = {
     callBaseMethod<Prohod.SubscriptionPreview>(
       Prohod.AvailableMethods.SUBSCRIPTION_LOAD,
       loadArguments(address, request),
-      '/usr/bin/prohod',
+      '/usr/bin/svoboda',
       19000,
     ),
   // the same as a job of the router the page asks about: a download is not bound by the 20 s
@@ -161,21 +161,21 @@ export const ProhodShellMethods = {
     callBaseMethod<Prohod.LoadJob>(
       Prohod.AvailableMethods.SUBSCRIPTION_LOAD_START,
       loadArguments(address, request),
-      '/usr/bin/prohod',
+      '/usr/bin/svoboda',
       5000,
     ),
   subscriptionLoadState: async (id: string) =>
     callBaseMethod<Prohod.LoadJob>(
       Prohod.AvailableMethods.SUBSCRIPTION_LOAD_STATE,
       [id],
-      '/usr/bin/prohod',
+      '/usr/bin/svoboda',
       5000,
     ),
   subscriptionLoadCancel: async (id: string) =>
     callBaseMethod<Prohod.LoadJob>(
       Prohod.AvailableMethods.SUBSCRIPTION_LOAD_CANCEL,
       [id],
-      '/usr/bin/prohod',
+      '/usr/bin/svoboda',
       5000,
     ),
   subscriptionStatus: async () =>
@@ -187,14 +187,14 @@ export const ProhodShellMethods = {
     callBaseMethod<Prohod.SubscriptionState[]>(
       Prohod.AvailableMethods.SUBSCRIPTION_UPDATE_START,
       [name],
-      '/usr/bin/prohod',
+      '/usr/bin/svoboda',
       10000,
     ),
   groupCheck: async (check: Prohod.GroupCheck) =>
     callBaseMethod<Prohod.GroupPreview>(
       Prohod.AvailableMethods.GROUP_CHECK,
       [JSON.stringify(check)],
-      '/usr/bin/prohod',
+      '/usr/bin/svoboda',
       19000,
     ),
   serviceConflicts: async () =>
@@ -208,7 +208,7 @@ export const ProhodShellMethods = {
     callBaseMethod<Prohod.ServiceSwitchStatus>(
       Prohod.AvailableMethods.SERVICE_SWITCH,
       seconds !== undefined ? [action, String(seconds)] : [action],
-      '/usr/bin/prohod',
+      '/usr/bin/svoboda',
       19000,
     ),
   serviceSwitchStatus: async () =>

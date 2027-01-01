@@ -1,14 +1,14 @@
 #!/bin/sh
-# .github/ci/init-test.sh: the functions of /etc/init.d/prohod that give the DNS of the LAN back and
+# .github/ci/init-test.sh: the functions of /etc/init.d/svoboda that give the DNS of the LAN back and
 # that tell a backend what its stop is for, with procd, dnsmasq and the program made up. From the root
 # of the repository, as root in a container thrown away afterwards: it writes /etc/config/dhcp,
-# /etc/init.d/dnsmasq and /usr/bin/prohod there. The job kernel of tests.yml runs it in Alpine
+# /etc/init.d/dnsmasq and /usr/bin/svoboda there. The job kernel of tests.yml runs it in Alpine
 # (kernel.sh), whose busybox reads a script as OpenWrt's does; uci is made up there too. In a container
 # of OpenWrt the same script runs with OpenWrt's own uci and functions.sh:
 #   docker run --rm -v "$PWD:/w:ro" -w /w IMAGE sh .github/ci/init-test.sh
 # no "set -u": rc.common and functions.sh of OpenWrt do not run with it
 [ -f /.dockerenv ] || { echo "only in a container: this overwrites the settings of dnsmasq"; exit 1; }
-script=$PWD/prohod/files/etc/init.d/prohod
+script=$PWD/svoboda/files/etc/init.d/svoboda
 T=/tmp/init-test
 # "cut-short": the test calls itself so for a restart whose shell ends in the midst of it
 [ "$1" = cut-short ] || rm -rf "$T"
@@ -23,16 +23,16 @@ cases=0
 # --- what the script finds on a router
 
 # the program: runs, and gives back ("release"), as long as the files say so
-cat > /usr/bin/prohod <<'I'
+cat > /usr/bin/svoboda <<'I'
 #!/bin/sh
-echo "prohod $*" >> /tmp/init-test/calls
+echo "svoboda $*" >> /tmp/init-test/calls
 case $1 in
 show_version) [ ! -e /tmp/init-test/broken ] ;;
 release) [ ! -e /tmp/init-test/broken ] && [ ! -e /tmp/init-test/no-release ] ;;
 esac
 I
 printf '#!/bin/sh\necho "dnsmasq $*" >> /tmp/init-test/calls\n' > /etc/init.d/dnsmasq
-chmod 755 /usr/bin/prohod /etc/init.d/dnsmasq
+chmod 755 /usr/bin/svoboda /etc/init.d/dnsmasq
 
 if [ -x /sbin/uci ]; then
 	echo "with the uci of $(sed -n "s/^DISTRIB_DESCRIPTION='\(.*\)'/\1/p" /etc/openwrt_release)"
@@ -75,7 +75,7 @@ I
 	config_load() { :; }
 	config_get() {
 		# shellcheck disable=SC2034 # eval reads it
-		config_value=$(sed -n "s/^[[:space:]]*option $3 '\(.*\)'\$/\1/p" /etc/config/prohod)
+		config_value=$(sed -n "s/^[[:space:]]*option $3 '\(.*\)'\$/\1/p" /etc/config/svoboda)
 		eval "$1=\$config_value"
 	}
 	config_get_bool() {
@@ -120,8 +120,8 @@ taken="config dnsmasq
 	list server '/lan/192.168.1.1'
 	list server '127.0.0.42'"
 # procd's words for a backend it keeps, and for one it has been told to stop
-kept='{"prohod":{"instances":{"main":{"running":true,"pid":1,"respawn":{"threshold":600,"timeout":1,"retry":0}}}}}'
-stopping='{"prohod":{"instances":{"main":{"running":true,"pid":1}}}}'
+kept='{"svoboda":{"instances":{"main":{"running":true,"pid":1,"respawn":{"threshold":600,"timeout":1,"retry":0}}}}}'
+stopping='{"svoboda":{"instances":{"main":{"running":true,"pid":1}}}}'
 retry=/tmp/dnsmasq.cfg01411c.d/prohod-retry.conf
 away=/tmp/dnsmasq.cfg01411c.d/prohod-away.conf
 
@@ -149,7 +149,7 @@ router() { # NAME plain|staged|committed: a router with dnsmasq so, for the next
 	# the seconds the case before left over
 	# shellcheck disable=SC3023,SC3045 # and read -t
 	while read -t 0 _ <&1001 && read -r _ <&1001; do :; done
-	echo "config settings 'settings'" > /etc/config/prohod
+	echo "config settings 'settings'" > /etc/config/svoboda
 	unset CONFIG_settings_dont_touch_dhcp # of the case before: config_load of OpenWrt forgets nothing
 	if [ "$2" = committed ]; then echo "$taken"; else echo "$plain"; fi > /etc/config/dhcp
 	[ "$2" != staged ] || stage
@@ -237,7 +237,7 @@ is "calls" "$(cat "$T/calls")" ""
 passes 15
 given_back
 [ ! -e "$STOP_REASON" ] || fail "the file is still there"
-is "the log" "$(called "log -t prohod prohod is not back 15 s after the restart: dnsmasq asks the router's servers again")" 1
+is "the log" "$(called "log -t svoboda svoboda is not back 15 s after the restart: dnsmasq asks the router's servers again")" 1
 is "the table of the firewall is a new backend's" "$(called ^nft)" 0
 
 router "a backend that comes up while the DNS is given back" staged
@@ -247,7 +247,7 @@ waits restart
 passes 15
 given_back
 [ -z "$listens" ] || kill "$listens"
-is "the backend is asked to look, after the DNS is given back" "$(grep -E '^(prohod|dnsmasq) ' "$T/calls" | tr '\n' ' ')" "dnsmasq restart prohod check_dataplane "
+is "the backend is asked to look, after the DNS is given back" "$(grep -E '^(svoboda|dnsmasq) ' "$T/calls" | tr '\n' ' ')" "dnsmasq restart svoboda check_dataplane "
 
 router "a restart whose backend does not come, the take-over committed" committed
 stops restart
@@ -311,7 +311,7 @@ sh "$0" cut-short > /dev/null
 waits restart
 passes 1
 given_back
-is "the log" "$(called "log -t prohod a restart was cut short: dnsmasq asks the router's servers again")" 1
+is "the log" "$(called "log -t svoboda a restart was cut short: dnsmasq asks the router's servers again")" 1
 
 router "a restart cut short while the backend ends" staged
 echo "$stopping" > "$T/procd"
@@ -341,7 +341,7 @@ is "one that waits" "$(cat "$T/slept")" ""
 
 for value in 1 on; do
 	router "a restart with Dont Touch My DHCP ($value)" committed
-	printf "\toption dont_touch_dhcp '%s'\n" "$value" >> /etc/config/prohod
+	printf "\toption dont_touch_dhcp '%s'\n" "$value" >> /etc/config/svoboda
 	stops restart
 	[ ! -e "$STOP_REASON" ] || fail "there is a file"
 	is "one that waits" "$(cat "$T/slept")" ""
@@ -378,7 +378,7 @@ passes 1
 ours
 
 router "an update with Dont Touch My DHCP" committed
-printf "\toption dont_touch_dhcp '1'\n" >> /etc/config/prohod
+printf "\toption dont_touch_dhcp '1'\n" >> /etc/config/svoboda
 stops stop
 [ ! -e "$STOP_REASON" ] || fail "there is a file"
 unset PKG_UPGRADE
@@ -415,7 +415,7 @@ ours
 
 router "after a stop: the program gives back" staged
 service_stopped
-is "calls" "$(cat "$T/calls")" "prohod release"
+is "calls" "$(cat "$T/calls")" "svoboda release"
 
 router "after a stop: a backend still runs" staged
 touch "$T/no-release"

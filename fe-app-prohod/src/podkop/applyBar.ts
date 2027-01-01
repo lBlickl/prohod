@@ -97,18 +97,18 @@ export interface ApplyRecord {
 }
 
 export interface ChangeCount {
-  podkop: number;
+  prohod: number;
   other: number;
 }
 
 // countChanges counts the change records of uci.changes() (LuCI's indicator counts the same):
 // those of podkop, and those of other configurations.
 export function countChanges(changes: unknown): ChangeCount {
-  const count = { podkop: 0, other: 0 };
+  const count = { prohod: 0, other: 0 };
   if (!changes || typeof changes !== 'object') return count;
   for (const [config, list] of Object.entries(changes)) {
     const n = Array.isArray(list) ? list.length : 0;
-    if (config === 'prohod') count.podkop += n;
+    if (config === 'svoboda') count.prohod += n;
     else count.other += n;
   }
   return count;
@@ -563,7 +563,7 @@ export function createApplyBar(options: ApplyBarOptions): HTMLElement {
       .then((changes) => {
         if (asked !== changesAsked) return;
         state.changes = countChanges(changes);
-        tellStaged(changes?.podkop);
+        tellStaged(changes?.svoboda);
         render();
       })
       .catch((err) => logger.warn('[APPLY]', 'uci changes:', err));

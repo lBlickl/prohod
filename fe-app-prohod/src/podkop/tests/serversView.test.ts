@@ -103,18 +103,18 @@ describe('view/prohod/servers.js', () => {
     expect(view.section.lookup('enabled').default).toBe('0');
 
     view.exports.serverAdded('fresh');
-    expect(view.uci.get('prohod', 'fresh', 'enabled')).toBe('0');
-    expect(view.uci.get('prohod', 'fresh', 'protocol')).toBe('vless');
-    expect(view.uci.get('prohod', 'fresh', 'security')).toBe('reality');
-    expect(view.uci.get('prohod', 'fresh', 'open_firewall')).toBe('1');
+    expect(view.uci.get('svoboda', 'fresh', 'enabled')).toBe('0');
+    expect(view.uci.get('svoboda', 'fresh', 'protocol')).toBe('vless');
+    expect(view.uci.get('svoboda', 'fresh', 'security')).toBe('reality');
+    expect(view.uci.get('svoboda', 'fresh', 'open_firewall')).toBe('1');
 
     view.exports.clientAdded('newcl', 'srv1');
-    expect(view.uci.get('prohod', 'newcl', 'enabled')).toBe('1');
-    expect(view.uci.get('prohod', 'newcl', 'server')).toBe('srv1');
+    expect(view.uci.get('svoboda', 'newcl', 'enabled')).toBe('1');
+    expect(view.uci.get('svoboda', 'newcl', 'server')).toBe('srv1');
 
     view.exports.serverAdded('srv2');
-    expect(view.uci.get('prohod', 'srv2', 'protocol')).toBe('mixed');
-    expect(view.uci.get('prohod', 'srv2', 'listen_port')).toBe('443');
+    expect(view.uci.get('svoboda', 'srv2', 'protocol')).toBe('mixed');
+    expect(view.uci.get('svoboda', 'srv2', 'listen_port')).toBe('443');
   });
 
   it('sets password widgets and retains/removes hidden fields safely', () => {

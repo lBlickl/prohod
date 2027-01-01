@@ -27,7 +27,7 @@ describe('getProhodVersionRow', () => {
     );
 
     expect(row).toEqual({
-      key: 'Prohod',
+      key: 'Svoboda',
       value: 'v1.2.3',
       tag: {
         label: 'Latest',
@@ -60,7 +60,7 @@ describe('getProhodVersionRow', () => {
     );
 
     expect(row).toEqual({
-      key: 'Prohod',
+      key: 'Svoboda',
       value: installed,
       tag: { label, kind },
     });
@@ -81,7 +81,7 @@ describe('getProhodVersionRow', () => {
       }),
     );
 
-    expect(row).toEqual({ key: 'Prohod', value: installed });
+    expect(row).toEqual({ key: 'Svoboda', value: installed });
   });
 
   it('returns no tag while loading', () => {
@@ -93,7 +93,7 @@ describe('getProhodVersionRow', () => {
       }),
     );
 
-    expect(row).toEqual({ key: 'Prohod', value: '0.8.19' });
+    expect(row).toEqual({ key: 'Svoboda', value: '0.8.19' });
   });
 
   it('returns plain row without tag for dev build', () => {
@@ -104,7 +104,7 @@ describe('getProhodVersionRow', () => {
     );
 
     expect(row).toEqual({
-      key: 'Prohod',
+      key: 'Svoboda',
       value: 'dev',
     });
   });

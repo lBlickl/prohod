@@ -2,8 +2,8 @@
 export const styles = `
 
 /* (the field takes the whole row of its option: see the dashboard's styles) */
-#cbi-prohod-diagnostic-_mount_node > output,
-#cbi-prohod-diagnostic-_mount_node > div {
+#cbi-svoboda-diagnostic-_mount_node > output,
+#cbi-svoboda-diagnostic-_mount_node > div {
     display: block;
     flex: 1 1 100%;
     width: 100%;
@@ -12,7 +12,7 @@ export const styles = `
     box-sizing: border-box;
 }
 
-#cbi-prohod-diagnostic > h3 {
+#cbi-svoboda-diagnostic > h3 {
     display: none;
 }
 

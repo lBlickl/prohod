@@ -30,7 +30,7 @@ function field(name: string, { saved, shown }: Fields[string]) {
 }
 
 function stageOf(children: unknown[]) {
-  const text = readFileSync(join(VIEWS, 'prohod.js'), 'utf8').replace(
+  const text = readFileSync(join(VIEWS, 'svoboda.js'), 'utf8').replace(
     /return view\.extend\(EntryPoint\);\s*$/,
     'return stage;',
   );

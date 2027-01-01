@@ -391,9 +391,9 @@ async function applyQuickAddToUCI() {
     showQuickResult(_('Cannot use this input:') + ' ' + classified.error);
     return;
   }
-  const sections = uciRW().sections('prohod', 'section');
-  const sources = uciRW().sections('prohod', 'source');
-  const members = uciRW().sections('prohod', 'member');
+  const sections = uciRW().sections('svoboda', 'section');
+  const sources = uciRW().sections('svoboda', 'source');
+  const members = uciRW().sections('svoboda', 'member');
   const planned = planQuickAdd({
     spec: classified.spec,
     preset,
@@ -409,22 +409,22 @@ async function applyQuickAddToUCI() {
   }
   const { plan } = planned;
   const u = uciRW();
-  const srcSid = u.add('prohod', 'source');
+  const srcSid = u.add('svoboda', 'source');
   for (const [key, value] of Object.entries(plan.sourceFields)) {
-    u.set('prohod', srcSid, key, value);
+    u.set('svoboda', srcSid, key, value);
   }
-  const ruleSid = plan.newRule ? u.add('prohod', 'section') : plan.ruleName;
+  const ruleSid = plan.newRule ? u.add('svoboda', 'section') : plan.ruleName;
   for (const opt of plan.ruleUnsets) {
-    u.unset('prohod', ruleSid, opt);
+    u.unset('svoboda', ruleSid, opt);
   }
   for (const [key, value] of Object.entries(plan.ruleFields)) {
-    u.set('prohod', ruleSid, key, value);
+    u.set('svoboda', ruleSid, key, value);
   }
   for (const row of plan.members) {
-    const memberSid = u.add('prohod', 'member');
-    u.set('prohod', memberSid, 'section', ruleSid);
-    u.set('prohod', memberSid, 'role', row.role);
-    u.set('prohod', memberSid, 'source', srcSid);
+    const memberSid = u.add('svoboda', 'member');
+    u.set('svoboda', memberSid, 'section', ruleSid);
+    u.set('svoboda', memberSid, 'role', row.role);
+    u.set('svoboda', memberSid, 'source', srcSid);
   }
   if (input) input.value = '';
   showQuickResult(

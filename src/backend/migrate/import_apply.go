@@ -97,7 +97,7 @@ func previousImportCounts(res *ImportApplyResult, formatted []byte) {
 func backupDirForConfig(configFile string) string {
 	dir := filepath.Dir(configFile)
 	if filepath.Base(dir) == "config" {
-		return filepath.Join(filepath.Dir(dir), "prohod", "backups")
+		return filepath.Join(filepath.Dir(dir), "svoboda", "backups")
 	}
 	return filepath.Join(dir, "prohod-backups")
 }

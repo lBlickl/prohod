@@ -83,7 +83,7 @@ function stillTrue({ section, field }: Item, records: unknown[]): boolean {
       return !field || stagedChange([record], section, [field]);
     }
     // a row of a rule is a section of its own; of a deleted one nobody knows the rule any more
-    const row = uci.get('prohod', name) as Record<string, unknown> | null;
+    const row = uci.get('svoboda', name) as Record<string, unknown> | null;
     return (
       ROWS.includes(field ?? '') &&
       (!row || (row['.type'] === 'member' && row.section === section))
@@ -234,7 +234,7 @@ export async function askRouter(map: NoticeMap): Promise<void> {
       option.option === 'outbound_json'
         ? [
             sourceLabel({
-              ...(uci.get('prohod', section) as object),
+              ...(uci.get('svoboda', section) as object),
               '.name': section,
               type: 'json',
               outbound_json: texts[0],

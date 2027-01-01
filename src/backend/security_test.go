@@ -79,8 +79,8 @@ func readWriteMethodsFromTable(t *testing.T) []string {
 }
 
 func TestFrontendWriteCommandsAndACLContract(t *testing.T) {
-	aclRaw, err := os.ReadFile("../../luci-app-prohod/root/usr/share/rpcd/acl.d/luci-app-prohod.json")
-	require.NoError(t, err, "package ACL must exist at luci-app-prohod/root/usr/share/rpcd/acl.d/luci-app-prohod.json relative to the repository root")
+	aclRaw, err := os.ReadFile("../../luci-app-svoboda/root/usr/share/rpcd/acl.d/luci-app-svoboda.json")
+	require.NoError(t, err, "package ACL must exist at luci-app-svoboda/root/usr/share/rpcd/acl.d/luci-app-svoboda.json relative to the repository root")
 	var acl map[string]struct {
 		Read struct {
 			File map[string][]string `json:"file"`
@@ -93,8 +93,8 @@ func TestFrontendWriteCommandsAndACLContract(t *testing.T) {
 		} `json:"write"`
 	}
 	require.NoError(t, json.Unmarshal(aclRaw, &acl))
-	group, ok := acl["luci-app-prohod"]
-	require.True(t, ok, "ACL group luci-app-prohod missing")
+	group, ok := acl["luci-app-svoboda"]
+	require.True(t, ok, "ACL group luci-app-svoboda missing")
 
 	require.Empty(t, group.Read.File, "read ACL must not grant file.exec")
 	require.Empty(t, group.Read.Exec, "read ACL must not grant exec")
@@ -104,18 +104,18 @@ func TestFrontendWriteCommandsAndACLContract(t *testing.T) {
 	require.NotContains(t, group.Read.Ubus["prohod"], "start")
 	require.NotContains(t, group.Read.Ubus["prohod"], "reload")
 
-	require.Equal(t, []string{"exec"}, group.Write.File["/usr/bin/prohod"])
-	require.Equal(t, []string{"exec"}, group.Write.File["/etc/init.d/prohod"])
-	require.Equal(t, []string{"write", "remove"}, group.Write.File["/tmp/prohod-import.uci"])
-	require.Len(t, group.Write.File, 3, "file ACL writes are limited to the prohod exec paths and the one import temp file")
+	require.Equal(t, []string{"exec"}, group.Write.File["/usr/bin/svoboda"])
+	require.Equal(t, []string{"exec"}, group.Write.File["/etc/init.d/svoboda"])
+	require.Equal(t, []string{"write", "remove"}, group.Write.File["/tmp/svoboda-import.uci"])
+	require.Len(t, group.Write.File, 3, "file ACL writes are limited to the svoboda exec paths and the one import temp file")
 
 	// Menu entry and UCI config package name
-	menuRaw, err := os.ReadFile("../../luci-app-prohod/root/usr/share/luci/menu.d/luci-app-prohod.json")
+	menuRaw, err := os.ReadFile("../../luci-app-svoboda/root/usr/share/luci/menu.d/luci-app-svoboda.json")
 	require.NoError(t, err)
-	require.Contains(t, string(menuRaw), `"admin/services/prohod"`)
-	require.Contains(t, string(menuRaw), `"title": "Prohod"`)
-	require.Contains(t, string(menuRaw), `"path": "prohod/prohod"`)
-	require.Contains(t, string(menuRaw), `"luci-app-prohod"`)
+	require.Contains(t, string(menuRaw), `"admin/services/svoboda"`)
+	require.Contains(t, string(menuRaw), `"title": "Svoboda"`)
+	require.Contains(t, string(menuRaw), `"path": "svoboda/svoboda"`)
+	require.Contains(t, string(menuRaw), `"luci-app-svoboda"`)
 
 	// Frontend WRITE_COMMANDS matches the backend Write-class commands exactly.
 	ts, err := os.ReadFile("../../fe-app-prohod/src/helpers/executeShellCommand.ts")
@@ -133,6 +133,6 @@ func TestFrontendWriteCommandsAndACLContract(t *testing.T) {
 	require.Contains(t, string(ts), `object: 'prohod'`)
 	require.Contains(t, string(ts), `method: 'run'`)
 	require.Contains(t, string(ts), `method: 'run_write'`)
-	require.Contains(t, string(ts), `'/usr/bin/prohod'`)
+	require.Contains(t, string(ts), `'/usr/bin/svoboda'`)
 	require.False(t, strings.Contains(string(ts), `object: 'podkop'`))
 }

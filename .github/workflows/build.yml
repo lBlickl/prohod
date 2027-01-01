@@ -174,7 +174,7 @@ jobs:
           shopt -s nullglob
           mkdir -p runtime-apks
           files=(./downloaded/*/*.apk)
-          main_files=(./downloaded/*/prohod-*.apk)
+          main_files=(./downloaded/*/svoboda-*.apk)
           if [ ${#main_files[@]} -eq 0 ]; then
             echo "x86_64 APK was not part of this manual matrix; skipping runtime smoke"
             exit 0
@@ -209,12 +209,12 @@ jobs:
           for f in ./all-apks/*/*.apk; do
             base=$(basename "$f")
             case "$base" in
-              prohod-*.apk|luci-app-prohod-*.apk|luci-i18n-prohod-ru-*.apk) [ -e "./release/$base" ] || cp "$f" "./release/$base" ;;
+              svoboda-*.apk|luci-app-svoboda-*.apk|luci-i18n-svoboda-ru-*.apk) [ -e "./release/$base" ] || cp "$f" "./release/$base" ;;
             esac
           done
           cp prohod/install.sh ./release/install.sh
           slug=${{ github.repository }}
-          sed -i "/PLACEHOLDER_REPO=/!s|OWNER/prohod|$slug|g" ./release/install.sh
+          sed -i "/PLACEHOLDER_REPO=/!s|OWNER/svoboda|$slug|g" ./release/install.sh
           chmod +x ./release/install.sh
           (cd ./release && sha256sum -- *.apk > SHA256SUMS)
           ls -l ./release
@@ -225,5 +225,5 @@ jobs:
         run: |
           # checkout lives in prohod/, so name repo and target commit explicitly (no git in cwd)
           gh release create "${GITHUB_REF_NAME}" ./release/*.apk ./release/SHA256SUMS ./release/install.sh \
-            --title "Prohod ${GITHUB_REF_NAME#v}" --generate-notes \
+            --title "Svoboda ${GITHUB_REF_NAME#v}" --generate-notes \
             --repo "${{ github.repository }}" --target "${{ github.sha }}"

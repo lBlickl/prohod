@@ -58,7 +58,7 @@ func ctlEnvironment() ctl.Environment {
 		Paths:          diag.RouterPaths,
 		ConfigDir:      configDir,
 		AutostartPath:  "/etc/rc.d/S99prohod",
-		ServicePath:    "/etc/init.d/prohod",
+		ServicePath:    "/etc/init.d/svoboda",
 		CheckLink:      engine.CheckLink,
 		CheckJSON:      engine.CheckJSON,
 		// the names of the community lists the backend keeps (supervisor.Options.CommunityListsPath)

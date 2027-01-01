@@ -64,7 +64,7 @@ describe('the lists of the rules and of the sources', () => {
   type Fn = (...args: unknown[]) => unknown;
 
   function list(main: Record<string, unknown>) {
-    const text = readFileSync(join(VIEWS, 'prohod.js'), 'utf8').replace(
+    const text = readFileSync(join(VIEWS, 'svoboda.js'), 'utf8').replace(
       /return view\.extend\(EntryPoint\);\s*$/,
       'return gridSection;',
     );
@@ -93,7 +93,7 @@ describe('the lists of the rules and of the sources', () => {
     const press = (name: string) =>
       (grid.handleRemove as Fn).call(grid, name, at(clock));
     const left = () =>
-      uci.sections('prohod', 'section').map((item) => item['.name']);
+      uci.sections('svoboda', 'section').map((item) => item['.name']);
     return { press, left, removed };
   }
 

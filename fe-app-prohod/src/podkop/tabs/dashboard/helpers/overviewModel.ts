@@ -67,13 +67,13 @@ export function buildStatusCells(input: StatusCellsInput): StatusCell[] {
     input.backend === false
       ? {
           key: 'service',
-          title: _('Prohod service'),
+          title: _('Svoboda service'),
           text: _('Stopped'),
           tone: 'error',
         }
       : {
           key: 'service',
-          title: _('Prohod service'),
+          title: _('Svoboda service'),
           text: _('Running'),
           tone: 'success',
         };
@@ -130,7 +130,7 @@ export function pickOverviewAction(
   if (conflictVisible)
     return { kind: 'open-conflicts', label: _('Resolve conflict') };
   if (backend === false)
-    return { kind: 'start-service', label: _('Start Prohod service') };
+    return { kind: 'start-service', label: _('Start Svoboda service') };
   const tunnel = cells.find((c) => c.key === 'tunnel');
   if (tunnel && tunnel.text === _('Idle: no servers yet')) {
     return { kind: 'add-server', label: _('Add the first server') };

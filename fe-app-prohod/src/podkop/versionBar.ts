@@ -68,7 +68,7 @@ export async function reloadWithoutCache(): Promise<void> {
   const files = performance
     .getEntriesByType('resource')
     .map((entry) => entry.name)
-    .filter((name) => name.includes('/view/prohod/'));
+    .filter((name) => name.includes('/view/svoboda/'));
   await Promise.all(
     files.map((file) =>
       fetch(file, { cache: 'reload' })

@@ -20,7 +20,7 @@ type ExecuteFile = (
 
 // WRITE_COMMANDS lists every command of class Write in backend ctl.Methods (including
 // aliases stop and restart of start). Read commands use ubus prohod.run, which the read ACL
-// grants; write commands use ubus prohod.run_write (or /usr/bin/prohod via file.exec when the
+// grants; write commands use ubus prohod.run_write (or /usr/bin/svoboda via file.exec when the
 // backend does not answer them in process), which only the write ACL grants. Tested against
 // ctl/methods.go by TestFrontendWriteCommandsAndACLContract.
 export const WRITE_COMMANDS: readonly string[] = [
@@ -45,13 +45,13 @@ export const WRITE_COMMANDS: readonly string[] = [
 ];
 
 const WRITE_COMMAND_SET = new Set<string>(WRITE_COMMANDS);
-const PROHOD = '/usr/bin/prohod';
+const PROHOD = '/usr/bin/svoboda';
 
 let executeFile: ExecuteFile | undefined;
 let backendRun: ExecuteFile | undefined;
 let backendRunWrite: ExecuteFile | undefined;
 
-// The commands of /usr/bin/prohod are asked first of the running backend: ubus prohod.run
+// The commands of /usr/bin/svoboda are asked first of the running backend: ubus prohod.run
 // answers read commands without a program started for a call, and ubus prohod.run_write
 // answers write commands of class Write, both in the form of file.exec. A command the
 // running backend does not answer itself (StatusNotSupported), or no running backend at

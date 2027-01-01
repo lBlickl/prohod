@@ -15,7 +15,7 @@ import (
 // answers itself are made from it; the actions of clash_api in clashActions), their names once more
 // on the side of the page: the commands it runs (fe-app-prohod: the methods of methods/shell, and
 // the bundle of them the package ships, main.js), the methods of ubus it calls (rpc.declare) and the
-// ACL of rpcd that grants them (luci-app-prohod.json). TestCommandLists holds them together: a
+// ACL of rpcd that grants them (luci-app-svoboda.json). TestCommandLists holds them together: a
 // command the page runs that is none, or that the ACL does not let it run, a grant of the ACL that
 // names nothing the page calls, a command that acts and that the page may call under a grant to
 // read. The methods of the object podkop on ubus and their grants are held by TestBusMethodsInACL
@@ -24,7 +24,7 @@ import (
 // A known difference is listed below with its reason; a listed difference that is gone fails as
 // well, so that the lists stay what is there.
 
-// pagePrograms are the commands the page runs with /usr/bin/prohod that the backend does not
+// pagePrograms are the commands the page runs with /usr/bin/svoboda that the backend does not
 // answer itself (Method.InProcess): the call to ubus is refused, and the page starts the program.
 var pagePrograms = map[string]string{
 	"global_check":      "rare and long: in a program of its own a mistake in it cannot take the backend down (Method.InProcess)",
@@ -69,13 +69,13 @@ var rcCommonActions = []string{"start", "stop", "restart", "reload", "enable", "
 const (
 	repository  = "../../.."
 	pageSources = "fe-app-prohod/src"
-	pageViews   = "luci-app-prohod/htdocs/luci-static/resources/view/prohod"
+	pageViews   = "luci-app-svoboda/htdocs/luci-static/resources/view/svoboda"
 	pageBundle  = pageViews + "/main.js"
-	pageACL     = "luci-app-prohod/root/usr/share/rpcd/acl.d/luci-app-prohod.json"
-	initScript  = "prohod/files/etc/init.d/prohod"
-	packageMake = "prohod/Makefile"
-	program     = "/usr/bin/prohod"
-	service     = "/etc/init.d/prohod"
+	pageACL     = "luci-app-svoboda/root/usr/share/rpcd/acl.d/luci-app-svoboda.json"
+	initScript  = "svoboda/files/etc/init.d/svoboda"
+	packageMake = "svoboda/Makefile"
+	program     = "/usr/bin/svoboda"
+	service     = "/etc/init.d/svoboda"
 )
 
 func TestCommandLists(t *testing.T) {
@@ -253,7 +253,7 @@ func TestCommandLists(t *testing.T) {
 	for path, rights := range acl.files {
 		if !slices.Contains(rights, "exec") {
 			nonExecFiles++
-			if path != "/tmp/prohod-import.uci" || !slices.Equal(rights, []string{"write", "remove"}) {
+			if path != "/tmp/svoboda-import.uci" || !slices.Equal(rights, []string{"write", "remove"}) {
 				t.Errorf("non-exec write file ACL entry is unexpected: %s: %v", path, rights)
 			}
 			continue
@@ -266,7 +266,7 @@ func TestCommandLists(t *testing.T) {
 		}
 	}
 	if nonExecFiles != 1 {
-		t.Errorf("expected one non-exec write file ACL entry (/tmp/prohod-import.uci), got %d", nonExecFiles)
+		t.Errorf("expected one non-exec write file ACL entry (/tmp/svoboda-import.uci), got %d", nonExecFiles)
 	}
 }
 

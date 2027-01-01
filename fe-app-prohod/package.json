@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "format": "prettier --write src",
-    "format:js": "prettier --write ../luci-app-prohod/htdocs/luci-static/resources/view/prohod",
+    "format:js": "prettier --write ../luci-app-svoboda/htdocs/luci-static/resources/view/svoboda",
     "lint": "eslint src --ext .ts,.tsx",
     "lint:fix": "eslint src --ext .ts,.tsx --fix",
     "build": "tsup src/main.ts",

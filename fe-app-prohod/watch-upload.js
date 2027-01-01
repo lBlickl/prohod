@@ -12,27 +12,37 @@ const config = {
   port: Number(process.env.SFTP_PORT || 22),
   username: process.env.SFTP_USER,
   ...(process.env.SFTP_PRIVATE_KEY
-      ? { privateKey: fs.readFileSync(process.env.SFTP_PRIVATE_KEY) }
-      : { password: process.env.SFTP_PASS }),
+    ? { privateKey: fs.readFileSync(process.env.SFTP_PRIVATE_KEY) }
+    : { password: process.env.SFTP_PASS }),
 };
 
 const syncDirs = [
   {
-    local: path.resolve(process.env.LOCAL_DIR_FE ?? '../luci-app-prohod/htdocs/luci-static/resources/view/prohod'),
-    remote: process.env.REMOTE_DIR_FE ?? '/www/luci-static/resources/view/prohod',
+    local: path.resolve(
+      process.env.LOCAL_DIR_FE ??
+        '../luci-app-svoboda/htdocs/luci-static/resources/view/svoboda',
+    ),
+    remote:
+      process.env.REMOTE_DIR_FE ?? '/www/luci-static/resources/view/svoboda',
   },
   {
-    local: path.resolve(process.env.LOCAL_DIR_BIN ?? '../prohod/files/usr/bin/'),
+    local: path.resolve(
+      process.env.LOCAL_DIR_BIN ?? '../prohod/files/usr/bin/',
+    ),
     remote: process.env.REMOTE_DIR_BIN ?? '/usr/bin/',
   },
   {
-    local: path.resolve(process.env.LOCAL_DIR_LIB ?? '../prohod/files/usr/lib/'),
+    local: path.resolve(
+      process.env.LOCAL_DIR_LIB ?? '../prohod/files/usr/lib/',
+    ),
     remote: process.env.REMOTE_DIR_LIB ?? '/usr/lib/prohod/',
   },
   {
-    local: path.resolve(process.env.LOCAL_DIR_INIT ?? '../prohod/files/etc/init.d/'),
+    local: path.resolve(
+      process.env.LOCAL_DIR_INIT ?? '../prohod/files/etc/init.d/',
+    ),
     remote: process.env.REMOTE_DIR_INIT ?? '/etc/init.d/',
-  }
+  },
 ];
 
 async function uploadFile(filePath, baseDir, remoteBase) {
@@ -79,13 +89,15 @@ async function main() {
   await uploadAllFiles();
 
   for (const { local, remote } of syncDirs) {
-    chokidar.watch(local, { ignoreInitial: true }).on('all', async (event, filePath) => {
-      if (event === 'add' || event === 'change') {
-        await uploadFile(filePath, local, remote);
-      } else if (event === 'unlink') {
-        await deleteFile(filePath, local, remote);
-      }
-    });
+    chokidar
+      .watch(local, { ignoreInitial: true })
+      .on('all', async (event, filePath) => {
+        if (event === 'add' || event === 'change') {
+          await uploadFile(filePath, local, remote);
+        } else if (event === 'unlink') {
+          await deleteFile(filePath, local, remote);
+        }
+      });
   }
 
   process.on('SIGINT', async () => {

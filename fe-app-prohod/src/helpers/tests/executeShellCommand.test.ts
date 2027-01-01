@@ -45,7 +45,7 @@ describe('executeShellCommand', () => {
 
   it('takes the answer of the running backend for a read command via run', async () => {
     const reply = await executeShellCommand({
-      command: '/usr/bin/prohod',
+      command: '/usr/bin/svoboda',
       args: ['check_nft_rules', 'label'],
     });
     expect(reply.stdout).toBe('from the backend\n');
@@ -56,7 +56,7 @@ describe('executeShellCommand', () => {
     'asks run_write, never run, for write command %s',
     async (command) => {
       const reply = await executeShellCommand({
-        command: '/usr/bin/prohod',
+        command: '/usr/bin/svoboda',
         args: [command, 'arg'],
       });
       expect(reply.stdout).toBe('from the backend write\n');
@@ -75,13 +75,13 @@ describe('executeShellCommand', () => {
   it('falls back to the write ACL program when run_write does not support it', async () => {
     runWriteHandler = async () => 8;
     const reply = await executeShellCommand({
-      command: '/usr/bin/prohod',
+      command: '/usr/bin/svoboda',
       args: ['subscription_load', 'https://example.test/list'],
     });
     expect(reply.stdout).toBe('from the program\n');
     expect(calls).toEqual([
       'prohod.run_write ["subscription_load",["https://example.test/list"]]',
-      'file.exec ["/usr/bin/prohod",["subscription_load","https://example.test/list"]]',
+      'file.exec ["/usr/bin/svoboda",["subscription_load","https://example.test/list"]]',
     ]);
   });
 
@@ -92,26 +92,26 @@ describe('executeShellCommand', () => {
       );
     };
     const reply = await executeShellCommand({
-      command: '/usr/bin/prohod',
+      command: '/usr/bin/svoboda',
       args: ['get_status'],
     });
     expect(reply.stdout).toBe('from the program\n');
     expect(calls).toEqual([
       'prohod.run ["get_status",[]]',
-      'file.exec ["/usr/bin/prohod",["get_status"]]',
+      'file.exec ["/usr/bin/svoboda",["get_status"]]',
     ]);
   });
 
   it('runs the program for a read command the backend does not answer in process', async () => {
     runHandler = async () => 8;
     const reply = await executeShellCommand({
-      command: '/usr/bin/prohod',
+      command: '/usr/bin/svoboda',
       args: ['global_check'],
     });
     expect(reply.stdout).toBe('from the program\n');
     expect(calls).toEqual([
       'prohod.run ["global_check",[]]',
-      'file.exec ["/usr/bin/prohod",["global_check"]]',
+      'file.exec ["/usr/bin/svoboda",["global_check"]]',
     ]);
   });
 
@@ -120,7 +120,7 @@ describe('executeShellCommand', () => {
       throw new Error('XHR request timed out');
     };
     const reply = await executeShellCommand({
-      command: '/usr/bin/prohod',
+      command: '/usr/bin/svoboda',
       args: ['clash_api', 'upgrade_ui'],
     });
     expect(reply.stdout).toBe('');
@@ -130,9 +130,9 @@ describe('executeShellCommand', () => {
 
   it('runs other programs (init script) directly via file.exec without ubus run', async () => {
     await executeShellCommand({
-      command: '/etc/init.d/prohod',
+      command: '/etc/init.d/svoboda',
       args: ['restart'],
     });
-    expect(calls).toEqual(['file.exec ["/etc/init.d/prohod",["restart"]]']);
+    expect(calls).toEqual(['file.exec ["/etc/init.d/svoboda",["restart"]]']);
   });
 });

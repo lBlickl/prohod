@@ -1,0 +1,58 @@
+{
+  "luci-app-svoboda": {
+    "description": "Grant UCI and RPC access to LuCI app Svoboda",
+    "read": {
+      "ubus": {
+        "service": [
+          "list"
+        ],
+        "log": [
+          "read"
+        ],
+        "prohod": [
+          "run",
+          "stats",
+          "detect",
+          "bittorrent",
+          "rules"
+        ],
+        "luci-rpc": [
+          "getHostHints"
+        ]
+      },
+      "uci": [
+        "svoboda",
+        "network",
+        "firewall"
+      ]
+    },
+    "write": {
+      "file": {
+        "/etc/init.d/svoboda": [
+          "exec"
+        ],
+        "/usr/bin/svoboda": [
+          "exec"
+        ],
+        "/tmp/svoboda-import.uci": [
+          "write",
+          "remove"
+        ]
+      },
+      "ubus": {
+        "prohod": [
+          "run_write",
+          "force_detect",
+          "set_cure",
+          "clear_cure",
+          "drop_stale_cures",
+          "bittorrent_reset",
+          "suggest_mask"
+        ]
+      },
+      "uci": [
+        "svoboda"
+      ]
+    }
+  }
+}

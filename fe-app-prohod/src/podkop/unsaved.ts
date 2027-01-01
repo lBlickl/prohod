@@ -1,7 +1,7 @@
 // The settings LuCI's uci.js holds in the page: what a form wrote and no save sent to the router yet. A
 // window writes there while its rows are added and deleted, and at a Save the router did not take.
 
-const CONFIG = 'prohod';
+const CONFIG = 'svoboda';
 
 type Sections = Record<string, Record<string, unknown> | boolean>;
 

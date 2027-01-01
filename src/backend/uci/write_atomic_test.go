@@ -11,7 +11,7 @@ import (
 
 func TestWriteAtomicModesAndNoTempLeft(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, "prohod")
+	path := filepath.Join(dir, "svoboda")
 
 	require.NoError(t, WriteAtomic(path, []byte("config settings 'settings'\n\toption a '1'\n"), 0o600))
 	info, err := os.Stat(path)
@@ -48,7 +48,7 @@ func TestEditAndCopyTightenProhodMode(t *testing.T) {
 		t.Skip("POSIX modes")
 	}
 	dir := t.TempDir()
-	path := filepath.Join(dir, "prohod")
+	path := filepath.Join(dir, "svoboda")
 	require.NoError(t, os.WriteFile(path, []byte("config settings 'settings'\n\toption a '1'\n"), 0o644))
 	changed, err := Edit(path, func(p *Package) error {
 		p.Section("settings").Set("a", "2")

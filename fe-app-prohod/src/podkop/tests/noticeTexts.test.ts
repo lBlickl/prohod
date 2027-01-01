@@ -49,7 +49,7 @@ describe('the texts of the notices', () => {
   it('name a switch, its tab and a button as the page does', () => {
     const page = (file: string) => readFileSync(join(root, file), 'utf8');
     const settings = page(
-      'luci-app-prohod/htdocs/luci-static/resources/view/prohod/settings.js',
+      'luci-app-svoboda/htdocs/luci-static/resources/view/svoboda/settings.js',
     );
     const [, tab, label] =
       /"(\w+)",\s+form\.Flag,\s+"tor_unrestricted",\s+_\("([^"]+)"\)/.exec(
