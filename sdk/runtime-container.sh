@@ -32,7 +32,7 @@ done
 [ -n "$main_apk" ] && [ -n "$page_apk" ] || fail "expected Prohod and LuCI APKs in $PKGS"
 
 say "extracting local Prohod APKs via apk extract (verified by host SHA256SUMS; no dependency resolution)"
-apk extract --force-overwrite --destination / "$main_apk" "$page_apk" ${ru_apk:+"$ru_apk"}
+apk --allow-untrusted extract --force-overwrite --destination / "$main_apk" "$page_apk" ${ru_apk:+"$ru_apk"}
 
 for f in /usr/bin/prohod /etc/init.d/prohod /etc/init.d/prohod-early /etc/config/prohod /usr/share/rpcd/acl.d/luci-app-prohod.json; do
 	[ -f "$f" ] || fail "missing installed file $f"
