@@ -220,7 +220,7 @@ func TestExcludedDomainsTextRouteAndDNS(t *testing.T) {
 
 	// blank text changes nothing
 	blankText := buildExclusions(t, linksSource("own", "vless://u@own.example:443#Own")+mainSection+
-		"\toption excluded_domains_text '\\n  // only a comment\\n'\n"+mainMember, nil)
+		"\toption excluded_domains_text '\n  // only a comment\n'\n"+mainMember, nil)
 	require.Equal(t, base.Config, blankText.Config)
 	require.Equal(t, base.Notices, blankText.Notices)
 }
