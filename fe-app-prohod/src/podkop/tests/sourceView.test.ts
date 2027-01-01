@@ -727,3 +727,139 @@ describe('local subscription files and subscription filters', () => {
     ).not.toBe(true);
   });
 });
+
+describe('server exclusions of a source (exclude_servers)', () => {
+  it('validates single-line entries, empty input and the list size', async () => {
+    const { section } = await sourceWindow({});
+    const field = section.lookup('exclude_servers');
+    expect(field.deps).toBeUndefined();
+    expect(field.retain).toBe(true);
+    expect(field.rmempty).toBe(true);
+    expect(field.call('validate', 'src1', '')).toBe(true);
+    expect(field.call('validate', 'src1', null)).toBe(true);
+    expect(field.call('validate', 'src1', 'USA AI-1')).toBe(true);
+    expect(field.call('validate', 'src1', '1.2.3.4:443')).toBe(true);
+    expect(field.call('validate', 'src1', 'USA\nAI-1')).not.toBe(true);
+    expect(field.call('validate', 'src1', 'x'.repeat(301))).not.toBe(true);
+
+    field.window.src1 = Array.from({ length: 200 }, (_, i) => `srv-${i}`);
+    expect(field.call('validate', 'src1', 'srv-new')).not.toBe(true);
+    expect(field.call('validate', 'src1', 'srv-0')).toBe(true);
+  });
+
+  it('writes trimmed, deduplicated whole strings and unsets an empty list', async () => {
+    const view = await sourceWindow({});
+    const field = view.section.lookup('exclude_servers');
+    field.call('write', 'src1', [
+      ' USA AI-1 ',
+      'USA AI-1',
+      '1.2.3.4:443',
+      '',
+      '   ',
+    ]);
+    expect(view.uci.values.src1?.exclude_servers).toEqual([
+      'USA AI-1',
+      '1.2.3.4:443',
+    ]);
+    field.call('write', 'src1', ['  ', '']);
+    expect(view.uci.values.src1?.exclude_servers).toBeUndefined();
+  });
+
+  it('lists link servers in the picker and moves them via Exclude and Restore', async () => {
+    const links = [
+      `vless://u@192.0.2.1:443#${encodeURIComponent('Германия')}`,
+      `vless://u@192.0.2.2:8443#${encodeURIComponent('USA AI-1')}`,
+      'vless://u@192.0.2.3:443',
+    ];
+    const view = await sourceWindow(
+      { type: 'links', link: links },
+      { link: links, exclude_servers: [] },
+    );
+    const field = view.section.lookup('exclude_servers');
+    const picker = view.section.lookup('_exclude_servers_picker');
+    const root = picker.call('cfgvalue', 'src1') as FakeNode;
+    expect(root.getAttribute('id')).toBe('prohod-exclude-picker-src1');
+    expect(picker.call('cfgvalue', 'src1', undefined)).toBeNull();
+
+    const buttons = (label: string) =>
+      root
+        .querySelectorAll('button')
+        .filter((button) => button.textContent === label);
+    expect(root.textContent).toContain('Германия');
+    expect(root.textContent).toContain('USA AI-1');
+
+    const excludeGermany = buttons('Exclude').find((button) =>
+      button.parentNode?.textContent.includes('Германия'),
+    ) as FakeNode;
+    excludeGermany.emit('click', { preventDefault: () => undefined });
+    expect(field.formvalue('src1')).toEqual(['Германия']);
+    expect(view.uci.values.src1?.exclude_servers).toBeUndefined();
+
+    const restoreGermany = buttons('Restore').find((button) =>
+      button.parentNode?.textContent.includes('Германия'),
+    ) as FakeNode;
+    expect(restoreGermany).toBeTruthy();
+
+    const excludeAi = buttons('Exclude').find((button) =>
+      button.parentNode?.textContent.includes('USA AI-1'),
+    ) as FakeNode;
+    excludeAi.emit('click', { preventDefault: () => undefined });
+    expect(field.formvalue('src1')).toEqual(['Германия', 'USA AI-1']);
+
+    restoreGermany.emit('click', { preventDefault: () => undefined });
+    expect(field.formvalue('src1')).toEqual(['USA AI-1']);
+    expect(
+      buttons('Restore').some((button) =>
+        button.parentNode?.textContent.includes('Германия'),
+      ),
+    ).toBe(false);
+
+    field.call('write', 'src1', field.formvalue('src1'));
+    expect(view.uci.values.src1?.exclude_servers).toEqual(['USA AI-1']);
+  });
+
+  it('loads subscription servers through groupCheck and excludes them', async () => {
+    const groupCheck = vi.fn(() =>
+      Promise.resolve({
+        success: true,
+        data: { chosen: ['NL 1', 'NL 2'], total: 2, missing: [] },
+      }),
+    );
+    const view = loadView(
+      'source.js',
+      { src1: { ...SUBSCRIPTION, exclude_servers: ['NL 2'] } },
+      {
+        ProhodShellMethods: {
+          subscriptionStatus: () =>
+            Promise.resolve({ success: true, data: [] }),
+          groupCheck,
+        },
+      },
+    );
+    view.exports.createSourceContent(view.section, []);
+    await view.section.loadOptions('src1');
+    view.section.lookup('exclude_servers').window.src1 = ['NL 2'];
+    const root = view.section
+      .lookup('_exclude_servers_picker')
+      .call('cfgvalue', 'src1') as FakeNode;
+    await vi.waitFor(() => {
+      expect(root.textContent).toContain('NL 1');
+    });
+    expect(groupCheck).toHaveBeenCalledWith(
+      expect.objectContaining({ subscriptions: ['src1'] }),
+    );
+
+    const exclude = root
+      .querySelectorAll('button')
+      .find(
+        (button) =>
+          button.textContent === 'Exclude' &&
+          button.parentNode?.textContent.includes('NL 1'),
+      ) as FakeNode;
+    exclude.emit('click', { preventDefault: () => undefined });
+    expect(view.section.lookup('exclude_servers').formvalue('src1')).toEqual([
+      'NL 2',
+      'NL 1',
+    ]);
+  });
+});

@@ -690,11 +690,18 @@ function dnsTab(section) {
   o.default = "77.88.8.8";
   o.rmempty = true;
   o.validate = function (section_id, value) {
-    const problem = bootstrapDnsProblem(value);
-    if (problem) return problem;
+    if (value != null && String(value).trim() !== "") {
+      const problem = bootstrapDnsProblem(value);
+      if (problem) return problem;
+    }
     const all =
       typeof this.formvalue === "function" ? this.formvalue(section_id) : null;
-    if (Array.isArray(all) && all.length > 4) {
+    const filled = Array.isArray(all)
+      ? all.filter((item) => String(item == null ? "" : item).trim() !== "")
+      : all != null && String(all).trim() !== ""
+        ? [all]
+        : [];
+    if (filled.length > 4) {
       return _("At most 4 bootstrap DNS servers are supported");
     }
     return true;

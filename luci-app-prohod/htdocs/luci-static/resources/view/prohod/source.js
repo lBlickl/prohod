@@ -2057,6 +2057,310 @@ function createSourceContent(section) {
   };
   keptWhilePasting(o);
 
+  // servers excluded from the source altogether: a list of whole names, hosts or
+  // host:port values (a name may contain spaces). Kept for every type, not only
+  // subscriptions, and never touched by pasted text (not in VALUE_OPTIONS).
+  o = section.option(
+    form.DynamicList,
+    "exclude_servers",
+    _("Server exclusions"),
+    _(
+      "Servers excluded from this source are removed from its server list and are never used by Prohod: not connected and not checked. Choose servers below or enter a name, host, or host:port.",
+    ),
+  );
+  o.modalonly = true;
+  o.rmempty = true;
+  o.retain = true;
+  o.placeholder = "Server name or 1.2.3.4:443";
+  o.validate = function (section_id, value) {
+    if (value == null || String(value).trim() === "") {
+      return true;
+    }
+    const text = String(value).trim();
+    if (text.length > 300 || /[\r\n]/.test(text)) {
+      return _(
+        "An excluded server must be a single line of at most 300 characters",
+      );
+    }
+    const current =
+      typeof this.formvalue === "function" ? this.formvalue(section_id) : null;
+    const others = Array.isArray(current)
+      ? current
+          .map((item) => String(item).trim())
+          .filter((item) => item && item !== text)
+      : listItems(this, section_id).filter((item) => item !== value);
+    if (others.length >= 200) {
+      return _("At most 200 excluded servers");
+    }
+    return true;
+  };
+  o.write = function (section_id, value) {
+    const raw = Array.isArray(value) ? value : value == null ? [] : [value];
+    const items = Array.from(
+      new Set(
+        raw
+          .map((item) => String(item == null ? "" : item).trim())
+          .filter(Boolean),
+      ),
+    );
+    if (!items.length) {
+      return uci.unset("prohod", section_id, "exclude_servers");
+    }
+    return uci.set("prohod", section_id, "exclude_servers", items);
+  };
+  keptWhilePasting(o);
+
+  const currentExcluded = (map, section_id) => {
+    const found =
+      map && map.root ? map.lookupOption("exclude_servers", section_id) : null;
+    const option = found && found[0] ? found[0] : null;
+    const widget =
+      option && typeof option.getUIElement === "function"
+        ? option.getUIElement(found[1])
+        : null;
+    const value =
+      widget && typeof widget.getValue === "function"
+        ? widget.getValue()
+        : option
+          ? option.formvalue(found[1])
+          : null;
+    const raw =
+      value != null ? value : uci.get("prohod", section_id, "exclude_servers");
+    const list = Array.isArray(raw)
+      ? raw
+      : raw == null || raw === ""
+        ? []
+        : [raw];
+    return list
+      .map((item) => String(item == null ? "" : item).trim())
+      .filter(Boolean);
+  };
+
+  const setExcludedServers = (map, section_id, list) => {
+    const found =
+      map && map.root ? map.lookupOption("exclude_servers", section_id) : null;
+    const option = found && found[0] ? found[0] : null;
+    const widget =
+      option && typeof option.getUIElement === "function"
+        ? option.getUIElement(found[1])
+        : null;
+    if (widget && typeof widget.setValue === "function") {
+      widget.setValue(list);
+      if (typeof option.triggerValidation === "function") {
+        option.triggerValidation(found[1]);
+      }
+    } else if (option) {
+      option.window[section_id] = list;
+    }
+  };
+
+  const remoteServers = {};
+
+  o = section.option(form.DummyValue, "_exclude_servers_picker");
+  o.modalonly = true;
+  o.cfgvalue = function (section_id) {
+    if (arguments.length > 1) {
+      return null;
+    }
+    const map = this.map;
+    const root = E("div", { id: "prohod-exclude-picker-" + section_id });
+    const state = remoteServers[section_id] || {
+      names: [],
+      loaded: false,
+      loading: false,
+      requested: false,
+    };
+    remoteServers[section_id] = state;
+
+    const localEntries = () => {
+      const raw = currentValue(map, section_id, "link");
+      const seen = {};
+      const entries = [];
+      main.sourceLinks({ link: raw }).forEach((link) => {
+        const name = main.linkName(link);
+        const value = name || main.linkHost(link);
+        if (value && !seen[value]) {
+          seen[value] = true;
+          entries.push({ label: name || value, value });
+        }
+      });
+      return entries;
+    };
+
+    const draw = () => {
+      const excluded = currentExcluded(map, section_id);
+      const isSame = (a, b) =>
+        String(a).toLowerCase() === String(b).toLowerCase();
+      const type = currentValue(map, section_id, "type");
+      const local = type === "links" || !state.loaded ? localEntries() : [];
+      const remote = state.names.map((name) => ({ label: name, value: name }));
+      const pool = local.length || type === "links" ? local : remote;
+      const available = pool.filter(
+        (entry) => !excluded.some((item) => isSame(item, entry.value)),
+      );
+
+      const button = (label, onClick) => {
+        const node = E(
+          "button",
+          {
+            type: "button",
+            class: "cbi-button",
+            style: "margin-left: .5rem;",
+          },
+          [label],
+        );
+        node.addEventListener("click", (ev) => {
+          if (ev && typeof ev.preventDefault === "function") {
+            ev.preventDefault();
+          }
+          onClick();
+        });
+        return node;
+      };
+      const row = (label, buttonNode) =>
+        E("div", { style: "margin: .2rem 0;" }, [
+          E("span", {}, [label]),
+          buttonNode,
+        ]);
+
+      const children = [
+        E("div", { style: "margin-bottom: .5rem;" }, [
+          button(_("Load server list"), () => {
+            loadServers();
+          }),
+        ]),
+        E("div", {}, [
+          E("strong", {}, [
+            _("Available in this source: click Exclude to remove a server"),
+          ]),
+        ]),
+      ];
+      if (available.length) {
+        available.forEach((entry) => {
+          children.push(
+            row(
+              entry.label,
+              button(_("Exclude"), () => {
+                const next = currentExcluded(map, section_id);
+                if (!next.some((item) => isSame(item, entry.value))) {
+                  next.push(entry.value);
+                }
+                setExcludedServers(map, section_id, next);
+                draw();
+              }),
+            ),
+          );
+        });
+      } else if (state.loading && !pool.length) {
+        children.push(
+          E("p", { class: "cbi-value-description" }, [
+            _("Loading the server list…"),
+          ]),
+        );
+      } else if (!pool.length) {
+        children.push(
+          E("p", { class: "cbi-value-description" }, [
+            _(
+              "The server list is not loaded yet: press Load server list to fetch or read it from the router cache.",
+            ),
+          ]),
+        );
+      }
+
+      children.push(
+        E("div", { style: "margin-top: .5rem;" }, [
+          E("strong", {}, [
+            _("Excluded servers: click Restore to bring a server back"),
+          ]),
+        ]),
+      );
+      excluded.forEach((item) => {
+        children.push(
+          row(
+            item,
+            button(_("Restore"), () => {
+              const next = currentExcluded(map, section_id).filter(
+                (value) => !isSame(value, item),
+              );
+              setExcludedServers(map, section_id, next);
+              draw();
+            }),
+          ),
+        );
+      });
+      root.replaceChildren(children);
+    };
+
+    const loadServers = () => {
+      if (state.loading) {
+        return Promise.resolve();
+      }
+      const methods = main.ProhodShellMethods;
+      if (!methods || typeof methods.groupCheck !== "function") {
+        state.loaded = true;
+        draw();
+        return Promise.resolve();
+      }
+      state.loading = true;
+      state.requested = true;
+      draw();
+      const item = sourceOf(section_id) || {};
+      const url = String(
+        currentValue(map, section_id, "url") || item.url || "",
+      ).trim();
+      const unwrapped = url ? main.unwrapSubscription(url) : null;
+      const address = unwrapped ? unwrapped.url : url;
+      const preset = currentValue(map, section_id, "user_agent_preset");
+      const agent = main.customAgent(
+        preset,
+        currentValue(map, section_id, "user_agent"),
+      );
+      const headers = currentValue(map, section_id, "header");
+      const done = () => {
+        state.loading = false;
+        draw();
+      };
+      return Promise.resolve(
+        methods.groupCheck({
+          subscriptions: [section_id],
+          include: [],
+          exclude: [],
+          protocols: [],
+          addresses: { [section_id]: address },
+          requests: {
+            [section_id]: main.listRequest(agent, headers, preset),
+          },
+        }),
+      ).then(
+        (response) => {
+          const preview = response && response.success ? response.data : null;
+          state.names =
+            preview && Array.isArray(preview.chosen)
+              ? preview.chosen
+                  .map((name) => String(name == null ? "" : name).trim())
+                  .filter(Boolean)
+              : [];
+          state.loaded = true;
+          done();
+        },
+        () => {
+          state.loaded = true;
+          done();
+        },
+      );
+    };
+
+    draw();
+    const type = currentValue(map, section_id, "type");
+    if (type !== "links" && !state.requested) {
+      loadServers().catch(() => undefined);
+    }
+    return root;
+  };
+  o.parse = function () {
+    return Promise.resolve();
+  };
+
   // links
   o = section.option(
     form.DynamicList,

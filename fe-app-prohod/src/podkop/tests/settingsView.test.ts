@@ -382,6 +382,18 @@ describe('the new DNS settings on the DNS tab', () => {
     expect(field.call('validate', 'settings', '1.1.1.1')).toContain('4');
   });
 
+  it('accepts the empty trailing input row of bootstrap DynamicList and caps only filled servers at 4', () => {
+    const { section } = open();
+    const field = section.lookup('bootstrap_dns_server');
+    field.window.settings = ['77.88.8.8', '77.88.1.1', ''];
+    expect(field.call('validate', 'settings', '')).toBe(true);
+    expect(field.call('validate', 'settings', '77.88.8.8')).toBe(true);
+
+    field.window.settings = ['1.1.1.1', '2.2.2.2', '3.3.3.3', '4.4.4.4', ''];
+    expect(field.call('validate', 'settings', '')).toBe(true);
+    expect(field.call('validate', 'settings', '1.1.1.1')).toBe(true);
+  });
+
   it('validates static hosts lines in both forms with comments and friendly errors', () => {
     const { section } = open();
     const field = section.lookup('static_hosts_text');

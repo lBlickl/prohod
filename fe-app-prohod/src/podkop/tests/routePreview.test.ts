@@ -6,6 +6,7 @@ import {
   ruleMeaningPhrase,
   ruleOverlaps,
   sectionDomainSuffixes,
+  sectionExcludedSuffixes,
   simulateRoute,
   type PreviewSection,
 } from '../routePreview';
@@ -43,6 +44,78 @@ describe('IP, CIDR and domain suffix primitives', () => {
       'example.com',
       'sub.example.com',
     ]);
+  });
+});
+
+describe('rule exclusions (excluded_domains)', () => {
+  it('cleans, deduplicates and validates exclusion suffixes', () => {
+    expect(
+      sectionExcludedSuffixes({
+        name: 'r1',
+        excluded_domains: [
+          ' .Excluded.org ',
+          '.example.com',
+          'EXAMPLE.com',
+          'bad domain',
+          '1.2.3.4',
+        ],
+      }),
+    ).toEqual(['excluded.org', 'example.com']);
+    expect(
+      sectionExcludedSuffixes({ name: 'r1', excluded_domains: 'a.com, b.com' }),
+    ).toEqual(['a.com', 'b.com']);
+  });
+
+  it('bypasses excluded domains and their subdomains, even for ports-only rules', () => {
+    const sections: PreviewSection[] = [
+      {
+        name: 'vpn_rule',
+        enabled: '1',
+        user_domain_list_type: 'text',
+        user_domains_text: 'example.com',
+        ports: ['443'],
+        excluded_domains: ['excluded.org', 'sub.example.com'],
+      },
+      {
+        name: 'ports_only',
+        enabled: '1',
+        ports: ['443'],
+        excluded_domains: ['excluded.org', 'sub.example.com'],
+      },
+    ];
+    const exits = { vpn_rule: 'servers', ports_only: 'servers' };
+    for (const target of [
+      'sub.example.com',
+      'excluded.org',
+      'deep.sub.example.com',
+    ]) {
+      const sim = simulateRoute(sections, exits, { target, port: 443 });
+      expect(sim.winner).toBeNull();
+      expect(sim.rules.every((r) => !r.matched)).toBe(true);
+      expect(sim.rules[0].reason).toContain('exclusions');
+    }
+    const kept = simulateRoute(sections, exits, {
+      target: 'other.example.com',
+      port: 443,
+    });
+    expect(kept.winner).toBe('vpn_rule');
+  });
+
+  it('does not apply domain exclusions to IP targets', () => {
+    const sim = simulateRoute(
+      [
+        {
+          name: 'ports_only',
+          enabled: '1',
+          ports: ['443'],
+          excluded_domains: ['excluded.org', '1.2.3.4'],
+        },
+      ],
+      { ports_only: 'servers' },
+      { target: '1.2.3.4', port: 443 },
+    );
+    expect(sim.winner).toBe('ports_only');
+    expect(sim.rules[0].matched).toBe(true);
   });
 });
 

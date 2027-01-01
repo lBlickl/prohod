@@ -18,6 +18,7 @@ func ruleSetTag(section string, name string, kind string) string {
 
 // buildSectionLists makes the rule sets of a section and the route rule they belong to.
 func (b *builder) buildSectionLists(section *model.Section) error {
+	b.addSectionDomainExclusions(section)
 	if !b.routes(section) {
 		return nil
 	}

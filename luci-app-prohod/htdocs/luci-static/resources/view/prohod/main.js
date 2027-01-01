@@ -13316,6 +13316,19 @@ function sectionDomainSuffixes(s) {
   }
   return out;
 }
+function sectionExcludedSuffixes(s) {
+  const items2 = Array.isArray(s.excluded_domains) ? s.excluded_domains.map((item) => String(item ?? "").trim()) : parseItemsText(String(s.excluded_domains ?? ""));
+  const seen = /* @__PURE__ */ new Set();
+  const out = [];
+  for (const item of items2) {
+    const d = cleanDomain(item).replace(/^\.+/, "").replace(/\.$/, "").toLowerCase();
+    if (isDomainSuffix(d) && !isIPText(d) && !seen.has(d)) {
+      seen.add(d);
+      out.push(d);
+    }
+  }
+  return out;
+}
 function sectionSubnetCIDRs(s) {
   const type = s.user_subnet_list_type ?? "disabled";
   const raw = type === "dynamic" ? Array.isArray(s.user_subnets) ? s.user_subnets.join("\n") : String(s.user_subnets ?? "") : type === "text" ? String(s.user_subnets_text ?? "") : "";
@@ -13473,6 +13486,13 @@ function evaluateSelection(s, target, info) {
       };
     }
     notes.push(_("client IP allowed"));
+  }
+  if (target.domain && domainMatchesSuffix(target.domain, sectionExcludedSuffixes(s))) {
+    return {
+      matched: false,
+      partial: false,
+      reason: _("domain is in the rule exclusions and goes directly")
+    };
   }
   if (!hasAnySelection(info, s)) {
     return {
@@ -14340,6 +14360,7 @@ return baseclass.extend({
   sameRequest,
   saveWindow,
   sectionDomainSuffixes,
+  sectionExcludedSuffixes,
   sectionPortRanges,
   sectionSubnetCIDRs,
   serverDisplayName,

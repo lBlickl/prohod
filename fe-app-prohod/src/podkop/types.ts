@@ -435,6 +435,7 @@ export namespace Prohod {
     user_domain_list_type?: string;
     user_domains?: string[];
     user_domains_text?: string;
+    excluded_domains?: string | string[];
     user_subnet_list_type?: string;
     user_subnets?: string[];
     user_subnets_text?: string;
@@ -483,6 +484,7 @@ export namespace Prohod {
     include_regex?: string | string[];
     exclude_regex?: string | string[];
     exclude_protocols?: string | string[];
+    exclude_servers?: string | string[];
     override_prefix?: string;
     override_suffix?: string;
     override_rename?: string | string[];

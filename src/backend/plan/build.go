@@ -792,6 +792,7 @@ func build(config *model.Config, facts Facts, options Options) (*Result, *builde
 	if err = b.buildExtraDNS(); err != nil {
 		return nil, nil, err
 	}
+	b.buildExcludedDomainsDNS()
 
 	// a DNS rule that sends to a server and was given no condition would take every query,
 	// and so would a rule of the names of the lists that was given no list: every address

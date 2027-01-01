@@ -100,10 +100,13 @@ type Source struct {
 	IncludeRegex     []string
 	ExcludeRegex     []string
 	ExcludeProtocols []string
-	OverridePrefix   string
-	OverrideSuffix   string
-	OverrideRename   []string
-	OverridePatch    string
+	// ExcludeServers are servers of the source left out whole by exact name (any letter
+	// case), address, address:port or whole link; other sources and rows are unaffected.
+	ExcludeServers []string
+	OverridePrefix string
+	OverrideSuffix string
+	OverrideRename []string
+	OverridePatch  string
 }
 
 // Filled tells whether the source names servers: a source the page added and the user has
@@ -446,6 +449,9 @@ type Section struct {
 	CommunityLists     []string
 	UserDomainListType string // disabled, dynamic, text
 	UserDomains        string // the items, a line each: a comment in one of them ends with it
+	// ExcludedDomains are domain suffixes that go directly and are answered by the ordinary
+	// DNS instead of FakeIP, before the lists of the section take them.
+	ExcludedDomains    []string
 	UserDomainsText    string
 	UserSubnetListType string
 	UserSubnets        string
@@ -573,6 +579,7 @@ func Load(parsed *uci.Package) (*Config, error) {
 			CommunityLists:          list(section, "community_lists"),
 			UserDomainListType:      get(section, "user_domain_list_type", "disabled"),
 			UserDomains:             strings.Join(section.List("user_domains"), "\n"),
+			ExcludedDomains:         list(section, "excluded_domains"),
 			UserDomainsText:         section.Get("user_domains_text"),
 			UserSubnetListType:      get(section, "user_subnet_list_type", "disabled"),
 			UserSubnets:             strings.Join(section.List("user_subnets"), "\n"),
@@ -624,6 +631,7 @@ func Load(parsed *uci.Package) (*Config, error) {
 			IncludeRegex:            nonEmpty(words(section, "include_regex")),
 			ExcludeRegex:            nonEmpty(words(section, "exclude_regex")),
 			ExcludeProtocols:        nonEmpty(words(section, "exclude_protocols")),
+			ExcludeServers:          nonEmpty(list(section, "exclude_servers")),
 			OverridePrefix:          section.Get("override_prefix"),
 			OverrideSuffix:          section.Get("override_suffix"),
 			OverrideRename:          nonEmpty(list(section, "override_rename")),

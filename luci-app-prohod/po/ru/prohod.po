@@ -4694,3 +4694,45 @@ msgstr "через серверы (%s)"
 
 msgid "Cannot use this input:"
 msgstr "Не удаётся использовать ввод:"
+
+msgid "An excluded server must be a single line of at most 300 characters"
+msgstr "Исключённый сервер должен быть одной строкой не длиннее 300 символов"
+
+msgid "At most 200 excluded servers"
+msgstr "Можно исключить не более 200 серверов"
+
+msgid "Available in this source: click Exclude to remove a server"
+msgstr "Серверы в источнике: нажмите «Исключить», чтобы убрать сервер"
+
+msgid "Domains in this list (and their subdomains) bypass this rule and go directly, even if they are in the lists above. One domain per item."
+msgstr "Домены из этого списка (и их поддомены) идут напрямую мимо этого правила, даже если они есть в списках выше. Один домен в строке."
+
+msgid "Exclude"
+msgstr "Исключить"
+
+msgid "Excluded servers: click Restore to bring a server back"
+msgstr "Исключённые серверы: нажмите «Вернуть», чтобы вернуть сервер"
+
+msgid "Exclusions"
+msgstr "Исключения"
+
+msgid "Load server list"
+msgstr "Загрузить список серверов"
+
+msgid "Loading the server list…"
+msgstr "Загрузка списка серверов…"
+
+msgid "Restore"
+msgstr "Вернуть"
+
+msgid "Server exclusions"
+msgstr "Исключение серверов"
+
+msgid "Servers excluded from this source are removed from its server list and are never used by Prohod: not connected and not checked. Choose servers below or enter a name, host, or host:port."
+msgstr "Исключённые из этого источника серверы убираются из списка серверов и не используются Prohod: к ним нет подключения и проверки. Выберите серверы ниже или введите имя, адрес или адрес:порт."
+
+msgid "The server list is not loaded yet: press Load server list to fetch or read it from the router cache."
+msgstr "Список серверов ещё не загружен: нажмите «Загрузить список серверов», чтобы скачать его или прочитать из кэша роутера."
+
+msgid "domain is in the rule exclusions and goes directly"
+msgstr "домен в исключениях правила — идёт напрямую"

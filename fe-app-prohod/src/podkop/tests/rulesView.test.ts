@@ -175,6 +175,7 @@ describe('the tabs of the window', () => {
         'user_domain_list_type',
         'user_domains',
         'user_domains_text',
+        'excluded_domains',
         '_domain_links',
         'user_subnet_list_type',
         'user_subnets',
@@ -300,6 +301,62 @@ describe("the user's own lists", () => {
     target.value = 'https://A.example/, b.example // Mine';
     area.emit('change', { target });
     expect(target.value).toBe('a.example, b.example // Mine');
+  });
+});
+
+describe('the domain exclusions of a rule', () => {
+  const window = (rule: Record<string, unknown> = {}) => {
+    const view = loadView('rules.js', {
+      rule1: { '.type': 'section', ...rule },
+    });
+    view.exports.createRulesContent(view.section, [], null, []);
+    return view;
+  };
+
+  it('is always visible on Main and kept, with a clean input', () => {
+    const { form, section } = window();
+    const field = section.lookup('excluded_domains');
+    expect(field.deps).toBeUndefined();
+    expect(field.retain).toBe(true);
+    expect(field.rmempty).toBe(true);
+    expect(field.modalonly).toBe(true);
+
+    const node = new FakeNode('div');
+    (form.DynamicList.prototype as Row).renderWidget = () => node;
+    field.call('renderWidget', 'rule1', 0, []);
+    const target = { value: 'https://Example.COM/x' };
+    node.emit('change', { target });
+    expect(target.value).toBe('example.com');
+  });
+
+  it('validates domains and writes a cleaned, deduplicated list', () => {
+    const { section, uci } = window();
+    const field = section.lookup('excluded_domains');
+    for (const value of ['', '   ', null, 'example.com']) {
+      expect(field.call('validate', 'rule1', value)).toBe(true);
+    }
+    for (const value of [
+      '.example.com',
+      'bad domain',
+      '256.1.1.1',
+      '1.2.3.4',
+    ]) {
+      expect(field.call('validate', 'rule1', value)).not.toBe(true);
+    }
+
+    field.call('write', 'rule1', [
+      'https://Example.com/a',
+      '.Excluded.org',
+      'example.com',
+      'example.com',
+      '   ',
+    ]);
+    expect(uci.values.rule1.excluded_domains).toEqual([
+      'example.com',
+      '.excluded.org',
+    ]);
+    field.call('write', 'rule1', []);
+    expect(uci.values.rule1.excluded_domains).toEqual([]);
   });
 });
 

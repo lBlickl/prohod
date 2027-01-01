@@ -1511,6 +1511,59 @@ function createRulesContent(
     return node;
   };
 
+  o = section.taboption(
+    "main",
+    form.DynamicList,
+    "excluded_domains",
+    _("Exclusions"),
+    _(
+      "Domains in this list (and their subdomains) bypass this rule and go directly, even if they are in the lists above. One domain per item.",
+    ),
+  );
+  o.modalonly = true;
+  o.rmempty = true;
+  o.retain = true;
+  o.placeholder = "example.com";
+  o.validate = function (section_id, value) {
+    if (value == null || String(value).trim() === "") {
+      return true;
+    }
+    const validation = main.validateDomain(main.cleanDomain(value), true);
+    return validation.valid ? true : validation.message;
+  };
+  o.renderWidget = function (section_id, option_index, cfgvalue) {
+    const node = form.DynamicList.prototype.renderWidget.call(
+      this,
+      section_id,
+      option_index,
+      cfgvalue,
+    );
+    node.addEventListener("change", (ev) => {
+      ev.target.value = main.cleanDomain(ev.target.value);
+    });
+    return node;
+  };
+  o.onchange = function (ev, section_id) {
+    const field = fieldOf(this, section_id);
+    if (field) {
+      cleanItems(field);
+    }
+  };
+  o.write = function (section_id, value) {
+    return uci.set(
+      "prohod",
+      section_id,
+      "excluded_domains",
+      Array.from(
+        new Set(
+          L.toArray(value)
+            .map((item) => main.cleanDomain(String(item).trim()))
+            .filter(Boolean),
+        ),
+      ),
+    );
+  };
+
   linksField(
     section,
     "_domain_links",

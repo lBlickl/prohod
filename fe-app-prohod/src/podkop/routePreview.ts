@@ -13,6 +13,7 @@ export interface PreviewSection {
   user_domain_list_type?: string;
   user_domains?: string | string[];
   user_domains_text?: string;
+  excluded_domains?: string | string[];
   user_subnet_list_type?: string;
   user_subnets?: string | string[];
   user_subnets_text?: string;
@@ -122,6 +123,25 @@ export function sectionDomainSuffixes(s: PreviewSection): string[] {
   for (const item of parseItemsText(raw)) {
     const d = cleanDomain(item).replace(/^\./, '').replace(/\.$/, '');
     if (isDomainSuffix(d) && !seen.has(d)) {
+      seen.add(d);
+      out.push(d);
+    }
+  }
+  return out;
+}
+
+export function sectionExcludedSuffixes(s: PreviewSection): string[] {
+  const items = Array.isArray(s.excluded_domains)
+    ? s.excluded_domains.map((item) => String(item ?? '').trim())
+    : parseItemsText(String(s.excluded_domains ?? ''));
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of items) {
+    const d = cleanDomain(item)
+      .replace(/^\.+/, '')
+      .replace(/\.$/, '')
+      .toLowerCase();
+    if (isDomainSuffix(d) && !isIPText(d) && !seen.has(d)) {
       seen.add(d);
       out.push(d);
     }
@@ -371,6 +391,17 @@ function evaluateSelection(
       };
     }
     notes.push(_('client IP allowed'));
+  }
+
+  if (
+    target.domain &&
+    domainMatchesSuffix(target.domain, sectionExcludedSuffixes(s))
+  ) {
+    return {
+      matched: false,
+      partial: false,
+      reason: _('domain is in the rule exclusions and goes directly'),
+    };
   }
 
   if (!hasAnySelection(info, s)) {

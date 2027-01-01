@@ -327,6 +327,22 @@ export class FakeOption {
     return section_id in this.window ? this.window[section_id] : null;
   }
 
+  uiWidgets: Record<
+    string,
+    { getValue: () => unknown; setValue: (value: unknown) => void }
+  > = {};
+
+  getUIElement(section_id: string) {
+    return (this.uiWidgets[section_id] ??= {
+      getValue: () => this.formvalue(section_id),
+      setValue: (value: unknown) => {
+        this.window[section_id] = value;
+      },
+    });
+  }
+
+  triggerValidation(_section_id: string) {}
+
   write(section_id: string, value: unknown) {
     this.map.data.set(this.map.config, section_id, this.option, value);
   }

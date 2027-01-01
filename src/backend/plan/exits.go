@@ -1291,6 +1291,7 @@ func (b *builder) sourceServers(source *model.Source) ([]sourceServer, error) {
 		return nil, E.New("the source ", b.names.SourceText(source.Name), " is of an unknown type \"", source.Type, "\"")
 	}
 	b.tellSource(source)
+	servers = excludeSourceServers(source, servers)
 	b.sourceCache[source.Name] = servers
 	return servers, nil
 }
@@ -1668,6 +1669,13 @@ func (b *builder) buildTunnelSources() {
 			continue
 		}
 		endpoint.set("domain_resolver", tagDNSServer)
+		if len(source.ExcludeServers) > 0 {
+			host, port := outboundHostPort(endpoint)
+			if source.ExcludesServer(source.Name, host, port, "") {
+				b.logOnly("source ", b.names.SourceText(source.Name), ": the tunnel server is left out by exclude_servers")
+				continue
+			}
+		}
 		b.tunnelObjects[tag] = endpoint
 		b.tunnelBaseTag[source.Name] = tag
 		b.tunnelBaseList = append(b.tunnelBaseList, source.Name)
