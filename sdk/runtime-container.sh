@@ -38,8 +38,8 @@ for f in /usr/bin/prohod /etc/init.d/prohod /etc/init.d/prohod-early /etc/config
 	[ -f "$f" ] || fail "missing installed file $f"
 done
 [ -x /usr/bin/prohod ] || fail "/usr/bin/prohod is not executable"
-mode=$(stat -c '%a' /etc/config/prohod)
-[ "$mode" = "600" ] || fail "/etc/config/prohod mode is $mode, expected 600"
+mode=$(ls -ld /etc/config/prohod | awk '{print $1}')
+[ "$mode" = "-rw-------" ] || fail "/etc/config/prohod permissions are $mode, expected -rw------- (0600)"
 main_js=$(find /www /usr/share -type f -path '*/view/prohod/main.js' 2>/dev/null | head -n 1 || true)
 [ -n "$main_js" ] && [ -s "$main_js" ] || fail "LuCI main.js bundle not installed"
 view_dir=$(dirname "$main_js")
