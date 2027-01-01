@@ -55,10 +55,11 @@ export HOME=${HOME:-/builder}
 cd /builder
 
 # feeds base (ca-bundle) and packages (Go); luci too when the page is built
+# SDK's base feed line carries options before the feed name: "src-git --root=package base <url>"
 if [ "$BUILD_LUCI" = "1" ]; then
-	grep -E '^src-git(-full)? (base|packages|luci) ' feeds.conf.default | sed 's/^src-git-full /src-git /' > feeds.conf
+	grep -E '^src-git(-full)?( --root=[^ ]+)* (base|packages|luci) ' feeds.conf.default | sed 's/^src-git-full /src-git /' > feeds.conf
 else
-	grep -E '^src-git(-full)? (base|packages) ' feeds.conf.default | sed 's/^src-git-full /src-git /' > feeds.conf
+	grep -E '^src-git(-full)?( --root=[^ ]+)* (base|packages) ' feeds.conf.default | sed 's/^src-git-full /src-git /' > feeds.conf
 fi
 if [ "$BUILD_LUCI" = "1" ]; then
 	set -- base packages luci
@@ -74,11 +75,12 @@ until ./scripts/feeds update "$@" > /dev/null 2>&1; do
 done
 # Keep Go 1.26 lang/golang replacement: OpenWrt 25.12 SDK's default Go is older than go.mod (go 1.26.0).
 sh "$SRC/sdk/golang-feed.sh"
-# no -p here: restricting to one feed also restricts dependency lookup of feeds install,
-# which then leaves liblua, libucode and libnl-tiny unsymlinked and breaks lucihttp/rpcd-mod-luci
-./scripts/feeds install ca-certificates > /dev/null
+# no -p: core/base libraries live in the base feed (package/ of openwrt.git), and feeds install
+# with -p looks for them in one feed only
 if [ "$BUILD_LUCI" = "1" ]; then
-	./scripts/feeds install luci-base > /dev/null
+	./scripts/feeds install ca-certificates ca-bundle libnl-tiny liblua libucode luci-base rpcd-mod-file > /dev/null
+else
+	./scripts/feeds install ca-certificates ca-bundle > /dev/null
 fi
 
 rm -f .config
