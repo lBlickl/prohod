@@ -22,7 +22,7 @@ func TestBackendPorts(t *testing.T) {
 		yacd      bool
 		want      []string
 	}{
-		{"nothing is taken", []sockets.Listener{on("prohod", 1, "tcp", "127.0.0.42:53"), on("prohod", 1, "tcp", "127.0.0.1:9090"), on("dnsmasq", 2, "udp", "127.0.0.1:53")}, false, nil},
+		{"nothing is taken", []sockets.Listener{on("svoboda", 1, "tcp", "127.0.0.42:53"), on("svoboda", 1, "tcp", "127.0.0.1:9090"), on("dnsmasq", 2, "udp", "127.0.0.1:53")}, false, nil},
 		{"the DNS", []sockets.Listener{on("unbound", 3, "udp", "0.0.0.0:53")}, false, []string{"❌ 127.0.0.42:53 is taken: unbound (pid 3) on 0.0.0.0:53"}},
 		{"the Clash API", []sockets.Listener{on("prometheus", 4, "tcp", "[::]:9090")}, false,
 			[]string{"ℹ️ 127.0.0.1:9090 is taken: prometheus (pid 4) on [::]:9090: the traffic and prohod's page work without it, YACD would not"}},
@@ -33,7 +33,7 @@ func TestBackendPorts(t *testing.T) {
 			[]string{"❌ TCP port 9090 is taken: cockpit (pid 5) on 192.168.1.1:9090: YACD does not open; the traffic and prohod's page work without it"}},
 		{"an address of the LAN without YACD", []sockets.Listener{on("cockpit", 5, "tcp", "192.168.1.1:9090")}, false, nil},
 		{"the same port over UDP", []sockets.Listener{on("game", 6, "udp", "0.0.0.0:9090")}, true, nil},
-		{"prohod itself", []sockets.Listener{on("prohod", 1, "tcp", "0.0.0.0:9090")}, true, nil},
+		{"svoboda itself", []sockets.Listener{on("svoboda", 1, "tcp", "0.0.0.0:9090")}, true, nil},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()

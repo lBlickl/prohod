@@ -184,7 +184,7 @@ func ServeDeadEnd(ctx context.Context, say func(level string, message string)) {
 }
 
 // deadEndHolderHint names foreign processes holding the dead-end address, or nothing when
-// they cannot be found. The daemon runs one binary, so any holder named prohod is itself.
+// they cannot be found. The daemon runs one binary, so any holder named svoboda is itself.
 func deadEndHolderHint(address string) string {
 	addrPort, err := netip.ParseAddrPort(address)
 	if err != nil {
@@ -195,7 +195,7 @@ func deadEndHolderHint(address string) string {
 		return ""
 	}
 	holders := slices.DeleteFunc(slices.Clone(sockets.Holding(listeners, "tcp", addrPort)), func(l sockets.Listener) bool {
-		return l.Program == "prohod" || l.PID == os.Getpid()
+		return l.Program == "svoboda" || l.PID == os.Getpid()
 	})
 	if len(holders) == 0 {
 		return ""

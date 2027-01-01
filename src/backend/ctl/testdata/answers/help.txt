@@ -52,4 +52,4 @@ Commands:
     service_switch_status   State of the timed safe switch from another tunnel service (start/confirm/cancel of service_switch), as JSON: {active, confirmed, left_s, started_at, expires_at, result, message}
     service_switch          Safely switch from another tunnel service: service_switch start [seconds=60] stops Tachyon, applies Prohod and starts a detached timer that restores Tachyon and stops Prohod routing unless service_switch confirm is run in time; service_switch cancel reverts at once. Answers state JSON
     reload                  Apply the settings again and tell what that came to
-    start | stop | restart  The same action of the service /etc/init.d/prohod
+    start | stop | restart  The same action of the service /etc/init.d/svoboda

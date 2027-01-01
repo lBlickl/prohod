@@ -57,7 +57,7 @@ func ctlEnvironment() ctl.Environment {
 		Socket:         api.SocketPath,
 		Paths:          diag.RouterPaths,
 		ConfigDir:      configDir,
-		AutostartPath:  "/etc/rc.d/S99prohod",
+		AutostartPath:  "/etc/rc.d/S99svoboda",
 		ServicePath:    "/etc/init.d/svoboda",
 		CheckLink:      engine.CheckLink,
 		CheckJSON:      engine.CheckJSON,

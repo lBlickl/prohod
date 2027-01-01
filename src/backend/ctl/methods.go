@@ -184,7 +184,7 @@ var Methods = []Method{
 	{Name: "reload", Class: Write, Print: (*Call).reload,
 		Help: "Apply the settings again and tell what that came to"},
 	{Name: "start", Also: []string{"stop", "restart"}, Class: Write, Print: (*Call).serviceAction,
-		Help: "The same action of the service /etc/init.d/prohod"},
+		Help: "The same action of the service /etc/init.d/svoboda"},
 
 	{Name: "run", Class: Read, Bus: runCommand,
 		Help: "A read command the running backend answers itself"},

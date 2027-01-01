@@ -18,7 +18,7 @@ import (
 )
 
 // ownProgram is the name the backend's process has (/proc/<pid>/comm).
-const ownProgram = "prohod"
+const ownProgram = "svoboda"
 
 // procRoot is where /proc is looked for; a test may point it elsewhere.
 var procRoot = "/"

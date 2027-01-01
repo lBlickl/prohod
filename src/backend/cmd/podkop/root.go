@@ -14,8 +14,8 @@ import (
 )
 
 var mainCommand = &cobra.Command{
-	Use:   "prohod",
-	Short: "The backend of prohod: sing-box set up from the settings of prohod (UCI)",
+	Use:   "svoboda",
+	Short: "The backend of svoboda: sing-box set up from the settings of svoboda (UCI)",
 	// the commands of the user interface print what the page reads: cobra adds nothing
 	SilenceUsage:      true,
 	CompletionOptions: cobra.CompletionOptions{DisableDefaultCmd: true},

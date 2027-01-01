@@ -16,8 +16,8 @@ func listenerOf(protocol, addr string, port uint16, pid int, program string) soc
 
 func TestEvaluatePortConflicts(t *testing.T) {
 	listeners := []sockets.Listener{
-		// Our own prohod listeners are not conflicts when we already run.
-		listenerOf("udp", "0.0.0.0", 1602, 100, "prohod"),
+		// Our own svoboda listeners are not conflicts when we already run.
+		listenerOf("udp", "0.0.0.0", 1602, 100, "svoboda"),
 		// Tachyon wildcard sockets take tproxy, dead end and DNS.
 		listenerOf("tcp", "0.0.0.0", 1602, 24085, "tachyon-core"),
 		listenerOf("tcp", "0.0.0.0", 1603, 24085, "tachyon-core"),
@@ -35,7 +35,7 @@ func TestEvaluatePortConflicts(t *testing.T) {
 
 	seenEndpoint := map[string]int{}
 	for _, pc := range report.Ports {
-		require.NotEqual(t, "prohod", pc.Program)
+		require.NotEqual(t, "svoboda", pc.Program)
 		require.NotEqual(t, "dnsmasq", pc.Program)
 		seenEndpoint[pc.Protocol+" "+pc.Endpoint]++
 		require.Contains(t, pc.Holder, "tachyon-core")

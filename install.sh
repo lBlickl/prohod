@@ -489,7 +489,9 @@ if ! has kmod-nft-tproxy || ! has kmod-nf-conntrack-netlink; then
     run apk add kmod-nft-tproxy kmod-nf-conntrack-netlink || die "Could not install required kernel modules from OpenWrt feeds"
 fi
 
-# Carry over settings from an installed Prohod and stop its services before Svoboda starts.
+# Carry over settings from an installed Prohod, stop its services and remove its packages
+# before Svoboda is installed: old prohod and new svoboda ship the same helper paths under
+# /usr/share/prohod, and old prohod's prerm deletes /usr/share/prohod/subscriptions.
 MIGRATED_FROM_PROHOD=0
 if [ -s /etc/config/prohod ] && [ ! -s "$SV_CFG" ]; then
     cp -p /etc/config/prohod "$D/prohod.config" 2>/dev/null || note "WARNING: could not back up /etc/config/prohod under $D"
@@ -509,6 +511,25 @@ for old_init in /etc/init.d/prohod /etc/init.d/prohod-early; do
         "$old_init" disable >/dev/null 2>&1 || true
     fi
 done
+
+OLD_PROHOD_REMOVE=""
+has luci-i18n-prohod-ru && OLD_PROHOD_REMOVE="$OLD_PROHOD_REMOVE luci-i18n-prohod-ru"
+has luci-app-prohod && OLD_PROHOD_REMOVE="$OLD_PROHOD_REMOVE luci-app-prohod"
+has prohod && OLD_PROHOD_REMOVE="$OLD_PROHOD_REMOVE prohod"
+if [ -n "$OLD_PROHOD_REMOVE" ]; then
+    if [ -f /etc/config/prohod ] && [ ! -s "$SV_CFG" ]; then
+        die "Could not copy /etc/config/prohod to /etc/config/svoboda; Prohod packages were not removed"
+    fi
+    cp -p "$SV_CFG" "$D/svoboda.config.keep" 2>/dev/null || true
+    note "Removing old Prohod packages before installing Svoboda:$OLD_PROHOD_REMOVE"
+    # shellcheck disable=SC2086
+    run apk del $OLD_PROHOD_REMOVE || die "apk del failed for old Prohod packages:$OLD_PROHOD_REMOVE"
+    if [ ! -s "$SV_CFG" ] && [ -s "$D/svoboda.config.keep" ]; then
+        cp -p "$D/svoboda.config.keep" "$SV_CFG"
+        chmod 0600 "$SV_CFG"
+        note "Restored /etc/config/svoboda after removal of the old prohod package."
+    fi
+fi
 
 # Install our verified local APK files. apk's signature check is bypassed (--allow-untrusted)
 # ONLY for these local files because custom release APKs are unsigned unless CI signs them;
@@ -543,27 +564,18 @@ rm -rf /tmp/luci-modulecache/ 2>/dev/null
 /etc/init.d/rpcd reload >/dev/null 2>&1 || true
 sync
 
-# Remove old Prohod packages after the new ones are installed and Svoboda config is in place.
-OLD_PROHOD_REMOVE=""
-has luci-app-prohod && OLD_PROHOD_REMOVE="$OLD_PROHOD_REMOVE luci-app-prohod"
-has prohod && OLD_PROHOD_REMOVE="$OLD_PROHOD_REMOVE prohod"
-if [ -n "$OLD_PROHOD_REMOVE" ] && [ -s "$SV_CFG" ] && [ -x /usr/bin/svoboda ]; then
-    cp -p "$SV_CFG" "$D/svoboda.config.keep" 2>/dev/null || true
-    note "Removing old Prohod packages:$OLD_PROHOD_REMOVE"
-    # shellcheck disable=SC2086
-    run apk del $OLD_PROHOD_REMOVE || note "WARNING: removing old prohod packages returned an error; continuing"
+if [ "$MIGRATED_FROM_PROHOD" = 1 ] || [ -n "$OLD_PROHOD_REMOVE" ]; then
     if [ ! -s "$SV_CFG" ] && [ -s "$D/svoboda.config.keep" ]; then
         cp -p "$D/svoboda.config.keep" "$SV_CFG"
         chmod 0600 "$SV_CFG"
-        note "Restored /etc/config/svoboda after removal of the old prohod package."
+        note "Restored /etc/config/svoboda from its saved copy."
     fi
-    # The old package's prerm/postrm may have stopped the daemon or touched firewall/DNS:
-    # put the DNS routing back through the new binary and service.
     /usr/bin/svoboda migrate 2>&1 | logger -t svoboda || true
-    /etc/init.d/svoboda restart >/dev/null 2>&1 || true
+    if /etc/init.d/svoboda running; then /etc/init.d/svoboda restart >/dev/null 2>&1 || true; else /etc/init.d/svoboda start >/dev/null 2>&1 || true; fi
     /usr/bin/svoboda restore_routing >/dev/null 2>&1 || true
     msg "Migration from prohod finished: settings are in /etc/config/svoboda. Package, command and LuCI menu are now Svoboda / svoboda (Services -> Svoboda, admin/services/svoboda, /usr/bin/svoboda)."
 fi
+sync
 
 if [ -x /usr/bin/svoboda ] && /usr/bin/svoboda show_version >/dev/null 2>&1; then
     PV=$(/usr/bin/svoboda show_version 2>/dev/null | head -n 1)

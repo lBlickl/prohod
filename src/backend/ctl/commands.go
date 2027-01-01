@@ -871,7 +871,7 @@ func newest(lines []string) []string {
 // sing-box's own lines there carry what clients tried in failed logins of a mixed proxy:
 // masked here as in the backend's log (engine.MaskLogin).
 func systemLog() []string {
-	system, err := exec.Command("logread", "-e", "prohod").Output()
+	system, err := exec.Command("logread", "-e", "svoboda").Output()
 	if err != nil || len(system) == 0 {
 		return nil
 	}

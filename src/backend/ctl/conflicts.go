@@ -65,7 +65,7 @@ func evaluatePortConflicts(listeners []sockets.Listener, nftLines []string, tach
 	for _, ep := range prohodConflictEndpoints() {
 		target := netip.AddrPortFrom(ep.ip, ep.port)
 		for _, l := range listeners {
-			if l.PID == selfPID || l.Program == "prohod" {
+			if l.PID == selfPID || l.Program == "svoboda" {
 				continue
 			}
 			if !listenerBlocksEndpoint(l, ep) {

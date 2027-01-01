@@ -198,7 +198,7 @@ func podkopPID() int {
 			continue
 		}
 		args := strings.Split(string(cmdline), "\x00")
-		if len(args) > 1 && filepath.Base(args[0]) == "prohod" && slices.Contains(args[1:], "daemon") {
+		if len(args) > 1 && filepath.Base(args[0]) == "svoboda" && slices.Contains(args[1:], "daemon") {
 			return pid
 		}
 	}
