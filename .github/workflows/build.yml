@@ -223,5 +223,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # checkout lives in prohod/, so name repo and target commit explicitly (no git in cwd)
           gh release create "${GITHUB_REF_NAME}" ./release/*.apk ./release/SHA256SUMS ./release/install.sh \
-            --title "Prohod ${GITHUB_REF_NAME#v}" --generate-notes
+            --title "Prohod ${GITHUB_REF_NAME#v}" --generate-notes \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}"
