@@ -127,7 +127,8 @@ if ! make package/prohod/compile -j"$(nproc)" V=s PROHOD_VERSION="$version" PROH
 	exit 1
 fi
 if [ "$BUILD_LUCI" = "1" ]; then
-	if ! make package/luci-app-prohod/compile package/luci-i18n-prohod-ru/compile -j"$(nproc)" V=s PROHOD_VERSION="$version" >> "$OUT/build.log" 2>&1; then
+	# luci-i18n-prohod-ru is a subpackage of luci-app-prohod (luci.mk), built by this one target
+	if ! make package/luci-app-prohod/compile -j"$(nproc)" V=s PROHOD_VERSION="$version" >> "$OUT/build.log" 2>&1; then
 		echo "LUCI BUILD FAILED ($pkgarch)"
 		tail -40 "$OUT/build.log"
 		exit 1
