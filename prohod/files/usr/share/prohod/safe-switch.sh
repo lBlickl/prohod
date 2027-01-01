@@ -80,7 +80,7 @@ do_rollback() {
         exit 0
     fi
     touch "$DONE_FILE"
-    stop_timer
+    rm -f "$PID_FILE"
     restore_previous
     write_state false false "rolled_back" "the switch was not confirmed; the previous tunnel service was started again"
 }
@@ -145,6 +145,7 @@ confirm)
 
 cancel)
     touch "$DONE_FILE"
+    stop_timer
     do_rollback force
     print_state
     ;;
