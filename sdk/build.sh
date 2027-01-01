@@ -74,9 +74,11 @@ until ./scripts/feeds update "$@" > /dev/null 2>&1; do
 done
 # Keep Go 1.26 lang/golang replacement: OpenWrt 25.12 SDK's default Go is older than go.mod (go 1.26.0).
 sh "$SRC/sdk/golang-feed.sh"
-./scripts/feeds install -p base ca-certificates > /dev/null
+# no -p here: restricting to one feed also restricts dependency lookup of feeds install,
+# which then leaves liblua, libucode and libnl-tiny unsymlinked and breaks lucihttp/rpcd-mod-luci
+./scripts/feeds install ca-certificates > /dev/null
 if [ "$BUILD_LUCI" = "1" ]; then
-	./scripts/feeds install -p luci luci-base > /dev/null
+	./scripts/feeds install luci-base > /dev/null
 fi
 
 rm -f .config
