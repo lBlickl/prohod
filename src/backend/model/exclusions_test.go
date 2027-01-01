@@ -11,7 +11,7 @@ import (
 func TestExclusionsLoad(t *testing.T) {
 	t.Parallel()
 	parsed, err := uci.Parse([]byte("config settings 'settings'\n\toption config_version '2'\n" +
-		"\nconfig section 'main'\n\tlist excluded_domains 'example.com'\n\tlist excluded_domains '.sub.example.org'\n" +
+		"\nconfig section 'main'\n\tlist excluded_domains 'example.com'\n\tlist excluded_domains '.sub.example.org'\n\toption excluded_domains_text 'text.example.com, other.example.org // comment'\n" +
 		"\nconfig section 'bare'\n" +
 		"\nconfig source 'own'\n\toption type 'links'\n\tlist link 'vless://u@a.example:443#A'\n\tlist exclude_servers 'USA AI-1'\n\tlist exclude_servers 'b.example:443'\n" +
 		"\nconfig source 'plain'\n\toption type 'links'\n\tlist link 'vless://u@p.example:443#P'\n"))
@@ -19,7 +19,9 @@ func TestExclusionsLoad(t *testing.T) {
 	config, err := Load(parsed)
 	require.NoError(t, err)
 	require.Equal(t, []string{"example.com", ".sub.example.org"}, config.Section("main").ExcludedDomains)
+	require.Equal(t, "text.example.com, other.example.org // comment", config.Section("main").ExcludedDomainsText)
 	require.Nil(t, config.Section("bare").ExcludedDomains)
+	require.Equal(t, "", config.Section("bare").ExcludedDomainsText)
 	require.Equal(t, []string{"USA AI-1", "b.example:443"}, config.Source("own").ExcludeServers)
 	require.Nil(t, config.Source("plain").ExcludeServers)
 }

@@ -12,9 +12,9 @@ import (
 
 // excludedDomains cleans, deduplicates and sorts the suffixes of exclude_domains of a section;
 // items that are no domain suffix are counted in dropped when it is set.
-func excludedDomains(raw []string, dropped *leftOut) []string {
+func excludedDomains(raw []string, text string, dropped *leftOut) []string {
 	clean := func(text string) string { return strings.TrimPrefix(model.CleanDomain(text), ".") }
-	items := parseItems(strings.Join(raw, "\n"), clean, model.IsDomainSuffix, dropped)
+	items := parseItems(strings.Join(raw, "\n")+"\n"+text, clean, model.IsDomainSuffix, dropped)
 	sort.Strings(items)
 	unique := items[:0]
 	for index, item := range items {
@@ -39,11 +39,11 @@ func exclusionsDevicesOK(b *builder, section *model.Section) bool {
 // addSectionDomainExclusions puts the direct route rule of excluded_domains before the route
 // rule of the section's lists, whether or not those lists are routed now.
 func (b *builder) addSectionDomainExclusions(section *model.Section) {
-	if !section.Enabled || len(section.ExcludedDomains) == 0 {
+	if !section.Enabled || (len(section.ExcludedDomains) == 0 && section.ExcludedDomainsText == "") {
 		return
 	}
 	var dropped leftOut
-	domains := excludedDomains(section.ExcludedDomains, &dropped)
+	domains := excludedDomains(section.ExcludedDomains, section.ExcludedDomainsText, &dropped)
 	b.tellLeftOut(notice.Notice{Code: notice.DomainsLeftOut, Section: section.Name, Field: "excluded_domains"},
 		dropped, "no domain", "rule ", b.names.RuleText(section.Name), ", the excluded domains")
 	if len(domains) == 0 || !exclusionsDevicesOK(b, section) {
@@ -67,7 +67,7 @@ func (b *builder) buildExcludedDomainsDNS() {
 		if !exclusionsDevicesOK(b, section) {
 			continue
 		}
-		for _, domain := range excludedDomains(section.ExcludedDomains, nil) {
+		for _, domain := range excludedDomains(section.ExcludedDomains, section.ExcludedDomainsText, nil) {
 			if !seen[domain] {
 				seen[domain] = true
 				allDomains = append(allDomains, domain)

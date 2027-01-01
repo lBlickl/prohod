@@ -101,6 +101,36 @@ describe('rule exclusions (excluded_domains)', () => {
     expect(kept.winner).toBe('vpn_rule');
   });
 
+  it('combines excluded_domains_text with excluded_domains without duplicates', () => {
+    const s: PreviewSection = {
+      name: 'r1',
+      excluded_domains: ['.Excluded.org', '1.2.3.4'],
+      excluded_domains_text:
+        '.Example.COM, sub.example.org // comment\nbad_domain! other.example.org\nhttps://site.example.com/x',
+    };
+    expect(sectionExcludedSuffixes(s)).toEqual([
+      'excluded.org',
+      'example.com',
+      'sub.example.org',
+      'other.example.org',
+      'site.example.com',
+    ]);
+    expect(
+      simulateRoute(
+        [
+          {
+            ...s,
+            enabled: '1',
+            user_domain_list_type: 'text',
+            user_domains_text: 'example.com',
+          },
+        ],
+        { r1: 'servers' },
+        { target: 'deep.sub.example.org', port: 443 },
+      ).winner,
+    ).toBeNull();
+  });
+
   it('does not apply domain exclusions to IP targets', () => {
     const sim = simulateRoute(
       [

@@ -451,15 +451,16 @@ type Section struct {
 	UserDomains        string // the items, a line each: a comment in one of them ends with it
 	// ExcludedDomains are domain suffixes that go directly and are answered by the ordinary
 	// DNS instead of FakeIP, before the lists of the section take them.
-	ExcludedDomains    []string
-	UserDomainsText    string
-	UserSubnetListType string
-	UserSubnets        string
-	UserSubnetsText    string
-	LocalDomainLists   []string
-	LocalSubnetLists   []string
-	RemoteDomainLists  []string
-	RemoteSubnetLists  []string
+	ExcludedDomains     []string
+	ExcludedDomainsText string
+	UserDomainsText     string
+	UserSubnetListType  string
+	UserSubnets         string
+	UserSubnetsText     string
+	LocalDomainLists    []string
+	LocalSubnetLists    []string
+	RemoteDomainLists   []string
+	RemoteSubnetLists   []string
 
 	FullyRoutedIPs []string
 	// Ports ("ports") narrows the rule to these destination ports (canonical strings:
@@ -580,6 +581,7 @@ func Load(parsed *uci.Package) (*Config, error) {
 			UserDomainListType:      get(section, "user_domain_list_type", "disabled"),
 			UserDomains:             strings.Join(section.List("user_domains"), "\n"),
 			ExcludedDomains:         list(section, "excluded_domains"),
+			ExcludedDomainsText:     section.Get("excluded_domains_text"),
 			UserDomainsText:         section.Get("user_domains_text"),
 			UserSubnetListType:      get(section, "user_subnet_list_type", "disabled"),
 			UserSubnets:             strings.Join(section.List("user_subnets"), "\n"),

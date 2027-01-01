@@ -13317,7 +13317,10 @@ function sectionDomainSuffixes(s) {
   return out;
 }
 function sectionExcludedSuffixes(s) {
-  const items2 = Array.isArray(s.excluded_domains) ? s.excluded_domains.map((item) => String(item ?? "").trim()) : parseItemsText(String(s.excluded_domains ?? ""));
+  const items2 = [
+    ...Array.isArray(s.excluded_domains) ? s.excluded_domains.map((item) => String(item ?? "").trim()) : parseItemsText(String(s.excluded_domains ?? "")),
+    ...parseItemsText(String(s.excluded_domains_text ?? ""))
+  ];
   const seen = /* @__PURE__ */ new Set();
   const out = [];
   for (const item of items2) {

@@ -14,6 +14,7 @@ export interface PreviewSection {
   user_domains?: string | string[];
   user_domains_text?: string;
   excluded_domains?: string | string[];
+  excluded_domains_text?: string;
   user_subnet_list_type?: string;
   user_subnets?: string | string[];
   user_subnets_text?: string;
@@ -131,9 +132,12 @@ export function sectionDomainSuffixes(s: PreviewSection): string[] {
 }
 
 export function sectionExcludedSuffixes(s: PreviewSection): string[] {
-  const items = Array.isArray(s.excluded_domains)
-    ? s.excluded_domains.map((item) => String(item ?? '').trim())
-    : parseItemsText(String(s.excluded_domains ?? ''));
+  const items = [
+    ...(Array.isArray(s.excluded_domains)
+      ? s.excluded_domains.map((item) => String(item ?? '').trim())
+      : parseItemsText(String(s.excluded_domains ?? ''))),
+    ...parseItemsText(String(s.excluded_domains_text ?? '')),
+  ];
   const seen = new Set<string>();
   const out: string[] = [];
   for (const item of items) {

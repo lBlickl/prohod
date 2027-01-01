@@ -1564,6 +1564,101 @@ function createRulesContent(
     );
   };
 
+  o = section.taboption(
+    "main",
+    form.TextValue,
+    "excluded_domains_text",
+    _("Exclusions: text list"),
+    _(
+      "Add domains by hand or paste them from a .txt file. Separate with spaces, commas or new lines; // starts a comment. Combined with the list above: all these domains go directly.",
+    ),
+  );
+  o.modalonly = true;
+  o.rmempty = true;
+  o.retain = true;
+  o.rows = 4;
+  o.placeholder = "example.com\nsub.example.org, video.example.com  // comment";
+  o.validate = function (section_id, value) {
+    if (value == null || String(value).trim() === "") {
+      return true;
+    }
+    const tokens = [];
+    for (const rawLine of String(value).split("\n")) {
+      let line = rawLine;
+      let from = 0;
+      for (;;) {
+        const rel = line.indexOf("//", from);
+        if (rel < 0) break;
+        if (rel === 0 || line[rel - 1] !== ":") {
+          line = line.slice(0, rel);
+          break;
+        }
+        from = rel + 2;
+      }
+      for (const token of line.split(/[\s,]+/)) {
+        if (token) tokens.push(token);
+      }
+    }
+    for (const token of tokens) {
+      const validation = main.validateDomain(main.cleanDomain(token), true);
+      if (!validation.valid) {
+        return _("Invalid domain in the exclusions text list:") + " " + token;
+      }
+    }
+    return true;
+  };
+  o.write = function (section_id, value) {
+    const text = String(value || "").trim();
+    if (!text) {
+      return uci.unset("prohod", section_id, "excluded_domains_text");
+    }
+    return uci.set("prohod", section_id, "excluded_domains_text", text);
+  };
+  o.renderWidget = function (section_id, option_index, cfgvalue) {
+    const node = form.TextValue.prototype.renderWidget.call(
+      this,
+      section_id,
+      option_index,
+      cfgvalue,
+    );
+    if (!node || typeof node.appendChild !== "function") {
+      return node;
+    }
+    const fileInput = E("input", {
+      type: "file",
+      accept: ".txt,text/plain",
+      class: "cbi-input-file",
+    });
+    const statusLine = E("span", { class: "cbi-value-description" });
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file || typeof file.text !== "function") return;
+      file.text().then((text) => {
+        const oldText = String(this.formvalue(section_id) || "").trim();
+        const added = String(text || "").trim();
+        const merged = [oldText, added].filter(Boolean).join("\n");
+        const ui = this.getUIElement(section_id);
+        if (ui && typeof ui.setValue === "function") {
+          ui.setValue(merged);
+        }
+        if (typeof this.triggerValidation === "function") {
+          this.triggerValidation(section_id);
+        }
+        statusLine.replaceChildren([
+          _("Added domains from file:") + " " + file.name,
+        ]);
+      });
+    });
+    node.appendChild(
+      E("div", { class: "pdk-exclusions-file" }, [
+        E("em", {}, [_("Add domains from a .txt file:")]),
+        fileInput,
+        statusLine,
+      ]),
+    );
+    return node;
+  };
+
   linksField(
     section,
     "_domain_links",

@@ -176,6 +176,7 @@ describe('the tabs of the window', () => {
         'user_domains',
         'user_domains_text',
         'excluded_domains',
+        'excluded_domains_text',
         '_domain_links',
         'user_subnet_list_type',
         'user_subnets',
@@ -357,6 +358,54 @@ describe('the domain exclusions of a rule', () => {
     ]);
     field.call('write', 'rule1', []);
     expect(uci.values.rule1.excluded_domains).toEqual([]);
+  });
+
+  it('validates the exclusions text list with comments', () => {
+    const { section } = window();
+    const field = section.lookup('excluded_domains_text');
+    expect(field.deps).toBeUndefined();
+    expect(field.retain).toBe(true);
+    expect(field.rmempty).toBe(true);
+    expect(field.modalonly).toBe(true);
+    for (const value of [
+      '',
+      '   ',
+      '// comment',
+      'example.com, sub.example.org // comment\nother.example.org',
+      'https://example.com/a // https://example.com comment',
+    ]) {
+      expect(field.call('validate', 'rule1', value)).toBe(true);
+    }
+    const bad = field.call('validate', 'rule1', 'bad_domain');
+    expect(bad).not.toBe(true);
+    expect(String(bad)).toContain('bad_domain');
+  });
+
+  it('appends domains from a loaded .txt file to the text field', async () => {
+    const { form, section } = window();
+    const field = section.lookup('excluded_domains_text');
+    const area = new FakeNode('div');
+    (form.TextValue.prototype as Row).renderWidget = () => area;
+    field.window.rule1 = 'existing.example';
+    field.call('renderWidget', 'rule1', 0, '');
+    const input = area
+      .querySelectorAll('input')
+      .find((node) => node.attrs.type === 'file') as FakeNode & {
+      files?: unknown[];
+    };
+    expect(input).toBeTruthy();
+    expect(input.attrs.accept).toBe('.txt,text/plain');
+    input.files = [
+      {
+        name: 'domains.txt',
+        text: () => Promise.resolve('one.example, two.example'),
+      },
+    ];
+    input.emit('change');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(String(field.formvalue('rule1'))).toContain('existing.example');
+    expect(String(field.formvalue('rule1'))).toContain('one.example');
+    expect(String(field.formvalue('rule1'))).toContain('two.example');
   });
 });
 

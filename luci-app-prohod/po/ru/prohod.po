@@ -4736,3 +4736,18 @@ msgstr "Список серверов ещё не загружен: нажмит
 
 msgid "domain is in the rule exclusions and goes directly"
 msgstr "домен в исключениях правила — идёт напрямую"
+
+msgid "Add domains by hand or paste them from a .txt file. Separate with spaces, commas or new lines; // starts a comment. Combined with the list above: all these domains go directly."
+msgstr "Добавьте домены вручную или вставьте из файла .txt. Разделяйте пробелами, запятыми или переносами строк; // начинает комментарий. Складывается со списком выше: все эти домены идут напрямую."
+
+msgid "Add domains from a .txt file:"
+msgstr "Добавить домены из .txt файла:"
+
+msgid "Added domains from file:"
+msgstr "Добавлены домены из файла:"
+
+msgid "Exclusions: text list"
+msgstr "Исключения: текстовый список"
+
+msgid "Invalid domain in the exclusions text list:"
+msgstr "Некорректный домен в текстовом списке исключений:"
