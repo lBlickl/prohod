@@ -311,6 +311,7 @@ function mountPage(settings: Record<string, Record<string, unknown>>) {
     bittorrent,
     dashboard,
     diagnostic,
+    backup: { createBackupContent: () => undefined },
   }) as unknown as {
     onCustomTab: AnyFn;
     onSharedTab: AnyFn;
@@ -458,6 +459,7 @@ describe('prohod.js full page with new tabs', () => {
       'vpn',
       'settings',
       'bittorrent',
+      'backup',
       'diagnostic',
       'dashboard',
     ]);

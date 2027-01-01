@@ -56,6 +56,20 @@
     ]
   },
   {
+    "call": "# Last exported settings appear here as well as in a downloaded file",
+    "key": "# Last exported settings appear here as well as in a downloaded file",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:426"
+    ]
+  },
+  {
+    "call": "# Paste Prohod, Podkop 0.7 or Forkop UCI settings here",
+    "key": "# Paste Prohod, Podkop 0.7 or Forkop UCI settings here",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:244"
+    ]
+  },
+  {
     "call": "%: the loss its checks counted",
     "key": "%: the loss its checks counted",
     "places": [
@@ -711,6 +725,13 @@
     ]
   },
   {
+    "call": "A router source file path is required",
+    "key": "A router source file path is required",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:78"
+    ]
+  },
+  {
     "call": "A row cannot connect through its own source",
     "key": "A row cannot connect through its own source",
     "places": [
@@ -1048,6 +1069,13 @@
     ]
   },
   {
+    "call": "and re-applied on the running daemon",
+    "key": "and re-applied on the running daemon",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:178"
+    ]
+  },
+  {
     "call": "Another section is being checked.",
     "key": "Another section is being checked.",
     "places": [
@@ -1094,6 +1122,13 @@
     "key": "Applied in part %s, prohod tries again by itself. %s",
     "places": [
       "src\\podkop\\applyBar.ts:311"
+    ]
+  },
+  {
+    "call": "Applied. Reload the page to see imported settings in the forms (browser cache reload recommended).",
+    "key": "Applied. Reload the page to see imported settings in the forms (browser cache reload recommended).",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:361"
     ]
   },
   {
@@ -1328,6 +1363,27 @@
     ]
   },
   {
+    "call": "Backing up, importing and applying settings…",
+    "key": "Backing up, importing and applying settings…",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:355"
+    ]
+  },
+  {
+    "call": "Backup",
+    "key": "Backup",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:553"
+    ]
+  },
+  {
+    "call": "Backup of previous settings on router",
+    "key": "Backup of previous settings on router",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:183"
+    ]
+  },
+  {
     "call": "Balance",
     "key": "Balance",
     "places": [
@@ -1375,8 +1431,8 @@
     "key": "BitTorrent",
     "places": [
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\bittorrent.js:21",
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:534",
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:667",
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:537",
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:684",
       "src\\podkop\\tabs\\dashboard\\partials\\renderStatus.ts:46"
     ]
   },
@@ -1588,6 +1644,7 @@
     "call": "Cancel",
     "key": "Cancel",
     "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:331",
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\source.js:1067",
       "src\\podkop\\tabs\\dashboard\\initController.ts:329",
       "src\\podkop\\tabs\\dashboard\\partials\\renderSections.ts:252"
@@ -1646,6 +1703,13 @@
     ]
   },
   {
+    "call": "Check preview",
+    "key": "Check preview",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:504"
+    ]
+  },
+  {
     "call": "Check problem servers",
     "key": "Check problem servers",
     "places": [
@@ -1694,6 +1758,13 @@
     "places": [
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\source.js:647",
       "src\\podkop\\tabs\\dashboard\\helpers\\serverView.ts:170"
+    ]
+  },
+  {
+    "call": "Checking settings (preview only, nothing written)…",
+    "key": "Checking settings (preview only, nothing written)…",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:291"
     ]
   },
   {
@@ -1848,7 +1919,14 @@
     "call": "Configuration for Prohod service",
     "key": "Configuration for Prohod service",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:390"
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:393"
+    ]
+  },
+  {
+    "call": "Confirm import and apply",
+    "key": "Confirm import and apply",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:316"
     ]
   },
   {
@@ -1922,6 +2000,13 @@
     ]
   },
   {
+    "call": "Conversion notes and items to review:",
+    "key": "Conversion notes and items to review:",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:189"
+    ]
+  },
+  {
     "call": "Copied",
     "key": "Copied",
     "places": [
@@ -1978,6 +2063,13 @@
     "key": "Credentials",
     "places": [
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\servers.js:1131"
+    ]
+  },
+  {
+    "call": "Current Prohod settings will be replaced. A backup is saved on the router; if the backend refuses or fails to apply the new settings, the previous settings are restored automatically.",
+    "key": "Current Prohod settings will be replaced. A backup is saved on the router; if the backend refuses or fails to apply the new settings, the previous settings are restored automatically.",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:319"
     ]
   },
   {
@@ -2040,7 +2132,7 @@
     "call": "Dashboard",
     "key": "Dashboard",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:566"
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:583"
     ]
   },
   {
@@ -2132,7 +2224,7 @@
     "call": "Diagnostics",
     "key": "Diagnostics",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:550",
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:567",
       "src\\podkop\\tabs\\dashboard\\partials\\renderStatus.ts:48"
     ]
   },
@@ -2307,8 +2399,9 @@
     "call": "DNS rules",
     "key": "DNS rules",
     "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:170",
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\dnsrules.js:297",
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:464"
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:467"
     ]
   },
   {
@@ -2521,6 +2614,13 @@
     ]
   },
   {
+    "call": "Downloads the exact committed /etc/config/prohod file. It contains all keys and secrets — do not share it publicly.",
+    "key": "Downloads the exact committed /etc/config/prohod file. It contains all keys and secrets — do not share it publicly.",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:462"
+    ]
+  },
+  {
     "call": "Dynamic List",
     "key": "Dynamic List",
     "places": [
@@ -2555,6 +2655,13 @@
     "key": "Empty rows of the DNS servers left out: {count}.",
     "places": [
       "src\\podkop\\noticeTexts.ts:126"
+    ]
+  },
+  {
+    "call": "Empty RPC answer",
+    "key": "Empty RPC answer",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:23"
     ]
   },
   {
@@ -2825,6 +2932,27 @@
     ]
   },
   {
+    "call": "Export and download settings",
+    "key": "Export and download settings",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:473"
+    ]
+  },
+  {
+    "call": "Export current Prohod settings",
+    "key": "Export current Prohod settings",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:460"
+    ]
+  },
+  {
+    "call": "Exported settings contain keys, passwords and subscription tokens. Store the file safely:",
+    "key": "Exported settings contain keys, passwords and subscription tokens. Store the file safely:",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:388"
+    ]
+  },
+  {
     "call": "External domain or IP override (used for links only)",
     "key": "External domain or IP override (used for links only)",
     "places": [
@@ -2871,6 +2999,13 @@
     ]
   },
   {
+    "call": "Failed to export settings (code",
+    "key": "Failed to export settings (code",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:129"
+    ]
+  },
+  {
     "call": "FakeIP checks",
     "key": "FakeIP checks",
     "places": [
@@ -2881,7 +3016,7 @@
     "call": "Fallback",
     "key": "Fallback",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:706",
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:723",
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\rules.js:990"
     ]
   },
@@ -2968,6 +3103,13 @@
     "key": "Fastest: the lowest delay. Avoiding loss: delay and packet loss together. Balance: the devices are spread over the best servers, and each keeps its own. Loss checks download 50–65 MB a day per rule (every 30 minutes): mind a data cap",
     "places": [
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\rules.js:1424"
+    ]
+  },
+  {
+    "call": "File loaded into the editor:",
+    "key": "File loaded into the editor:",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:268"
     ]
   },
   {
@@ -3059,6 +3201,13 @@
     "key": "For mixed/http/socks/trusttunnel/mieru this is the exact login: A-Za-z0-9_.@- (1-64). For vless/vmess/uuid and password protocols a display name is fine; the backend derives a safe account name from it. Empty defaults to the section name.",
     "places": [
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\servers.js:1198"
+    ]
+  },
+  {
+    "call": "Format",
+    "key": "Format",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:148"
     ]
   },
   {
@@ -3313,6 +3462,42 @@
     "key": "If the server does not answer, it is tried through another server of yours, whose operator can see the address of this one.",
     "places": [
       "src\\podkop\\tabs\\dashboard\\helpers\\verdictText.ts:105"
+    ]
+  },
+  {
+    "call": "Import and apply",
+    "key": "Import and apply",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:344",
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:513"
+    ]
+  },
+  {
+    "call": "Import applied successfully",
+    "key": "Import applied successfully",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:144"
+    ]
+  },
+  {
+    "call": "Import settings from another configuration",
+    "key": "Import settings from another configuration",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:478"
+    ]
+  },
+  {
+    "call": "Import these converted settings from /etc/config/podkop into Prohod now? The original file stays untouched and the current Prohod settings are backed up.",
+    "key": "Import these converted settings from /etc/config/podkop into Prohod now? The original file stays untouched and the current Prohod settings are backed up.",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:446"
+    ]
+  },
+  {
+    "call": "Import was not applied",
+    "key": "Import was not applied",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:146"
     ]
   },
   {
@@ -4278,6 +4463,13 @@
     ]
   },
   {
+    "call": "Migrate from /etc/config/podkop on router",
+    "key": "Migrate from /etc/config/podkop on router",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:518"
+    ]
+  },
+  {
     "call": "missing method and password",
     "key": "missing method and password",
     "places": [
@@ -4921,6 +5113,13 @@
     "places": [
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\rules.js:1031",
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\rules.js:1415"
+    ]
+  },
+  {
+    "call": "No summary in the answer",
+    "key": "No summary in the answer",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:140"
     ]
   },
   {
@@ -5645,6 +5844,13 @@
     ]
   },
   {
+    "call": "Paste or load a configuration to import first",
+    "key": "Paste or load a configuration to import first",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:83"
+    ]
+  },
+  {
     "call": "Paste the WireGuard or AmneziaWG .conf file ([Interface] and [Peer]). DNS lines are ignored (prohod manages DNS itself); PreUp/PostUp/PreDown/PostDown script hooks are refused",
     "key": "Paste the WireGuard or AmneziaWG .conf file ([Interface] and [Peer]). DNS lines are ignored (prohod manages DNS itself); PreUp/PostUp/PreDown/PostDown script hooks are refused",
     "places": [
@@ -5781,10 +5987,24 @@
     ]
   },
   {
+    "call": "Preview passed — settings were not changed",
+    "key": "Preview passed — settings were not changed",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:145"
+    ]
+  },
+  {
     "call": "Previous mode of Hysteria2",
     "key": "Previous mode of Hysteria2",
     "places": [
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\settings.js:1326"
+    ]
+  },
+  {
+    "call": "Previous settings were restored automatically",
+    "key": "Previous settings were restored automatically",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:176"
     ]
   },
   {
@@ -6005,7 +6225,7 @@
     "call": "Prohod Settings",
     "key": "Prohod Settings",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:389"
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:392"
     ]
   },
   {
@@ -6128,10 +6348,31 @@
     ]
   },
   {
+    "call": "Reading /etc/config/podkop on the router (preview only)…",
+    "key": "Reading /etc/config/podkop on the router (preview only)…",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:434"
+    ]
+  },
+  {
+    "call": "Reading current settings…",
+    "key": "Reading current settings…",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:382"
+    ]
+  },
+  {
     "call": "Ready",
     "key": "Ready",
     "places": [
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\source.js:1147"
+    ]
+  },
+  {
+    "call": "Ready. Export a backup or paste/load a configuration to check it first.",
+    "key": "Ready. Export a backup or paste/load a configuration to check it first.",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:224"
     ]
   },
   {
@@ -6223,6 +6464,13 @@
     "key": "Reload links",
     "places": [
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\servers.js:381"
+    ]
+  },
+  {
+    "call": "Reload page",
+    "key": "Reload page",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:372"
     ]
   },
   {
@@ -6412,8 +6660,9 @@
     "call": "Rules",
     "key": "Rules",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:439",
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:645",
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:151",
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:442",
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:662",
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\rules.js:979"
     ]
   },
@@ -6478,6 +6727,27 @@
     "key": "rules: Prohod domain/list rules apply to matched names, unmatched go to fallback (routing_section) or direct. direct: all client traffic goes direct. section: all client traffic goes to one rule's servers.",
     "places": [
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\servers.js:1041"
+    ]
+  },
+  {
+    "call": "Run Check preview for the current text and format before importing. Nothing was changed.",
+    "key": "Run Check preview for the current text and format before importing. Nothing was changed.",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:112"
+    ]
+  },
+  {
+    "call": "run Check preview next.",
+    "key": "run Check preview next.",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:271"
+    ]
+  },
+  {
+    "call": "Run Check preview on this exact text and format first. Nothing was changed.",
+    "key": "Run Check preview on this exact text and format first. Nothing was changed.",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:304"
     ]
   },
   {
@@ -6589,7 +6859,7 @@
     "call": "Send names matching chosen domains to specific DNS servers without adding a traffic routing rule.",
     "key": "Send names matching chosen domains to specific DNS servers without adding a traffic routing rule.",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:465"
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:468"
     ]
   },
   {
@@ -6702,12 +6972,19 @@
     ]
   },
   {
+    "call": "Server rows",
+    "key": "Server rows",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:168"
+    ]
+  },
+  {
     "call": "Servers",
     "key": "Servers",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:399",
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:642",
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:706",
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:402",
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:659",
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:723",
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\rules.js:988",
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\rules.js:1018",
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\source.js:1328",
@@ -6832,8 +7109,8 @@
     "call": "Settings",
     "key": "Settings",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:516",
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:668"
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:519",
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:685"
     ]
   },
   {
@@ -6984,7 +7261,7 @@
     "call": "Some rows of the rules cannot be used",
     "key": "Some rows of the rules cannot be used",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:698"
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:715"
     ]
   },
   {
@@ -7002,10 +7279,24 @@
     ]
   },
   {
+    "call": "Source format:",
+    "key": "Source format:",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:485"
+    ]
+  },
+  {
     "call": "Source Network Interface",
     "key": "Source Network Interface",
     "places": [
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\settings.js:766"
+    ]
+  },
+  {
+    "call": "Sources",
+    "key": "Sources",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:160"
     ]
   },
   {
@@ -7130,7 +7421,7 @@
     "call": "Subscriptions, links of servers and interfaces. The rules take their servers from here. Drag ☰ to put them in the order you like: it changes nothing else.",
     "key": "Subscriptions, links of servers and interfaces. The rules take their servers from here. Drag ☰ to put them in the order you like: it changes nothing else.",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:400"
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:403"
     ]
   },
   {
@@ -7152,6 +7443,13 @@
     "key": "Supported",
     "places": [
       "src\\validators\\validateProxyUrl.ts:67"
+    ]
+  },
+  {
+    "call": "Supported: Prohod/podkop-experimental format 2, Podkop 0.7, and Forkop 2.0 (common sections). Forkop conversion notes list what was simplified or skipped. Import always makes a backup; a failed apply rolls back automatically.",
+    "key": "Supported: Prohod/podkop-experimental format 2, Podkop 0.7, and Forkop 2.0 (common sections). Forkop conversion notes list what was simplified or skipped. Import always makes a backup; a failed apply rolls back automatically.",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:480"
     ]
   },
   {
@@ -7336,6 +7634,13 @@
     "key": "The answer of the provider to this User-Agent has no servers. In Ask as, choose another app or prohod",
     "places": [
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\source.js:255"
+    ]
+  },
+  {
+    "call": "The backend gave no JSON answer for the import call",
+    "key": "The backend gave no JSON answer for the import call",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:38"
     ]
   },
   {
@@ -7633,6 +7938,13 @@
     ]
   },
   {
+    "call": "The exported settings file is empty",
+    "key": "The exported settings file is empty",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:133"
+    ]
+  },
+  {
     "call": "the fastest first",
     "key": "the fastest first",
     "places": [
@@ -7714,6 +8026,13 @@
     "key": "The http(s) address your provider gave for apps (it is a secret: prohod masks it), or a path to a file on the router inside /etc/prohod/ or /etc/subscriptions/ (links, Clash YAML, sing-box/Xray JSON or SIP008). A local file is re-read within about 15 seconds after its size or modification time changes; if a read fails, the last good list stays in use",
     "places": [
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\source.js:1506"
+    ]
+  },
+  {
+    "call": "The import answer is not valid JSON:",
+    "key": "The import answer is not valid JSON:",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:46"
     ]
   },
   {
@@ -8717,7 +9036,7 @@
     "call": "The settings are not saved. These rows connect through a source that cannot be used:",
     "key": "The settings are not saved. These rows connect through a source that cannot be used:",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:699"
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:716"
     ]
   },
   {
@@ -9358,9 +9677,9 @@
     "call": "Tunnels",
     "key": "Tunnels",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:419",
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:429",
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:642",
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:422",
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:432",
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:659",
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\tunnels.js:135"
     ]
   },
@@ -9493,6 +9812,13 @@
     "key": "Unexpected answer of prohod server_links",
     "places": [
       "src\\podkop\\serverLinksView.ts:195"
+    ]
+  },
+  {
+    "call": "Unexpected JSON shape in the import answer",
+    "key": "Unexpected JSON shape in the import answer",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:51"
     ]
   },
   {
@@ -9672,7 +9998,7 @@
     "call": "Users of the in-router VPN servers and their optional per-client routing.",
     "key": "Users of the in-router VPN servers and their optional per-client routing.",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:497"
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:500"
     ]
   },
   {
@@ -9801,7 +10127,7 @@
     "call": "VPN",
     "key": "VPN",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:510"
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:513"
     ]
   },
   {
@@ -9815,7 +10141,7 @@
     "call": "VPN clients",
     "key": "VPN clients",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:496"
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:499"
     ]
   },
   {
@@ -9829,14 +10155,15 @@
     "call": "VPN servers",
     "key": "VPN servers",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:481"
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:172",
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:484"
     ]
   },
   {
     "call": "VPN servers running on this router that remote clients connect to.",
     "key": "VPN servers running on this router that remote clients connect to.",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:482"
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:485"
     ]
   },
   {
@@ -9879,6 +10206,14 @@
     "key": "Warning: Russia inside can only be used with %s. %s already in Russia inside and have been removed from selection.",
     "places": [
       "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\rules.js:1129"
+    ]
+  },
+  {
+    "call": "was",
+    "key": "was",
+    "places": [
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:155",
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\backup.js:164"
     ]
   },
   {
@@ -9948,7 +10283,7 @@
     "call": "Which sites go through which servers. When a site is in several rules, the upper one works. Drag ☰ to change the order. The server in use is shown on the dashboard.",
     "key": "Which sites go through which servers. When a site is in several rules, the upper one works. Drag ☰ to change the order. The server in use is shown on the dashboard.",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:440"
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:443"
     ]
   },
   {
@@ -9962,7 +10297,7 @@
     "call": "WireGuard and AmneziaWG tunnels from .conf profiles. Add a tunnel to a rule's servers like a subscription, or connect one tunnel through another in its settings.",
     "key": "WireGuard and AmneziaWG tunnels from .conf profiles. Add a tunnel to a rule's servers like a subscription, or connect one tunnel through another in its settings.",
     "places": [
-      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:420"
+      "..\\luci-app-prohod\\htdocs\\luci-static\\resources\\view\\prohod\\prohod.js:423"
     ]
   },
   {

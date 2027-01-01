@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROHOD\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 10:27+0400\n"
-"PO-Revision-Date: 2027-01-01 10:27+0400\n"
+"POT-Creation-Date: 2027-01-01 10:56+0400\n"
+"PO-Revision-Date: 2027-01-01 10:56+0400\n"
 "Last-Translator: Prohod Builder\n"
 "Language-Team: none\n"
 "Language: ru\n"
@@ -40,6 +40,12 @@ msgstr "{names} — сервер ShadowTLS: сам по себе он трафи
 
 msgid "{names}: a part of the link is not used: {1}."
 msgstr "{names}: часть ссылки не используется: {1}."
+
+msgid "# Last exported settings appear here as well as in a downloaded file"
+msgstr ""
+
+msgid "# Paste Prohod, Podkop 0.7 or Forkop UCI settings here"
+msgstr ""
 
 msgid "%: the loss its checks counted"
 msgstr "%: потери, насчитанные проверками сервера"
@@ -314,6 +320,9 @@ msgstr ""
 msgid "A route section with servers (not Direct or Block only). Its selector outbound carries the queries of the DNS servers above"
 msgstr ""
 
+msgid "A router source file path is required"
+msgstr ""
+
 msgid "A row cannot connect through its own source"
 msgstr "Строка не может подключаться через свой же источник"
 
@@ -455,6 +464,9 @@ msgstr ""
 msgid "An outbound of sing-box is expected: {\"type\": \"vless\", …}"
 msgstr "Нужен outbound sing-box: {\"type\": \"vless\", …}"
 
+msgid "and re-applied on the running daemon"
+msgstr ""
+
 msgid "Another section is being checked."
 msgstr "Сейчас проверяется другая секция."
 
@@ -475,6 +487,9 @@ msgstr "Применено %s: %s"
 
 msgid "Applied in part %s, prohod tries again by itself. %s"
 msgstr "Применено не полностью %s, prohod сам попробует ещё раз. %s"
+
+msgid "Applied. Reload the page to see imported settings in the forms (browser cache reload recommended)."
+msgstr ""
 
 msgid "Apply"
 msgstr "Применить"
@@ -571,6 +586,15 @@ msgstr "Доступные действия"
 
 msgid "Back to automatic choice"
 msgstr "Вернуть автовыбор"
+
+msgid "Backing up, importing and applying settings…"
+msgstr ""
+
+msgid "Backup"
+msgstr ""
+
+msgid "Backup of previous settings on router"
+msgstr ""
 
 msgid "Balance"
 msgstr "Балансировка"
@@ -701,6 +725,9 @@ msgstr "Изменилось при переносе настроек прежн
 msgid "Changes saved but not applied: %d"
 msgstr "Изменения сохранены, но не применены: %d"
 
+msgid "Check preview"
+msgstr ""
+
 msgid "Check problem servers"
 msgstr "Проверить проблемные"
 
@@ -721,6 +748,9 @@ msgstr "Проверено только что"
 
 msgid "Checking now…"
 msgstr "Идёт проверка…"
+
+msgid "Checking settings (preview only, nothing written)…"
+msgstr ""
 
 msgid "Checking the servers"
 msgstr "Серверы проверяются"
@@ -785,6 +815,9 @@ msgstr "Списки сообщества"
 msgid "Configuration for Prohod service"
 msgstr "Настройки сервиса Prohod"
 
+msgid "Confirm import and apply"
+msgstr ""
+
 msgid "Connect through"
 msgstr ""
 
@@ -815,6 +848,9 @@ msgstr "Соединения идут напрямую, как задано в �
 msgid "Connections to this server will go through %s, whose operator will see the address of this server."
 msgstr "Подключения к этому серверу пойдут через %s, и его владелец увидит адрес этого сервера."
 
+msgid "Conversion notes and items to review:"
+msgstr ""
+
 msgid "Copied"
 msgstr "Скопировано"
 
@@ -837,6 +873,9 @@ msgid "Count again"
 msgstr "Считать заново"
 
 msgid "Credentials"
+msgstr ""
+
+msgid "Current Prohod settings will be replaced. A backup is saved on the router; if the backend refuses or fails to apply the new settings, the previous settings are restored automatically."
 msgstr ""
 
 msgid "Custom certificate path"
@@ -1061,6 +1100,9 @@ msgstr "Скачать список сейчас. Если не получитс
 msgid "Downloaded after Save & Apply"
 msgstr "Загрузится после «Сохранить и применить»"
 
+msgid "Downloads the exact committed /etc/config/prohod file. It contains all keys and secrets — do not share it publicly."
+msgstr ""
+
 msgid "Dynamic List"
 msgstr "Динамический список"
 
@@ -1075,6 +1117,9 @@ msgstr ""
 
 msgid "Empty rows of the DNS servers left out: {count}."
 msgstr "Не взято пустых строк DNS-серверов: {count}."
+
+msgid "Empty RPC answer"
+msgstr ""
 
 msgid "Empty: the name in the settings"
 msgstr "Пусто: внутреннее имя правила, например main"
@@ -1187,6 +1232,15 @@ msgstr ""
 msgid "Expired on %s (%s)"
 msgstr "Срок истёк %s (%s)"
 
+msgid "Export and download settings"
+msgstr ""
+
+msgid "Export current Prohod settings"
+msgstr ""
+
+msgid "Exported settings contain keys, passwords and subscription tokens. Store the file safely:"
+msgstr ""
+
 msgid "External domain or IP override (used for links only)"
 msgstr ""
 
@@ -1201,6 +1255,9 @@ msgstr "Дополнительные заголовки: %s"
 
 msgid "Failed to execute!"
 msgstr "Не удалось выполнить!"
+
+msgid "Failed to export settings (code"
+msgstr ""
 
 msgid "FakeIP checks"
 msgstr "Проверка FakeIP"
@@ -1241,6 +1298,9 @@ msgstr "Самый быстрый с учётом потерь"
 msgid "Fastest: the lowest delay. Avoiding loss: delay and packet loss together. Balance: the devices are spread over the best servers, and each keeps its own. Loss checks download 50–65 MB a day per rule (every 30 minutes): mind a data cap"
 msgstr "Самый быстрый: наименьшая задержка. С учётом потерь: задержка и потери пакетов вместе. Балансировка: устройства распределяются между лучшими серверами, каждое остаётся на своём. Проверка потерь скачивает 50–65 МБ в сутки на правило (раз в 30 минут) — учтите это при лимите трафика"
 
+msgid "File loaded into the editor:"
+msgstr ""
+
 msgid "Filter mode"
 msgstr ""
 
@@ -1278,6 +1338,9 @@ msgid "For HTTP/3 alone: Disable QUIC in the settings (for all rules)."
 msgstr "Только для HTTP/3: «Отключить QUIC» в настройках (для всех правил)."
 
 msgid "For mixed/http/socks/trusttunnel/mieru this is the exact login: A-Za-z0-9_.@- (1-64). For vless/vmess/uuid and password protocols a display name is fine; the backend derives a safe account name from it. Empty defaults to the section name."
+msgstr ""
+
+msgid "Format"
 msgstr ""
 
 msgid "Found a mask: %s"
@@ -1387,6 +1450,21 @@ msgstr "Если это не поможет, выключите правило �
 
 msgid "If the server does not answer, it is tried through another server of yours, whose operator can see the address of this one."
 msgstr "Если сервер не ответит, он будет проверен через другой ваш сервер — его владелец сможет увидеть адрес этого."
+
+msgid "Import and apply"
+msgstr ""
+
+msgid "Import applied successfully"
+msgstr ""
+
+msgid "Import settings from another configuration"
+msgstr ""
+
+msgid "Import these converted settings from /etc/config/podkop into Prohod now? The original file stays untouched and the current Prohod settings are backed up."
+msgstr ""
+
+msgid "Import was not applied"
+msgstr ""
 
 msgid "In all"
 msgstr "Всего"
@@ -1787,6 +1865,9 @@ msgstr ""
 msgid "mieru:// must be followed by base64 of the client config"
 msgstr ""
 
+msgid "Migrate from /etc/config/podkop on router"
+msgstr ""
+
 msgid "missing method and password"
 msgstr "нет метода и пароля"
 
@@ -2056,6 +2137,9 @@ msgstr "серверов сейчас нет: соединения правил�
 
 msgid "No servers: the rule does nothing"
 msgstr "Нет серверов: правило не действует"
+
+msgid "No summary in the answer"
+msgstr ""
 
 msgid "no TLS"
 msgstr "нет TLS"
@@ -2354,6 +2438,9 @@ msgstr "Мимо prohod"
 msgid "Past prohod (default)"
 msgstr "Мимо prohod (по умолчанию)"
 
+msgid "Paste or load a configuration to import first"
+msgstr ""
+
 msgid "Paste the WireGuard or AmneziaWG .conf file ([Interface] and [Peer]). DNS lines are ignored (prohod manages DNS itself); PreUp/PostUp/PreDown/PostDown script hooks are refused"
 msgstr ""
 
@@ -2408,8 +2495,14 @@ msgstr ""
 msgid "preliminary: too few probes yet"
 msgstr "предварительно: проб пока мало"
 
+msgid "Preview passed — settings were not changed"
+msgstr ""
+
 msgid "Previous mode of Hysteria2"
 msgstr "Прежний режим Hysteria2"
+
+msgid "Previous settings were restored automatically"
+msgstr ""
 
 msgid "Profile"
 msgstr ""
@@ -2552,8 +2645,17 @@ msgstr ""
 msgid "Reach DNS through a route section"
 msgstr ""
 
+msgid "Reading /etc/config/podkop on the router (preview only)…"
+msgstr ""
+
+msgid "Reading current settings…"
+msgstr ""
+
 msgid "Ready"
 msgstr "Готов"
+
+msgid "Ready. Export a backup or paste/load a configuration to check it first."
+msgstr ""
 
 msgid "Reality (recommended for VLESS)"
 msgstr ""
@@ -2592,6 +2694,9 @@ msgid "Regional options cannot be used together"
 msgstr "Нельзя использовать несколько региональных опций одновременно"
 
 msgid "Reload links"
+msgstr ""
+
+msgid "Reload page"
 msgstr ""
 
 msgid "Reload without the cache"
@@ -2702,6 +2807,15 @@ msgstr "Правила прокси существуют"
 msgid "rules: Prohod domain/list rules apply to matched names, unmatched go to fallback (routing_section) or direct. direct: all client traffic goes direct. section: all client traffic goes to one rule's servers."
 msgstr ""
 
+msgid "Run Check preview for the current text and format before importing. Nothing was changed."
+msgstr ""
+
+msgid "run Check preview next."
+msgstr ""
+
+msgid "Run Check preview on this exact text and format first. Nothing was changed."
+msgstr ""
+
 msgid "Run Diagnostic"
 msgstr "Запустить диагностику"
 
@@ -2794,6 +2908,9 @@ msgstr "Ссылок на серверы: %d"
 
 msgid "Server links: %d (%s)"
 msgstr "Ссылок на серверы: %d (%s)"
+
+msgid "Server rows"
+msgstr ""
 
 msgid "Servers"
 msgstr "Серверы"
@@ -2918,8 +3035,14 @@ msgstr "Источник"
 msgid "source deleted"
 msgstr "источник удалён"
 
+msgid "Source format:"
+msgstr ""
+
 msgid "Source Network Interface"
 msgstr "Сетевой интерфейс источника"
+
+msgid "Sources"
+msgstr ""
 
 msgid "Specify a local IP address to be excluded from routing"
 msgstr "Укажите локальный IP-адрес, который следует исключить из маршрутизации."
@@ -2980,6 +3103,9 @@ msgstr "Поддержка"
 
 msgid "Supported"
 msgstr "Поддерживаются"
+
+msgid "Supported: Prohod/podkop-experimental format 2, Podkop 0.7, and Forkop 2.0 (common sections). Forkop conversion notes list what was simplified or skipped. Import always makes a backup; a failed apply rolls back automatically."
+msgstr ""
 
 msgid "System information"
 msgstr "Системная информация"
@@ -3058,6 +3184,9 @@ msgstr "В ответе провайдера нет серверов"
 
 msgid "The answer of the provider to this User-Agent has no servers. In Ask as, choose another app or prohod"
 msgstr "В ответе провайдера на этот User-Agent нет серверов. Выберите в «Запрашивать как» другое приложение или prohod"
+
+msgid "The backend gave no JSON answer for the import call"
+msgstr ""
 
 msgid "The bits 0x100000, 0x200000 and 0x400000 are the marks of prohod"
 msgstr "Биты 0x100000, 0x200000 и 0x400000 заняты метками prohod"
@@ -3185,6 +3314,9 @@ msgstr "Загрузочный тест группы остановился до
 msgid "The download was canceled"
 msgstr "Загрузка отменена"
 
+msgid "The exported settings file is empty"
+msgstr ""
+
 msgid "the fastest first"
 msgstr "сначала самый быстрый"
 
@@ -3219,6 +3351,9 @@ msgid "The hello to this server is cut into small records already and gets no an
 msgstr "Приветствие этому серверу уже нарезается на мелкие записи и остаётся без ответа: нарезка не помогает."
 
 msgid "The http(s) address your provider gave for apps (it is a secret: prohod masks it), or a path to a file on the router inside /etc/prohod/ or /etc/subscriptions/ (links, Clash YAML, sing-box/Xray JSON or SIP008). A local file is re-read within about 15 seconds after its size or modification time changes; if a read fails, the last good list stays in use"
+msgstr ""
+
+msgid "The import answer is not valid JSON:"
 msgstr ""
 
 msgid "The JSON has no field type"
@@ -3974,6 +4109,9 @@ msgstr "недоступно через промежуточный сервер"
 msgid "Unexpected answer of prohod server_links"
 msgstr ""
 
+msgid "Unexpected JSON shape in the import answer"
+msgstr ""
+
 msgid "Unexpected text after the closing bracket of the IPv6 address"
 msgstr ""
 
@@ -4123,6 +4261,9 @@ msgstr ""
 
 msgid "Warning: Russia inside can only be used with %s. %s already in Russia inside and have been removed from selection."
 msgstr "Предупреждение: Russia inside может быть использован только с %s. %s уже есть в Russia inside и будет удален из выбранных."
+
+msgid "was"
+msgstr ""
 
 msgid "Way"
 msgstr "Путь"

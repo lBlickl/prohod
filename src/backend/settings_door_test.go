@@ -43,7 +43,7 @@ var settingsDoors = map[string][]string{
 const settingsWriter = "src/backend/uci/edit.go"
 
 var settingsEdits = []string{
-	"src/backend/dnsmasq/dnsmasq.go", "src/backend/migrate/file.go", "src/backend/migrate/steps.go", "src/backend/model/server_secrets.go", "src/backend/supervisor/cure.go", "src/backend/supervisor/router_linux.go",
+	"src/backend/dnsmasq/dnsmasq.go", "src/backend/migrate/file.go", "src/backend/migrate/import_apply.go", "src/backend/migrate/steps.go", "src/backend/model/server_secrets.go", "src/backend/supervisor/cure.go", "src/backend/supervisor/router_linux.go",
 }
 
 var (

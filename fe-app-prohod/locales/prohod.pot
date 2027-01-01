@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROHOD\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 06:27+0400\n"
-"PO-Revision-Date: 2027-01-01 06:27+0400\n"
+"POT-Creation-Date: 2027-01-01 06:56+0400\n"
+"PO-Revision-Date: 2027-01-01 06:56+0400\n"
 "Last-Translator: Prohod Builder <prohod@localhost>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
@@ -46,6 +46,14 @@ msgstr ""
 
 #: src\podkop\noticeTexts.ts:37
 msgid "{names}: a part of the link is not used: {1}."
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:426
+msgid "# Last exported settings appear here as well as in a downloaded file"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:244
+msgid "# Paste Prohod, Podkop 0.7 or Forkop UCI settings here"
 msgstr ""
 
 #: src\podkop\tabs\dashboard\partials\renderSections.ts:281
@@ -430,6 +438,10 @@ msgstr ""
 msgid "A route section with servers (not Direct or Block only). Its selector outbound carries the queries of the DNS servers above"
 msgstr ""
 
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:78
+msgid "A router source file path is required"
+msgstr ""
+
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\rules.js:882
 msgid "A row cannot connect through its own source"
 msgstr ""
@@ -626,6 +638,10 @@ msgstr ""
 msgid "An outbound of sing-box is expected: {\"type\": \"vless\", …}"
 msgstr ""
 
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:178
+msgid "and re-applied on the running daemon"
+msgstr ""
+
 #: src\podkop\tabs\dashboard\partials\renderSections.ts:264
 msgid "Another section is being checked."
 msgstr ""
@@ -652,6 +668,10 @@ msgstr ""
 
 #: src\podkop\applyBar.ts:311
 msgid "Applied in part %s, prohod tries again by itself. %s"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:361
+msgid "Applied. Reload the page to see imported settings in the forms (browser cache reload recommended)."
 msgstr ""
 
 #: src\podkop\tabs\dashboard\initController.ts:439
@@ -789,6 +809,18 @@ msgstr ""
 msgid "Back to automatic choice"
 msgstr ""
 
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:355
+msgid "Backing up, importing and applying settings…"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:553
+msgid "Backup"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:183
+msgid "Backup of previous settings on router"
+msgstr ""
+
 #: src\podkop\methods\custom\ruleTiles.ts:52
 msgid "Balance"
 msgstr ""
@@ -815,8 +847,8 @@ msgid "best of %s"
 msgstr ""
 
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\bittorrent.js:21
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:534
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:667
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:537
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:684
 #: src\podkop\tabs\dashboard\partials\renderStatus.ts:46
 msgid "BitTorrent"
 msgstr ""
@@ -941,6 +973,7 @@ msgstr ""
 msgid "Calls, games and HTTP/3 leave from your own address. Remove the fallback Directly or add a server that carries UDP."
 msgstr ""
 
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:331
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\source.js:1067
 #: src\podkop\tabs\dashboard\initController.ts:329
 #: src\podkop\tabs\dashboard\partials\renderSections.ts:252
@@ -978,6 +1011,10 @@ msgstr ""
 msgid "Changes saved but not applied: %d"
 msgstr ""
 
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:504
+msgid "Check preview"
+msgstr ""
+
 #: src\podkop\tabs\dashboard\partials\renderSections.ts:267
 msgid "Check problem servers"
 msgstr ""
@@ -1006,6 +1043,10 @@ msgstr ""
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\source.js:647
 #: src\podkop\tabs\dashboard\helpers\serverView.ts:170
 msgid "Checking now…"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:291
+msgid "Checking settings (preview only, nothing written)…"
 msgstr ""
 
 #: src\podkop\tabs\dashboard\helpers\statusLine.ts:445
@@ -1096,8 +1137,12 @@ msgstr ""
 msgid "Community Lists"
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:390
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:393
 msgid "Configuration for Prohod service"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:316
+msgid "Confirm import and apply"
 msgstr ""
 
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\tunnels.js:221
@@ -1140,6 +1185,10 @@ msgstr ""
 msgid "Connections to this server will go through %s, whose operator will see the address of this server."
 msgstr ""
 
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:189
+msgid "Conversion notes and items to review:"
+msgstr ""
+
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\source.js:911
 msgid "Copied"
 msgstr ""
@@ -1175,6 +1224,10 @@ msgstr ""
 msgid "Credentials"
 msgstr ""
 
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:319
+msgid "Current Prohod settings will be replaced. A backup is saved on the router; if the backend refuses or fails to apply the new settings, the previous settings are restored automatically."
+msgstr ""
+
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\servers.js:787
 msgid "Custom certificate path"
 msgstr ""
@@ -1207,7 +1260,7 @@ msgstr ""
 msgid "Cut the TLS hello of its servers"
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:566
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:583
 msgid "Dashboard"
 msgstr ""
 
@@ -1260,7 +1313,7 @@ msgstr ""
 msgid "DHT and trackers"
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:550
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:567
 #: src\podkop\tabs\dashboard\partials\renderStatus.ts:48
 msgid "Diagnostics"
 msgstr ""
@@ -1366,8 +1419,9 @@ msgstr ""
 msgid "DNS Rewrite TTL"
 msgstr ""
 
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:170
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\dnsrules.js:297
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:464
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:467
 msgid "DNS rules"
 msgstr ""
 
@@ -1493,6 +1547,10 @@ msgstr ""
 msgid "Downloaded after Save & Apply"
 msgstr ""
 
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:462
+msgid "Downloads the exact committed /etc/config/prohod file. It contains all keys and secrets — do not share it publicly."
+msgstr ""
+
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\rules.js:1178
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\rules.js:1301
 msgid "Dynamic List"
@@ -1513,6 +1571,10 @@ msgstr ""
 
 #: src\podkop\noticeTexts.ts:126
 msgid "Empty rows of the DNS servers left out: {count}."
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:23
+msgid "Empty RPC answer"
 msgstr ""
 
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\rules.js:1052
@@ -1671,6 +1733,18 @@ msgstr ""
 msgid "Expired on %s (%s)"
 msgstr ""
 
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:473
+msgid "Export and download settings"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:460
+msgid "Export current Prohod settings"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:388
+msgid "Exported settings contain keys, passwords and subscription tokens. Store the file safely:"
+msgstr ""
+
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\servers.js:362
 msgid "External domain or IP override (used for links only)"
 msgstr ""
@@ -1702,11 +1776,15 @@ msgstr ""
 msgid "Failed to execute!"
 msgstr ""
 
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:129
+msgid "Failed to export settings (code"
+msgstr ""
+
 #: src\podkop\tabs\diagnostic\checks\contstants.ts:35
 msgid "FakeIP checks"
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:706
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:723
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\rules.js:990
 msgid "Fallback"
 msgstr ""
@@ -1763,6 +1841,10 @@ msgstr ""
 msgid "Fastest: the lowest delay. Avoiding loss: delay and packet loss together. Balance: the devices are spread over the best servers, and each keeps its own. Loss checks download 50–65 MB a day per rule (every 30 minutes): mind a data cap"
 msgstr ""
 
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:268
+msgid "File loaded into the editor:"
+msgstr ""
+
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\source.js:1847
 msgid "Filter mode"
 msgstr ""
@@ -1813,6 +1895,10 @@ msgstr ""
 
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\servers.js:1198
 msgid "For mixed/http/socks/trusttunnel/mieru this is the exact login: A-Za-z0-9_.@- (1-64). For vless/vmess/uuid and password protocols a display name is fine; the backend derives a safe account name from it. Empty defaults to the section name."
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:148
+msgid "Format"
 msgstr ""
 
 #: src\podkop\tabs\dashboard\initController.ts:484
@@ -1959,6 +2045,27 @@ msgstr ""
 
 #: src\podkop\tabs\dashboard\helpers\verdictText.ts:105
 msgid "If the server does not answer, it is tried through another server of yours, whose operator can see the address of this one."
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:344
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:513
+msgid "Import and apply"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:144
+msgid "Import applied successfully"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:478
+msgid "Import settings from another configuration"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:446
+msgid "Import these converted settings from /etc/config/podkop into Prohod now? The original file stays untouched and the current Prohod settings are backed up."
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:146
+msgid "Import was not applied"
 msgstr ""
 
 #: src\podkop\tabs\bittorrent\bitTorrentTable.ts:144
@@ -2524,6 +2631,10 @@ msgstr ""
 msgid "mieru:// must be followed by base64 of the client config"
 msgstr ""
 
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:518
+msgid "Migrate from /etc/config/podkop on router"
+msgstr ""
+
 #: src\validators\validateShadowsocksUrl.ts:41
 msgid "missing method and password"
 msgstr ""
@@ -2898,6 +3009,10 @@ msgstr ""
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\rules.js:1031
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\rules.js:1415
 msgid "No servers: the rule does nothing"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:140
+msgid "No summary in the answer"
 msgstr ""
 
 #: src\podkop\tabs\dashboard\helpers\verdictText.ts:85
@@ -3324,6 +3439,10 @@ msgstr ""
 msgid "Past prohod (default)"
 msgstr ""
 
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:83
+msgid "Paste or load a configuration to import first"
+msgstr ""
+
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\tunnels.js:200
 msgid "Paste the WireGuard or AmneziaWG .conf file ([Interface] and [Peer]). DNS lines are ignored (prohod manages DNS itself); PreUp/PostUp/PreDown/PostDown script hooks are refused"
 msgstr ""
@@ -3406,8 +3525,16 @@ msgstr ""
 msgid "preliminary: too few probes yet"
 msgstr ""
 
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:145
+msgid "Preview passed — settings were not changed"
+msgstr ""
+
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\settings.js:1326
 msgid "Previous mode of Hysteria2"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:176
+msgid "Previous settings were restored automatically"
 msgstr ""
 
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\tunnels.js:181
@@ -3534,7 +3661,7 @@ msgstr ""
 msgid "prohod server_links failed (code %s)"
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:389
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:392
 msgid "Prohod Settings"
 msgstr ""
 
@@ -3609,8 +3736,20 @@ msgstr ""
 msgid "Reach DNS through a route section"
 msgstr ""
 
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:434
+msgid "Reading /etc/config/podkop on the router (preview only)…"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:382
+msgid "Reading current settings…"
+msgstr ""
+
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\source.js:1147
 msgid "Ready"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:224
+msgid "Ready. Export a backup or paste/load a configuration to check it first."
 msgstr ""
 
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\servers.js:755
@@ -3663,6 +3802,10 @@ msgstr ""
 
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\servers.js:381
 msgid "Reload links"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:372
+msgid "Reload page"
 msgstr ""
 
 #: src\podkop\versionBar.ts:109
@@ -3770,8 +3913,9 @@ msgstr ""
 msgid "Rule section's servers"
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:439
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:645
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:151
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:442
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:662
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\rules.js:979
 msgid "Rules"
 msgstr ""
@@ -3810,6 +3954,18 @@ msgstr ""
 
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\servers.js:1041
 msgid "rules: Prohod domain/list rules apply to matched names, unmatched go to fallback (routing_section) or direct. direct: all client traffic goes direct. section: all client traffic goes to one rule's servers."
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:112
+msgid "Run Check preview for the current text and format before importing. Nothing was changed."
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:271
+msgid "run Check preview next."
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:304
+msgid "Run Check preview on this exact text and format first. Nothing was changed."
 msgstr ""
 
 #: src\podkop\tabs\diagnostic\partials\renderRunAction.ts:15
@@ -3872,7 +4028,7 @@ msgstr ""
 msgid "Send main DNS through a rule"
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:465
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:468
 msgid "Send names matching chosen domains to specific DNS servers without adding a traffic routing rule."
 msgstr ""
 
@@ -3940,9 +4096,13 @@ msgstr ""
 msgid "Server links: %d (%s)"
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:399
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:642
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:706
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:168
+msgid "Server rows"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:402
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:659
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:723
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\rules.js:988
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\rules.js:1018
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\source.js:1328
@@ -4016,8 +4176,8 @@ msgstr ""
 msgid "settings"
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:516
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:668
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:519
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:685
 msgid "Settings"
 msgstr ""
 
@@ -4105,7 +4265,7 @@ msgstr ""
 msgid "Some providers give the servers only to the apps they name. If the list is empty or a web page comes instead, choose another app and press “Download the list”. prohod takes the servers only: not the provider's rules, DNS or groups, and a server behind another one is connected to directly. The router takes a place of its own among the devices of the subscription"
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:698
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:715
 msgid "Some rows of the rules cannot be used"
 msgstr ""
 
@@ -4117,8 +4277,16 @@ msgstr ""
 msgid "source deleted"
 msgstr ""
 
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:485
+msgid "Source format:"
+msgstr ""
+
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\settings.js:766
 msgid "Source Network Interface"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:160
+msgid "Sources"
 msgstr ""
 
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\settings.js:778
@@ -4191,7 +4359,7 @@ msgstr ""
 msgid "Subscription: %s"
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:400
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:403
 msgid "Subscriptions, links of servers and interfaces. The rules take their servers from here. Drag ☰ to put them in the order you like: it changes nothing else."
 msgstr ""
 
@@ -4205,6 +4373,10 @@ msgstr ""
 
 #: src\validators\validateProxyUrl.ts:67
 msgid "Supported"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:480
+msgid "Supported: Prohod/podkop-experimental format 2, Podkop 0.7, and Forkop 2.0 (common sections). Forkop conversion notes list what was simplified or skipped. Import always makes a backup; a failed apply rolls back automatically."
 msgstr ""
 
 #: src\podkop\tabs\diagnostic\partials\renderSystemInfo.ts:22
@@ -4311,6 +4483,10 @@ msgstr ""
 
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\source.js:255
 msgid "The answer of the provider to this User-Agent has no servers. In Ask as, choose another app or prohod"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:38
+msgid "The backend gave no JSON answer for the import call"
 msgstr ""
 
 #: src\podkop\sources.ts:620
@@ -4481,6 +4657,10 @@ msgstr ""
 msgid "The download was canceled"
 msgstr ""
 
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:133
+msgid "The exported settings file is empty"
+msgstr ""
+
 #: src\podkop\tabs\diagnostic\checks\runDnsCheck.ts:61
 msgid "the fastest first"
 msgstr ""
@@ -4527,6 +4707,10 @@ msgstr ""
 
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\source.js:1506
 msgid "The http(s) address your provider gave for apps (it is a secret: prohod masks it), or a path to a file on the router inside /etc/prohod/ or /etc/subscriptions/ (links, Clash YAML, sing-box/Xray JSON or SIP008). A local file is re-read within about 15 seconds after its size or modification time changes; if a read fails, the last good list stays in use"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:46
+msgid "The import answer is not valid JSON:"
 msgstr ""
 
 #: src\podkop\sources.ts:541
@@ -5103,7 +5287,7 @@ msgstr ""
 msgid "The settings are not in use. Of them prohod could not take:"
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:699
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:716
 msgid "The settings are not saved. These rows connect through a source that cannot be used:"
 msgstr ""
 
@@ -5471,9 +5655,9 @@ msgstr ""
 msgid "Tunnel detour cycle: %s"
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:419
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:429
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:642
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:422
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:432
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:659
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\tunnels.js:135
 msgid "Tunnels"
 msgstr ""
@@ -5553,6 +5737,10 @@ msgstr ""
 
 #: src\podkop\serverLinksView.ts:195
 msgid "Unexpected answer of prohod server_links"
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:51
+msgid "Unexpected JSON shape in the import answer"
 msgstr ""
 
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\dnsrules.js:197
@@ -5659,7 +5847,7 @@ msgstr ""
 msgid "User-Agent: %s"
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:497
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:500
 msgid "Users of the in-router VPN servers and their optional per-client routing."
 msgstr ""
 
@@ -5743,7 +5931,7 @@ msgstr ""
 msgid "vless: none/tls/reality (reality recommended); trojan: none/tls/reality; vmess: none/tls. hysteria2, tuic, anytls, trusttunnel always use TLS (default); mieru/ss/mixed/http/socks do not use TLS."
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:510
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:513
 msgid "VPN"
 msgstr ""
 
@@ -5751,7 +5939,7 @@ msgstr ""
 msgid "VPN Client"
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:496
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:499
 msgid "VPN clients"
 msgstr ""
 
@@ -5759,11 +5947,12 @@ msgstr ""
 msgid "VPN Server"
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:481
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:172
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:484
 msgid "VPN servers"
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:482
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:485
 msgid "VPN servers running on this router that remote clients connect to."
 msgstr ""
 
@@ -5789,6 +5978,11 @@ msgstr ""
 
 #: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\rules.js:1129
 msgid "Warning: Russia inside can only be used with %s. %s already in Russia inside and have been removed from selection."
+msgstr ""
+
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:155
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\backup.js:164
+msgid "was"
 msgstr ""
 
 #: src\podkop\tabs\bittorrent\renderBitTorrent.ts:63
@@ -5827,7 +6021,7 @@ msgstr ""
 msgid "Which addresses the devices and the router get for names outside the lists. The names of the lists always get an IPv4 address of prohod (FakeIP), never an IPv6 one"
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:440
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:443
 msgid "Which sites go through which servers. When a site is in several rules, the upper one works. Drag ☰ to change the order. The server in use is shown on the dashboard."
 msgstr ""
 
@@ -5835,7 +6029,7 @@ msgstr ""
 msgid "Whose BitTorrent goes through the rule"
 msgstr ""
 
-#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:420
+#: ..\luci-app-prohod\htdocs\luci-static\resources\view\prohod\prohod.js:423
 msgid "WireGuard and AmneziaWG tunnels from .conf profiles. Add a tunnel to a rule's servers like a subscription, or connect one tunnel through another in its settings."
 msgstr ""
 

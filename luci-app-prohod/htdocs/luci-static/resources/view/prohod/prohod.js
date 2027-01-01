@@ -28,6 +28,9 @@
 // Diagnostic content
 "require view.prohod.diagnostic as diagnostic";
 
+// Backup and migration content
+"require view.prohod.backup as backup";
+
 // The sources, the rules and their rows are sections of one file, and its names are one
 // namespace: a source named as a rule would merge into it. A new source or rule gets the first
 // name of its kind that no section has (src1, src2…, rule1, rule2…); direct and block name
@@ -542,6 +545,20 @@ const EntryPoint = {
 
     // Render BitTorrent content
     bittorrent.createBitTorrentContent(bitTorrentSection);
+
+    // Backup and migration tab
+    const backupSection = prohodMap.section(
+      form.TypedSection,
+      "backup",
+      _("Backup"),
+    );
+    backupSection.hidetitle = true;
+    backupSection.anonymous = true;
+    backupSection.addremove = false;
+    backupSection.cfgsections = function () {
+      return ["backup"];
+    };
+    backup.createBackupContent(backupSection);
 
     // Diagnostic tab
     const diagnosticSection = prohodMap.section(
