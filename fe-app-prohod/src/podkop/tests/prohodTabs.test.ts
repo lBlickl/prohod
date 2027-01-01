@@ -199,32 +199,48 @@ function mountPage(settings: Record<string, Record<string, unknown>>) {
     parse() {
       return Promise.resolve();
     }
-    // Mirrors CBIMap.renderContents: child section render() results go into
-    // .cbi-map-tabbed (null skipped, arrays flattened like LuCI's E), then
-    // ui.tabs.initTabGroup builds one <li data-tab> per pane child of .cbi-map-tabbed.
-    async render() {
-      const rendered = await Promise.all(
-        this.children.map((child) => child.render()),
-      );
-      const tabbed = E('div', { class: 'cbi-map-tabbed' }, rendered);
-      const menu = E('ul', { class: 'cbi-tabmenu' });
-      const panes = tabbed.elements.filter((node) =>
-        node.getAttribute('data-tab'),
-      );
-      panes.forEach((pane) => {
-        menu.appendChild(
-          E(
-            'li',
-            { 'data-tab': pane.getAttribute('data-tab') },
-            E('a', { href: '#' }, pane.getAttribute('data-tab-title')),
-          ),
+    root: FakeNode | null = null;
+
+    renderChildren() {
+      return Promise.all(this.children.map((child) => child.render()));
+    }
+
+    // Mirrors LuCI CBIMap.renderContents and dom.append: a null inside the child results
+    // array becomes a text node without getAttribute, and initTabGroup touches every child.
+    renderContents(): Promise<FakeNode> {
+      this.root = this.root ?? E('div', { id: 'cbi-prohod', class: 'cbi-map' });
+      return this.renderChildren().then((nodes) => {
+        const childNodes: unknown[] = nodes.map((item) =>
+          item && typeof item.getAttribute === 'function'
+            ? item
+            : { nodeName: '#text' },
         );
+        const menu = E('ul', { class: 'cbi-tabmenu' });
+        const panes: FakeNode[] = [];
+        for (const node of childNodes) {
+          const pane = node as FakeNode;
+          const id = pane.getAttribute('data-tab');
+          menu.appendChild(
+            E(
+              'li',
+              { 'data-tab': id },
+              E('a', { href: '#' }, pane.getAttribute('data-tab-title')),
+            ),
+          );
+          panes.push(pane);
+        }
+        const tabbed = E('div', { class: 'cbi-map-tabbed' }, panes);
+        panes.forEach((pane, index) => {
+          pane.setAttribute('data-tab-active', index === 0 ? 'true' : 'false');
+        });
+        renderedRoot = E('div', { class: 'cbi-map' }, [menu, tabbed]);
+        this.root = renderedRoot;
+        return renderedRoot;
       });
-      panes.forEach((pane, index) => {
-        pane.setAttribute('data-tab-active', index === 0 ? 'true' : 'false');
-      });
-      renderedRoot = E('div', { class: 'cbi-map' }, [menu, tabbed]);
-      return renderedRoot;
+    }
+
+    render(): Promise<FakeNode> {
+      return this.renderContents();
     }
   }
   form.Map = TestMap as unknown as AnyFn;

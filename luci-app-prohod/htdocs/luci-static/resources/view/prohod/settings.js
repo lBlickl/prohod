@@ -215,8 +215,10 @@ function currentDnsRowType(map, section_id, programRow, fallback) {
     return existing || fallback;
   }
   const found =
-    map && map.lookupOption ? map.lookupOption("type", section_id) : null;
-  if (found) {
+    map && map.root && map.lookupOption
+      ? map.lookupOption("type", section_id)
+      : null;
+  if (found && found[0]) {
     const value = found[0].formvalue(found[1]);
     if (value != null && value !== "") return value;
     const loaded = found[0].load(found[1]);

@@ -106,6 +106,8 @@ func TestFrontendWriteCommandsAndACLContract(t *testing.T) {
 
 	require.Equal(t, []string{"exec"}, group.Write.File["/usr/bin/prohod"])
 	require.Equal(t, []string{"exec"}, group.Write.File["/etc/init.d/prohod"])
+	require.Equal(t, []string{"write", "remove"}, group.Write.File["/tmp/prohod-import.uci"])
+	require.Len(t, group.Write.File, 3, "file ACL writes are limited to the prohod exec paths and the one import temp file")
 
 	// Menu entry and UCI config package name
 	menuRaw, err := os.ReadFile("../../luci-app-prohod/root/usr/share/luci/menu.d/luci-app-prohod.json")

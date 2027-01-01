@@ -1741,7 +1741,10 @@ function createRulesContent(
   };
   // a random password, and the user name "prohod" when there is none
   o.generate = function (section_id) {
-    const located = this.map.lookupOption("mixed_proxy_username", section_id);
+    const located =
+      this.map && this.map.root
+        ? this.map.lookupOption("mixed_proxy_username", section_id)
+        : null;
     const user = located ? located[0].getUIElement(located[1]) : null;
     if (user && !user.getValue()) {
       user.setValue("prohod");

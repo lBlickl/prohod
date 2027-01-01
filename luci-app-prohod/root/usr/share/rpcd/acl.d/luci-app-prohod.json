@@ -33,6 +33,10 @@
         ],
         "/usr/bin/prohod": [
           "exec"
+        ],
+        "/tmp/prohod-import.uci": [
+          "write",
+          "remove"
         ]
       },
       "ubus": {

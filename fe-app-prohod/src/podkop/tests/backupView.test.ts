@@ -73,10 +73,15 @@ describe('backup.js helpers', () => {
 });
 
 describe('makeBackupController', () => {
-  it('requires preview of the exact current content before sending --apply', async () => {
-    const calls: Array<{ args: string[]; stdin: string }> = [];
-    const exec = vi.fn(async (_cmd: string, args: string[], stdin: string) => {
-      calls.push({ args, stdin });
+  const TMP = '/tmp/prohod-import.uci';
+  function fakeFileIo() {
+    return { write: vi.fn(async () => {}), remove: vi.fn(async () => {}) };
+  }
+
+  it('writes pasted text to a 0600 temp file, passes --from-file and cleans it up', async () => {
+    const calls: Array<{ cmd: string; args: string[] }> = [];
+    const exec = vi.fn(async (cmd: string, args: string[]) => {
+      calls.push({ cmd, args });
       if (args.includes('--apply')) {
         return {
           code: 1,
@@ -102,8 +107,9 @@ describe('makeBackupController', () => {
         stderr: '',
       };
     });
+    const io = fakeFileIo();
     const api = loadBackup();
-    const controller = api.makeBackupController(exec) as {
+    const controller = api.makeBackupController(exec, io) as {
       preview: (d: Record<string, unknown>) => Promise<Record<string, unknown>>;
       canApply: (d: Record<string, unknown>) => boolean;
       apply: (d: Record<string, unknown>) => Promise<Record<string, unknown>>;
@@ -111,8 +117,17 @@ describe('makeBackupController', () => {
     const desc = { kind: 'text', source: 'auto', content: 'config settings' };
     await controller.preview(desc);
     expect(calls).toHaveLength(1);
+    expect(calls[0].args).toEqual([
+      'import_config',
+      '--source',
+      'auto',
+      '--from-file',
+      TMP,
+    ]);
     expect(calls[0].args).not.toContain('--apply');
-    expect(calls[0].stdin).toBe('config settings');
+    expect(io.write).toHaveBeenCalledWith(TMP, 'config settings', 384);
+    expect(io.remove).toHaveBeenCalledWith(TMP);
+    expect(calls[0].args).not.toContain('config settings');
     expect(controller.canApply(desc)).toBe(true);
     expect(
       controller.canApply({ ...desc, content: 'config settings\noption a b' }),
@@ -130,13 +145,29 @@ describe('makeBackupController', () => {
     expect(failedApply.rolled_back).toBe(true);
     expect(calls).toHaveLength(2);
     expect(calls[1].args).toContain('--apply');
+    expect(io.remove).toHaveBeenCalledTimes(2);
     expect(controller.canApply(desc)).toBe(false);
   });
 
+  it('cleans the temp file even when exec throws', async () => {
+    const exec = vi.fn(async () => {
+      throw new Error('rpc error');
+    });
+    const io = fakeFileIo();
+    const api = loadBackup();
+    const controller = api.makeBackupController(exec, io) as {
+      preview: (d: Record<string, unknown>) => Promise<Record<string, unknown>>;
+    };
+    await expect(
+      controller.preview({ kind: 'text', source: 'auto', content: 'abc' }),
+    ).rejects.toThrow('rpc error');
+    expect(io.remove).toHaveBeenCalledWith(TMP);
+  });
+
   it('supports router-file migration descriptors and export error handling', async () => {
-    const calls: Array<{ args: string[]; stdin: string }> = [];
-    const exec = vi.fn(async (_cmd: string, args: string[], stdin: string) => {
-      calls.push({ args, stdin });
+    const calls: Array<{ args: string[] }> = [];
+    const exec = vi.fn(async (_cmd: string, args: string[]) => {
+      calls.push({ args });
       if (args[0] === 'export_config')
         return { code: 1, stdout: '', stderr: 'no permission' };
       return {
@@ -145,8 +176,9 @@ describe('makeBackupController', () => {
         stderr: '',
       };
     });
+    const io = fakeFileIo();
     const api = loadBackup();
-    const controller = api.makeBackupController(exec) as {
+    const controller = api.makeBackupController(exec, io) as {
       preview: (d: Record<string, unknown>) => Promise<Record<string, unknown>>;
       canApply: (d: Record<string, unknown>) => boolean;
       exportNow: () => Promise<string>;
@@ -160,9 +192,11 @@ describe('makeBackupController', () => {
       '--from-file',
       '/etc/config/podkop',
     ]);
-    expect(calls[0].stdin).toBe('');
+    expect(io.write).not.toHaveBeenCalled();
+    expect(io.remove).not.toHaveBeenCalled();
     expect(controller.canApply(desc)).toBe(true);
     await expect(controller.exportNow()).rejects.toThrow(/no permission/);
+    expect(calls[1].args).toEqual(['export_config']);
   });
 });
 

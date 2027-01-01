@@ -19,8 +19,8 @@ function sourceOf(name) {
 // The value an option of a source has in its window now: what is being edited, else what is
 // staged. Inside a window the options are those of the window's own form.
 function currentValue(map, section_id, option) {
-  const found = map.lookupOption(option, section_id);
-  const value = found ? found[0].formvalue(found[1]) : null;
+  const found = map && map.root ? map.lookupOption(option, section_id) : null;
+  const value = found && found[0] ? found[0].formvalue(found[1]) : null;
   return value != null ? value : uci.get("prohod", section_id, option);
 }
 
@@ -1435,7 +1435,8 @@ function createSourceContent(section) {
     }
     const map = this.map;
     const widget = (option) => {
-      const located = map.lookupOption(option, section_id);
+      const located =
+        map && map.root ? map.lookupOption(option, section_id) : null;
       return located ? located[0].getUIElement(located[1]) : null;
     };
     const fields = {

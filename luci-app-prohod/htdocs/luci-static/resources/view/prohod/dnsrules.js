@@ -245,8 +245,10 @@ function dnsServersProblem(value) {
 
 function currentFieldValue(map, section_id, option) {
   const found =
-    map && map.lookupOption ? map.lookupOption(option, section_id) : null;
-  if (found) {
+    map && map.root && map.lookupOption
+      ? map.lookupOption(option, section_id)
+      : null;
+  if (found && found[0]) {
     const value = found[0].formvalue(found[1]);
     if (value !== null && value !== undefined) return value;
     const data = found[0].cfgvalue(found[1]);

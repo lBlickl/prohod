@@ -123,7 +123,9 @@ function validateListen(value) {
 
 function currentValue(map, section_id, option) {
   var found =
-    map && map.lookupOption ? map.lookupOption(option, section_id) : null;
+    map && map.root && map.lookupOption
+      ? map.lookupOption(option, section_id)
+      : null;
   if (found && found[0]) {
     var value = found[0].formvalue(section_id);
     if (value != null) return value;

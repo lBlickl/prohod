@@ -377,6 +377,7 @@ export class FakeMap {
   parent: unknown = null;
   sections: FakeSection[] = [];
   elements: Record<string, FakeNode> = {};
+  root: FakeNode | undefined = new FakeNode('div');
 
   constructor(data: FakeUci) {
     this.data = data;

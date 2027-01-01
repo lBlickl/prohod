@@ -754,6 +754,15 @@ const EntryPoint = {
       bars.push(main.createVersionBar());
     }
 
+    // LuCI's dom.append turns null array items into a text node ("null") and initTabGroup
+    // then fails on it: a shared-tab inner grid returns null as its top-level pane because
+    // its rendered node already sits inside the outer wrapper's shared tab element.
+    const renderChildren = prohodMap.renderChildren.bind(prohodMap);
+    prohodMap.renderChildren = (...args) =>
+      renderChildren(...args).then((nodes) =>
+        nodes.filter((item) => item != null),
+      );
+
     return prohodMap.render().then((node) => [...bars, node]);
   },
 };

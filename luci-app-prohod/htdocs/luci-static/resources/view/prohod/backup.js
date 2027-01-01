@@ -5,9 +5,12 @@
 "require rpc";
 
 // Import/export of Prohod UCI settings through /usr/bin/prohod export_config and
-// import_config via rpcd file.exec (granted only by the write ACL). Standard input carries
-// UCI content, never command-line arguments (argv has OS size limits and leaks to ps).
+// import_config via rpcd file.exec (granted only by the write ACL). rpcd's file.exec takes
+// "params" and has no stdin: pasted UCI goes through a mode-0600 temp file (--from-file),
+// never through command-line arguments (which leak to ps) and is removed right after.
 const PROHOD_BIN = "/usr/bin/prohod";
+const IMPORT_TMP_PATH = "/tmp/prohod-import.uci";
+const IMPORT_TMP_MODE = 384;
 const IMPORT_SOURCES = [
   { value: "auto", label: "Auto-detect format" },
   { value: "prohod", label: "Prohod / podkop-experimental" },
@@ -63,8 +66,47 @@ function descriptorKey(descriptor) {
   return JSON.stringify([kind, source, payload]);
 }
 
-function makeBackupController(execImpl) {
+function checkFileReply(reply, action) {
+  if (typeof reply === "number" && reply !== 0) {
+    throw new Error(action + " failed (RPC code " + reply + ")");
+  }
+  if (
+    reply &&
+    typeof reply === "object" &&
+    typeof reply.code === "number" &&
+    reply.code !== 0
+  ) {
+    throw new Error(action + " failed (RPC code " + reply.code + ")");
+  }
+  return reply;
+}
+
+function makeDefaultFileIo() {
+  const rpcWrite = rpc.declare({
+    object: "file",
+    method: "write",
+    params: ["path", "data", "mode"],
+    nobatch: true,
+  });
+  const rpcRemove = rpc.declare({
+    object: "file",
+    method: "remove",
+    params: ["path"],
+    nobatch: true,
+  });
+  return {
+    async write(path, data, mode) {
+      checkFileReply(await rpcWrite(path, data, mode), "file.write");
+    },
+    async remove(path) {
+      checkFileReply(await rpcRemove(path), "file.remove");
+    },
+  };
+}
+
+function makeBackupController(execImpl, fileIo) {
   let lastPreview = null;
+  const io = fileIo || makeDefaultFileIo();
 
   async function runImport(descriptor, apply) {
     const args = [
@@ -72,7 +114,7 @@ function makeBackupController(execImpl) {
       "--source",
       (descriptor && descriptor.source) || "auto",
     ];
-    let stdin = "";
+    let tmpPath = null;
     if (descriptor && descriptor.kind === "file") {
       if (!descriptor.path)
         throw new Error(_("A router source file path is required"));
@@ -81,12 +123,21 @@ function makeBackupController(execImpl) {
       const content = descriptor ? String(descriptor.content ?? "") : "";
       if (!content.trim())
         throw new Error(_("Paste or load a configuration to import first"));
-      stdin = content;
+      tmpPath = IMPORT_TMP_PATH;
+      await io.write(tmpPath, content, IMPORT_TMP_MODE);
+      args.push("--from-file", tmpPath);
     }
     if (apply) args.push("--apply");
-    const raw = await execImpl(PROHOD_BIN, args, stdin);
-    const reply = parseImportReply(raw);
-    return reply;
+    try {
+      const raw = await execImpl(PROHOD_BIN, args);
+      return parseImportReply(raw);
+    } finally {
+      if (tmpPath) {
+        try {
+          await io.remove(tmpPath);
+        } catch (e) {}
+      }
+    }
   }
 
   return {
@@ -122,7 +173,7 @@ function makeBackupController(execImpl) {
     },
     async exportNow() {
       const raw = normalizeExecReply(
-        await execImpl(PROHOD_BIN, ["export_config"], ""),
+        await execImpl(PROHOD_BIN, ["export_config"]),
       );
       if (raw.code !== 0) {
         throw new Error(
@@ -203,12 +254,11 @@ function createBackupContent(section) {
   const rpcCall = rpc.declare({
     object: "file",
     method: "exec",
-    params: ["command", "args", "stdin"],
+    params: ["command", "params", "env"],
     nobatch: true,
   });
-  const execImpl = (command, args, stdin) =>
-    rpcCall(command, args, stdin || "");
-  const controller = makeBackupController(execImpl);
+  const execImpl = (command, args) => rpcCall(command, args, null);
+  const controller = makeBackupController(execImpl, makeDefaultFileIo());
 
   function renderUI() {
     if (cachedNode) return cachedNode;
