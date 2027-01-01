@@ -1,0 +1,47 @@
+name: OpenWrt runtime smoke from existing APK artifacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "ID of a completed build.yml run whose prohod-apk-x86_64 artifact to test"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  runtime:
+    name: Runtime smoke on OpenWrt 25.12 x86_64 (real daemon, ubus, nft)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5.0.0
+        with:
+          path: prohod
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: prohod-apk-x86_64
+          path: ./downloaded
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify SHA256SUMS and run OpenWrt rootfs smoke test
+        run: |
+          shopt -s nullglob
+          mkdir -p runtime-apks
+          main_files=(./downloaded/*/prohod-*.apk)
+          if [ ${#main_files[@]} -eq 0 ]; then
+            echo "No x86_64 prohod APK found in artifacts of run ${{ inputs.run_id }}" >&2
+            exit 1
+          fi
+          for s in ./downloaded/*/SHA256SUMS; do
+            [ -f "$s" ] || continue
+            (cd "$(dirname "$s")" && sha256sum -c -- "$(basename "$s")")
+          done
+          for f in ./downloaded/*/*.apk; do cp "$f" runtime-apks/; done
+          (cd runtime-apks && sha256sum -- ./*.apk > local.SHA256SUMS && sha256sum -c -- local.SHA256SUMS)
+          rm -f runtime-apks/local.SHA256SUMS
+          PKGS_DIR="$GITHUB_WORKSPACE/runtime-apks" sh prohod/sdk/runtime-openwrt.sh

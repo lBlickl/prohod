@@ -12,9 +12,7 @@ say "container release: $(cat /etc/openwrt_release)"
 grep -q "DISTRIB_RELEASE='25\." /etc/openwrt_release || grep -q 'DISTRIB_RELEASE=25\.' /etc/openwrt_release || fail "expected OpenWrt 25.12"
 command -v apk >/dev/null || fail "apk is missing"
 
-say "updating signed OpenWrt 25.12 feeds and installing LuCI base packages"
-apk update >/dev/null
-apk add luci-base rpcd-mod-file uhttpd >/dev/null || apk add luci-base rpcd-mod-file >/dev/null
+# rootfs image already ships rpcd/uhttpd/luci-base; network is isolated, so do not apk update
 
 PKGS=${PROHOD_PKGS:-/root/prohod-pkgs}
 main_apk=''
@@ -33,16 +31,12 @@ done
 [ -n "$main_apk" ] && [ -n "$page_apk" ] || fail "expected Prohod and LuCI APKs in $PKGS"
 
 say "installing local Prohod APKs (unsigned custom build, verified by host SHA256SUMS before copy)"
-if apk add --simulate --allow-untrusted "$main_apk" "$page_apk" ${ru_apk:+"$ru_apk"} >/tmp/prohod-sim.log 2>&1; then
-	apk add --allow-untrusted "$main_apk" "$page_apk" ${ru_apk:+"$ru_apk"} >/dev/null
+# kmod dependencies have target vermagic rather than runner kernel vermagic; nft modules are
+# preloaded on the host kernel and used by the container's network namespace
+if apk add --help 2>&1 | grep -q -- '--no-deps'; then
+	apk add --allow-untrusted --no-deps "$main_apk" "$page_apk" ${ru_apk:+"$ru_apk"} >/dev/null
 else
-	say "dependency simulate failed (rootfs container kmod DB vs runner kernel); using --no-deps after host module load"
-	cat /tmp/prohod-sim.log
-	if apk add --help 2>&1 | grep -q -- '--no-deps'; then
-		apk add --allow-untrusted --no-deps "$main_apk" "$page_apk" ${ru_apk:+"$ru_apk"} >/dev/null
-	else
-		apk add --allow-untrusted --force-depends "$main_apk" "$page_apk" ${ru_apk:+"$ru_apk"} >/dev/null
-	fi
+	apk add --allow-untrusted --force-depends "$main_apk" "$page_apk" ${ru_apk:+"$ru_apk"} >/dev/null
 fi
 
 for f in /usr/bin/prohod /etc/init.d/prohod /etc/init.d/prohod-early /etc/config/prohod /usr/share/rpcd/acl.d/luci-app-prohod.json; do
@@ -121,6 +115,12 @@ grep -q 'PreviewLabel' /etc/config/prohod || fail "imported label missing from /
 backup_count=$(ls /etc/prohod/backups/*.uci 2>/dev/null | wc -l | tr -d ' ')
 [ "$backup_count" -ge 1 ] || fail "no backup file created under /etc/prohod/backups"
 say "offline import and pre-apply backup OK ($backup_count backup files)"
+
+# With --network none the namespace has lo and whatever netifd made of br-lan; make both usable
+ip link set lo up 2>/dev/null || true
+ip link show br-lan >/dev/null 2>&1 || ip link add name br-lan type bridge 2>/dev/null || true
+ip link set br-lan up 2>/dev/null || true
+ip addr add 192.168.1.1/24 dev br-lan 2>/dev/null || true
 
 /etc/init.d/prohod-early enable || true
 /etc/init.d/prohod enable || true

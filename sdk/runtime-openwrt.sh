@@ -30,7 +30,9 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 docker pull "$IMAGE"
-docker run -d --name "$NAME" --privileged "$IMAGE" /sbin/init >/dev/null
+# No external network: netifd of the OpenWrt rootfs claims eth0 into br-lan on boot and drops
+# Docker's default route. The smoke test uses only local loopback/bridge and local APK files.
+docker run -d --name "$NAME" --privileged --network none "$IMAGE" /sbin/init >/dev/null
 
 i=0
 until docker exec "$NAME" ubus list >/dev/null 2>&1; do
