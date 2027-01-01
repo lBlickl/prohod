@@ -31,11 +31,8 @@ for candidate in "$PKGS"/luci-i18n-prohod-ru-*.apk; do
 done
 [ -n "$main_apk" ] && [ -n "$page_apk" ] || fail "expected Prohod and LuCI APKs in $PKGS"
 
-say "unpacking local Prohod APKs (verified by host SHA256SUMS before copy)"
-for pkg in "$main_apk" "$page_apk" ${ru_apk:+"$ru_apk"}; do
-	tar -xf "$pkg" -C / || fail "tar failed to extract $(basename "$pkg")"
-done
-rm -f /.PKGINFO /.PKGINFO.*
+say "extracting local Prohod APKs via apk extract (verified by host SHA256SUMS; no dependency resolution)"
+apk extract --force-overwrite --destination / "$main_apk" "$page_apk" ${ru_apk:+"$ru_apk"}
 
 for f in /usr/bin/prohod /etc/init.d/prohod /etc/init.d/prohod-early /etc/config/prohod /usr/share/rpcd/acl.d/luci-app-prohod.json; do
 	[ -f "$f" ] || fail "missing installed file $f"
