@@ -200,7 +200,7 @@ func reason(lines []string) string {
 
 // short drops the module path of the backend from a package's path.
 func short(pkg string) string {
-	const module = "github.com/podkop-net/podkop-experimental/src/backend"
+	const module = "github.com/prohod/prohod/src/backend"
 	if pkg == module {
 		return "."
 	}
