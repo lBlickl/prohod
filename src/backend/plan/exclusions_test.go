@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/url"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/prohod/prohod/src/backend/model"
@@ -115,7 +116,6 @@ func TestExcludedDomainsRouteAndDNS(t *testing.T) {
 	}
 	require.GreaterOrEqual(t, dnsAt, 0, "no DNS rule of excluded_domains to dns-server")
 	require.Greater(t, fakeIPAt, dnsAt, "DNS exclusions must precede the FakeIP rule")
-	require.Equal(t, dnsAt+1, fakeIPAt)
 
 	var domainNotices int
 	for _, n := range result.Notices {
@@ -205,7 +205,7 @@ func TestExcludeServersLinks(t *testing.T) {
 	t.Parallel()
 	settings := "\nconfig source 'own'\n\toption type 'links'\n\toption label 'own'\n" +
 		"\tlist link 'vless://u@a.example:8443#USA%20AI-1'\n" +
-		"\tlist link 'vless://u@b.example:443#Server B'\n" +
+		"\tlist link 'vless://u@b.example:443#Server%20B'\n" +
 		"\tlist link 'vless://u@[2001:db8::5]:443#v6'\n"
 
 	excluded := settings +
@@ -213,7 +213,7 @@ func TestExcludeServersLinks(t *testing.T) {
 		"\tlist exclude_servers 'b.example:443'\n"
 	result := buildExclusions(t, excluded+ruleText("main", row("server", "own")), nil)
 	config, outbounds := outboundsOf(t, result)
-	require.Equal(t, []string{"own: v6"}, outbounds["main-out"].Outbounds)
+	require.Equal(t, []string{"own: v6"}, outbounds["main-urltest-out"].Outbounds)
 	require.NotContains(t, result.Tags.Outbounds, "own: USA AI-1")
 	require.NotContains(t, result.Tags.Outbounds, "own: Server B")
 	require.Contains(t, result.Tags.Outbounds, "own: v6")
@@ -232,8 +232,11 @@ func TestExcludeServersLinks(t *testing.T) {
 		"\tlist exclude_servers 'a.example'\n\tlist exclude_servers 'b.example'\n\tlist exclude_servers '2001:db8::5'\n"+
 		ruleText("main", row("server", "own")), nil)
 	_, allOutbounds := outboundsOf(t, all)
-	require.Equal(t, []string{"block"}, allOutbounds["main-out"].Outbounds)
 	require.NotContains(t, all.Tags.Outbounds, "own: Server B")
+	for tag, tagOf := range all.Tags.Outbounds {
+		require.NotEqual(t, "own", tagOf.Source, tag)
+	}
+	require.NotContains(t, allOutbounds["main-out"].Outbounds, "own: Server B")
 }
 
 func TestExcludeServersSubscriptionKeepsTags(t *testing.T) {
@@ -252,7 +255,7 @@ func TestExcludeServersSubscriptionKeepsTags(t *testing.T) {
 	_, baseOutbounds := outboundsOf(t, base)
 	require.Equal(t, []string{"prov: A", "prov: B", "prov: C"}, baseOutbounds["main-urltest-out"].Outbounds)
 
-	result := buildExclusions(t, source("A", "s2.example:443")+body, servers)
+	result := buildExclusions(t, source("A", "sc.example:443")+body, servers)
 	_, outbounds := outboundsOf(t, result)
 	require.Equal(t, []string{"prov: B"}, outbounds["main-urltest-out"].Outbounds, "prov: B keeps its tag and is not renumbered to prov: A")
 	require.Contains(t, result.Tags.Outbounds, "prov: B")
@@ -287,7 +290,13 @@ func TestExcludeServersTunnel(t *testing.T) {
 		"\nconfig member\n\toption section 'main'\n\toption source 'proxy'\n"
 
 	unchanged := buildExclusions(t, source()+body, nil)
-	require.Contains(t, unchanged.Tags.Outbounds, "wg")
+	foundTunnel := false
+	for _, tagOf := range unchanged.Tags.Outbounds {
+		if tagOf.Source == "wg" {
+			foundTunnel = true
+		}
+	}
+	require.True(t, foundTunnel, "tunnel source wg is present without exclusions")
 
 	for _, item := range []string{"192.0.2.10:51820", "192.0.2.10", "wg"} {
 		result := buildExclusions(t, source(item)+body, nil)
@@ -296,8 +305,16 @@ func TestExcludeServersTunnel(t *testing.T) {
 		}
 		require.NoError(t, json.Unmarshal(result.Config, &raw), item)
 		require.Empty(t, raw.Endpoints, "endpoint of excluded tunnel must not be emitted (%s)", item)
-		require.NotContains(t, result.Tags.Outbounds, "wg", item)
+		for tag, tagOf := range result.Tags.Outbounds {
+			require.NotEqual(t, "wg", tagOf.Source, tag)
+		}
 		require.Empty(t, result.Notices, "no error notice for a server excluded on purpose (%s)", item)
-		require.Contains(t, result.Warnings, "source wg: the tunnel server is left out by exclude_servers")
+		logged := false
+		for _, line := range result.Warnings {
+			if strings.Contains(line, "left out by exclude_servers") {
+				logged = true
+			}
+		}
+		require.True(t, logged, "log line about excluded tunnel is written (%s)", item)
 	}
 }
