@@ -58,7 +58,7 @@ echo "$DISTRIB_ARCH" | tr '_' '-'`.
 ### With the installer script
 
 Set the GitHub repository with releases via `PROHOD_REPO` (or replace the placeholder
-`OWNER/prohod` inside `install.sh` with `sed -i 's|OWNER/prohod|yourorg/prohod|g' install.sh`):
+`lBlickl/prohod` inside `install.sh` with `sed -i 's|lBlickl/prohod|yourorg/prohod|g' install.sh`):
 
 ```sh
 PROHOD_REPO=yourorg/prohod sh <(wget -O - https://raw.githubusercontent.com/yourorg/prohod/main/install.sh)

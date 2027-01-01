@@ -58,7 +58,7 @@ Routerich BE7200 — в **[docs/RELEASE.ru.md](docs/RELEASE.ru.md)**.
 ### Через скрипт установки
 
 Укажите репозиторий с релизами через переменную `PROHOD_REPO` (или один раз замените заглушку
-`OWNER/prohod` в `install.sh`: `sed -i 's|OWNER/prohod|yourorg/prohod|g' install.sh`):
+`lBlickl/prohod` в `install.sh`: `sed -i 's|lBlickl/prohod|yourorg/prohod|g' install.sh`):
 
 ```sh
 wget -O /tmp/install.sh https://raw.githubusercontent.com/yourorg/prohod/main/install.sh

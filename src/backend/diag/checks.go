@@ -180,7 +180,7 @@ type System struct {
 
 // the releases of Prohod from its own GitHub repository (a variable for
 // the tests)
-var latestReleaseURL = "https://api.github.com/repos/OWNER/prohod/releases/latest"
+var latestReleaseURL = "https://api.github.com/repos/lBlickl/prohod/releases/latest"
 
 var (
 	tagName        = regexp.MustCompile(`"tag_name":\s*"([^"]*)"`)

@@ -815,7 +815,7 @@ reached directly, and never on ShadowTLS, whose server needs the hello in one pi
 5. A rule for some devices does not take a device: `prohod device <its address>` on the router
    lists the rules that take it, in their order; on the device itself, **This device** of the
    global check tells whether its IPv4 address is among the rule's devices.
-6. Still not working: open an [issue](https://github.com/OWNER/prohod/issues)
+6. Still not working: open an [issue](https://github.com/lBlickl/prohod/issues)
    with the global check and what you did. The log is `logread -e prohod`.
 7. BitTorrent goes the wrong way: run `prohod bittorrent_record 10 --reset`, start the download,
    and attach the file it names after 10 minutes. It holds counts only: no addresses or names.

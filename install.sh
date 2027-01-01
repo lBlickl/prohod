@@ -5,11 +5,11 @@
 # luci-i18n-prohod-ru) on OpenWrt 25.12+ with apk. OpenWrt 23.05/24.10 and opkg/IPK are NOT
 # supported and are refused before anything is changed.
 #
-# Releases: https://github.com/OWNER/prohod/releases (placeholder OWNER/prohod).
+# Releases: https://github.com/lBlickl/prohod/releases (placeholder lBlickl/prohod).
 # Set the repository WITHOUT editing the script with the environment variable PROHOD_REPO:
 #     PROHOD_REPO=myorg/prohod sh install.sh ...
-# Or replace OWNER/prohod in this script once:
-#     sed -i 's|OWNER/prohod|myorg/prohod|g' install.sh
+# Or replace lBlickl/prohod in this script once:
+#     sed -i 's|lBlickl/prohod|myorg/prohod|g' install.sh
 # PROHOD_REPO accepts "owner/repo" or "https://github.com/owner/repo". All downloads use
 # HTTPS only.
 #
@@ -33,7 +33,7 @@
 # 2 invalid command line option. Options: install.sh -h.
 
 PLACEHOLDER_REPO='OWNER/prohod'
-REPO=${PROHOD_REPO:-OWNER/prohod}
+REPO=${PROHOD_REPO:-lBlickl/prohod}
 REPO=${REPO#https://github.com/}
 REPO=${REPO%/}
 
@@ -95,7 +95,7 @@ install.sh [options]: install or upgrade Prohod (OpenWrt 25.12+ apk only) from $
   -h, --help           show this help
 
 Environment:
-  PROHOD_REPO          GitHub owner/repo for Prohod releases (default OWNER/prohod; also
+  PROHOD_REPO          GitHub owner/repo for Prohod releases (default lBlickl/prohod; also
                        settable by sed on the REPO= line above)
 EOF
 }
@@ -363,7 +363,7 @@ if [ -n "$FROM" ]; then
 else
     case "$REPO" in
     "$PLACEHOLDER_REPO")
-        die "Release repository is the placeholder OWNER/prohod. Set PROHOD_REPO=owner/repo (or run sdk/set-github-owner.sh OWNER) to your Prohod releases repository, or use --from DIR."
+        die "Release repository is the placeholder lBlickl/prohod. Set PROHOD_REPO=owner/repo (or run sdk/set-github-owner.sh OWNER) to your Prohod releases repository, or use --from DIR."
         ;;
     */?*) ;;
     *) die "PROHOD_REPO must be owner/repo (got $REPO)" ;;

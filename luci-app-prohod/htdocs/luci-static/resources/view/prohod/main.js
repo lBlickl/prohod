@@ -10716,7 +10716,7 @@ function normalizeCompiledVersion(version) {
 
 // src/podkop/tabs/diagnostic/helpers/troubleshootingUrl.ts
 function troubleshootingUrl() {
-  const guide = "https://github.com/OWNER/prohod/blob/main/docs/";
+  const guide = "https://github.com/lBlickl/prohod/blob/main/docs/";
   return document.documentElement.lang.startsWith("ru") ? guide + "GUIDE.ru.md#\u0435\u0441\u043B\u0438-\u0447\u0442\u043E-\u0442\u043E-\u043D\u0435-\u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442" : guide + "GUIDE.md#when-something-does-not-work";
 }
 
@@ -10983,7 +10983,7 @@ function getProhodVersionRow(diagnosticsSystemInfo) {
 }
 
 // src/helpers/getLatestRelease.ts
-var RELEASE_URL = "https://api.github.com/repos/OWNER/prohod/releases/latest";
+var RELEASE_URL = "https://api.github.com/repos/lBlickl/prohod/releases/latest";
 var CACHE_KEY = "prohod-latest-release";
 var CACHE_MS = 60 * 60 * 1e3;
 var FAILURE_MS = 10 * 60 * 1e3;

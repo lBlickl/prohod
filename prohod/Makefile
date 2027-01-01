@@ -52,7 +52,7 @@ define Package/prohod
 	SECTION:=net
 	CATEGORY:=Network
 	TITLE:=Prohod domain routing (sing-box inside)
-	URL:=https://github.com/$(or $(PROHOD_GITHUB_OWNER),OWNER)/prohod
+	URL:=https://github.com/lBlickl/prohod
 	DEPENDS:=$(GO_ARCH_DEPENDS) +ca-bundle +kmod-nft-tproxy +kmod-nft-fib +kmod-nf-conntrack-netlink
 	# Conflict with and replace the old services and pages so an old backend cannot fight
 	# Prohod over dnsmasq, nftables or routing rules. OpenWrt's conffile handling and prerm

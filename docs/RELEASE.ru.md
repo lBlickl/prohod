@@ -37,12 +37,12 @@ git commit -m "Configure GitHub owner and repo URLs for releases"
 ```sh
 # 1. Ядро (пушить первым — CI приложения берёт его при checkout)
 cd /h/Проекты/ForkPodkop/prohod-engine
-git remote add origin https://github.com/OWNER/prohod-engine.git
+git remote add origin https://github.com/lBlickl/prohod-engine.git
 git push -u origin main
 
 # 2. Приложение
 cd /h/Проекты/ForkPodkop/prohod
-git remote add origin https://github.com/OWNER/prohod.git
+git remote add origin https://github.com/lBlickl/prohod.git
 git push -u origin main
 ```
 
@@ -97,7 +97,7 @@ Workflow **Build OpenWrt 25.12 APK and release** выполняет строго
 На роутере с ванильной OpenWrt 25.12 (`apk`) — самый простой путь с готовым релизным `install.sh`:
 
 ```sh
-wget -O /tmp/install.sh https://github.com/OWNER/prohod/releases/download/v0.1.0/install.sh
+wget -O /tmp/install.sh https://github.com/lBlickl/prohod/releases/download/v0.1.0/install.sh
 sh /tmp/install.sh --ru
 ```
 
