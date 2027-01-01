@@ -36,7 +36,8 @@ func TestServerPortsFw4IncludeKernel(t *testing.T) {
 
 	listing := nft(t, "list", "chain", "inet", table, "input")
 	require.Contains(t, listing, "policy drop")
-	require.Contains(t, listing, "counter accept")
+	require.Contains(t, listing, "counter packets")
+	require.Contains(t, listing, " accept")
 	require.NotContains(t, listing, "input_servers")
 
 	// A listed UDP port reaches a bound local socket despite fw4's policy drop...

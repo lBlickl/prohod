@@ -19,7 +19,7 @@ count=$(find "$PKGS_DIR" -maxdepth 1 -name '*.apk' | wc -l | tr -d ' ')
 [ "$count" -ge 2 ] || { echo "expected Prohod APK files in $PKGS_DIR (found $count)" >&2; exit 1; }
 
 # Host kernel modules used by TPROXY/nftables inside the container network namespace.
-for mod in nf_tables nft_tproxy nft_nat nf_conntrack; do
+for mod in nf_tables nft_tproxy nft_nat nf_conntrack nft_fib nft_fib_inet nft_fib_ipv4 nft_fib_ipv6; do
 	if [ "$(id -u)" = 0 ]; then modprobe "$mod" 2>/dev/null || true
 	else sudo modprobe "$mod" 2>/dev/null || true; fi
 done

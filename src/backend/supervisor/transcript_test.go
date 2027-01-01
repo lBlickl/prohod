@@ -669,7 +669,7 @@ func runScenario(t *testing.T, scenario scenario) string {
 	providers := &feeds{byAddress: map[string]*feed{}, quit: make(chan struct{})}
 	r := &run{t: t, tape: recorded, engine: &tapeEngine{fakeEngine: fake, tape: recorded}, system: system, dir: dir, feeds: providers}
 	r.s = New(Options{
-		SettingsPath: filepath.Join(dir, "podkop"), RuleSetDir: filepath.Join(dir, "rulesets"),
+		SettingsPath: filepath.Join(dir, "prohod"), RuleSetDir: filepath.Join(dir, "rulesets"),
 		StagingDir: filepath.Join(dir, "candidate"), StatePath: filepath.Join(dir, "state"),
 		ConfigDir: filepath.Join(dir, "run"), ReadyTimeout: time.Second, System: system, Engine: r.engine,
 		Log:     func(level string, message string) { recorded.add("log %s: %s", level, message) },
