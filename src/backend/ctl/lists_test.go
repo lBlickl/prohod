@@ -248,13 +248,24 @@ func TestCommandLists(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for path := range acl.files {
+	nonExecFiles := 0
+	for path, rights := range acl.files {
+		if !slices.Contains(rights, "exec") {
+			nonExecFiles++
+			if path != "/tmp/prohod-import.uci" || !slices.Equal(rights, []string{"write", "remove"}) {
+				t.Errorf("non-exec write file ACL entry is unexpected: %s: %v", path, rights)
+			}
+			continue
+		}
 		if !programs[path] {
 			t.Errorf("the ACL lets the page run %s, which it does not run", path)
 		}
 		if !strings.Contains(string(makefile), "$(1)"+path+"\n") {
 			t.Errorf("the ACL lets the page run %s, which %s does not install", path, packageMake)
 		}
+	}
+	if nonExecFiles != 1 {
+		t.Errorf("expected one non-exec write file ACL entry (/tmp/prohod-import.uci), got %d", nonExecFiles)
 	}
 }
 

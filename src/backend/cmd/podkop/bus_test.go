@@ -207,7 +207,15 @@ func TestBusMethodsInACL(t *testing.T) {
 	// Write ACL: CLI/service fallback and run_write live only here.
 	require.Equal(t, []string{"exec"}, group.Write.File["/usr/bin/prohod"])
 	require.Equal(t, []string{"exec"}, group.Write.File["/etc/init.d/prohod"])
-	require.Len(t, group.Write.File, 2, "write ACL grants exec on more files than the binary and init script")
+	require.Equal(t, []string{"write", "remove"}, group.Write.File["/tmp/prohod-import.uci"])
+	execFiles := 0
+	for _, rights := range group.Write.File {
+		if slices.Contains(rights, "exec") {
+			execFiles++
+		}
+	}
+	require.Equal(t, 2, execFiles, "write ACL grants exec on more files than the binary and init script")
+	require.Len(t, group.Write.File, 3)
 	require.Contains(t, group.Write.Ubus[object.Name], "run_write")
 }
 
