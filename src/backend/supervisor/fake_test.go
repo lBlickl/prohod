@@ -456,7 +456,7 @@ func fakeFixture(t *testing.T) (*Supervisor, *fakeEngine, *recorder, func(name s
 	directory := t.TempDir()
 	fake, system := &fakeEngine{refuse: map[string]error{}}, new(recorder)
 	s := New(Options{
-		SettingsPath: filepath.Join(directory, "podkop"), RuleSetDir: filepath.Join(directory, "rulesets"),
+		SettingsPath: filepath.Join(directory, "prohod"), RuleSetDir: filepath.Join(directory, "rulesets"),
 		StagingDir: filepath.Join(directory, "candidate"), StatePath: filepath.Join(directory, "state"),
 		ConfigDir: filepath.Join(directory, "run"), ReadyTimeout: time.Second, System: system, Engine: fake,
 	})
@@ -466,7 +466,7 @@ func fakeFixture(t *testing.T) (*Supervisor, *fakeEngine, *recorder, func(name s
 			"\toption yacd_secret_key 'k'\n" +
 			"\nconfig section 'main'\n\toption connection_type 'proxy'\n\toption proxy_config_type 'url'\n\toption proxy_string 'socks5://203.0.113.15:1080'\n" +
 			"\toption user_domain_list_type 'dynamic'\n\tlist user_domains '" + name + "'\n"
-		require.NoError(t, os.WriteFile(filepath.Join(directory, "podkop"), []byte(text), 0o644))
+		require.NoError(t, os.WriteFile(filepath.Join(directory, "prohod"), []byte(text), 0o644))
 	}
 	return s, fake, system, settings
 }

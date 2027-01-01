@@ -145,7 +145,7 @@ function saveRequest(view: Awaited<ReturnType<typeof sourceWindow>>) {
 
 describe('Ask as of a subscription', () => {
   it.each([
-    [{}, 'podkop'],
+    [{}, 'prohod'],
     [{ user_agent_preset: 'happ' }, 'happ'],
     [{ user_agent_preset: 'custom', user_agent: 'Hiddify' }, 'custom'],
     // a User-Agent without a preset: a file written by hand
@@ -163,7 +163,7 @@ describe('Ask as of a subscription', () => {
     const preset = view.section.lookup('user_agent_preset');
     preset.call('renderWidget', 'src1', 0, 'other');
     expect(preset.keylist).toEqual([
-      'podkop',
+      'prohod',
       'happ',
       'incy',
       'sing-box',
@@ -171,7 +171,7 @@ describe('Ask as of a subscription', () => {
       'other',
     ]);
     expect(preset.vallist).toEqual([
-      'podkop',
+      'Prohod',
       'Happ',
       'INCY',
       'sing-box (SFA)',

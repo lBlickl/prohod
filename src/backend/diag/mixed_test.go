@@ -36,11 +36,11 @@ func TestMixedProxyLines(t *testing.T) {
 	}}
 	lan := netip.MustParseAddr("192.168.1.1")
 	listeners := []sockets.Listener{
-		{Protocol: "tcp", Address: netip.MustParseAddrPort("192.168.1.1:2080"), PID: 4100, Program: "podkop"},
-		{Protocol: "tcp", Address: netip.MustParseAddrPort("192.168.1.1:2081"), PID: 4100, Program: "podkop"},
+		{Protocol: "tcp", Address: netip.MustParseAddrPort("192.168.1.1:2080"), PID: 4100, Program: "prohod"},
+		{Protocol: "tcp", Address: netip.MustParseAddrPort("192.168.1.1:2081"), PID: 4100, Program: "prohod"},
 		{Protocol: "tcp", Address: netip.MustParseAddrPort("0.0.0.0:2083"), PID: 900, Program: "dropbear"},
 		// UDP, and TCP at another address, do not take the port of the proxy
-		{Protocol: "udp", Address: netip.MustParseAddrPort("192.168.1.1:2084"), PID: 4100, Program: "podkop"},
+		{Protocol: "udp", Address: netip.MustParseAddrPort("192.168.1.1:2084"), PID: 4100, Program: "prohod"},
 		{Protocol: "tcp", Address: netip.MustParseAddrPort("127.0.0.1:2084"), PID: 901, Program: "privoxy"},
 	}
 	lines := MixedProxyLines(config, lan, listeners)
@@ -58,7 +58,7 @@ func TestMixedProxyLines(t *testing.T) {
 	// the address not known: a program on the port at any address is named
 	require.Equal(t, "❌ Mixed proxy of rule gone on port 2084 does not listen: taken by privoxy (pid 901) on 127.0.0.1:2084",
 		MixedProxyLines(config, netip.Addr{}, listeners)[4])
-	// podkop at another address than that of the proxies does not count as its proxy
+	// prohod at another address than that of the proxies does not count as its proxy
 	require.Equal(t, "❌ Mixed proxy of rule Main (main) on port 2080 does not listen",
 		MixedProxyLines(config, netip.MustParseAddr("192.168.2.1"), listeners)[0])
 	require.Empty(t, MixedProxyLines(&model.Config{Sections: []model.Section{{Name: "plain", Enabled: true, Servers: direct}}}, lan, listeners))

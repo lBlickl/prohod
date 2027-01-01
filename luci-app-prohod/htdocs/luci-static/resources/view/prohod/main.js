@@ -777,11 +777,12 @@ var MAX_NAME = 64;
 var MAX_VALUE = 1024;
 var MAX_HEADERS = 8;
 var MAX_CUSTOM = 4096;
-var AGENT_PRESETS = ["podkop", "happ", "incy", "sing-box", "custom"];
+var AGENT_PRESETS = ["prohod", "happ", "incy", "sing-box", "custom"];
 function agentPreset(preset, agent) {
   const chosen = trimmed(preset);
+  if (chosen === "podkop") return "prohod";
   if (chosen) return chosen;
-  return trimmed(agent) ? "custom" : "podkop";
+  return trimmed(agent) ? "custom" : "prohod";
 }
 function customAgent(preset, agent) {
   return agentPreset(preset, agent) === "custom" ? trimmed(agent) : "";
@@ -790,8 +791,9 @@ function presetName(preset) {
   const chosen = trimmed(preset);
   switch (chosen) {
     case "":
+    case "prohod":
     case "podkop":
-      return "podkop";
+      return "Prohod";
     case "happ":
       return "Happ";
     case "incy":
@@ -982,7 +984,7 @@ function listRequest(agent, lines, preset) {
       request.user_agent_preset = chosen;
       request.user_agent = userAgent;
     }
-  } else if (chosen !== "podkop") {
+  } else if (chosen !== "prohod") {
     request.user_agent_preset = chosen;
   }
   if (headers.some((line) => trimmed(line))) request.headers = headers;

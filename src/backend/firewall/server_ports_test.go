@@ -81,7 +81,7 @@ func TestServerPortsIncludeContent(t *testing.T) {
 	}
 	content := ServerPortsIncludeContent(groups)
 	require.True(t, strings.HasSuffix(content, "\n"))
-	require.Equal(t, 1+strings.Count(content, "{"), strings.Count(content, "}"), "balanced braces")
+	require.Equal(t, strings.Count(content, "{"), strings.Count(content, "}"), "balanced braces")
 	lines := strings.Split(strings.TrimSuffix(content, "\n"), "\n")
 	require.Len(t, lines, 5, "2 comment lines + 3 rules (8443+443 tcp, 443 tcp on br-lan and udp on pppoe/br-lan, udp 51820 anywhere)")
 	require.Equal(t, []string{
@@ -142,7 +142,7 @@ func TestSyncServerPortsIdempotenceAndReload(t *testing.T) {
 	h.running = true
 	h.reloadErr = errors.New("init script broken")
 	require.NoError(t, SyncServerPorts(groups))
-	require.Equal(t, 2, h.writes)
+	require.Equal(t, 3, h.writes)
 	require.Equal(t, 3, h.reloads)
 	require.NotEmpty(t, h.logged)
 

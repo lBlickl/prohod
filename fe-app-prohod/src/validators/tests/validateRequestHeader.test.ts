@@ -381,9 +381,10 @@ describe('the request of the form', () => {
 
 describe('the presets of the User-Agent', () => {
   it('reads the preset of the settings', () => {
-    expect(agentPreset(undefined, undefined)).toBe('podkop');
-    expect(agentPreset('', ' ')).toBe('podkop');
-    expect(agentPreset('podkop', '')).toBe('podkop');
+    expect(agentPreset(undefined, undefined)).toBe('prohod');
+    expect(agentPreset('', ' ')).toBe('prohod');
+    expect(agentPreset('prohod', '')).toBe('prohod');
+    expect(agentPreset('podkop', '')).toBe('prohod');
     expect(agentPreset('happ', '')).toBe('happ');
     // a User-Agent without a preset (a file written by hand) is custom
     expect(agentPreset(undefined, 'INCY')).toBe('custom');
@@ -400,20 +401,20 @@ describe('the presets of the User-Agent', () => {
 
   it('names each preset of the list', () => {
     expect(AGENT_PRESETS).toEqual([
-      'podkop',
+      'prohod',
       'happ',
       'incy',
       'sing-box',
       'custom',
     ]);
     expect(AGENT_PRESETS.map(presetName)).toEqual([
-      'podkop',
+      'Prohod',
       'Happ',
       'INCY',
       'sing-box (SFA)',
       'Another User-Agent',
     ]);
-    expect(presetName(undefined)).toBe('podkop');
+    expect(presetName(undefined)).toBe('Prohod');
     expect(presetName('other')).toBe('other');
   });
 

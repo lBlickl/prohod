@@ -21,7 +21,7 @@ func TestRequestOfPodkopsOwn(t *testing.T) {
 	require.True(t, custom.Empty())
 	require.Empty(t, custom.Key())
 	header := device.Headers("0.8.5", custom)
-	require.Equal(t, "podkop/0.8.5", header.Get("User-Agent"))
+	require.Equal(t, "prohod/0.8.5", header.Get("User-Agent"))
 	require.Equal(t, "*/*", header.Get("Accept"))
 	require.Equal(t, device.HWID, header.Get("x-hwid"))
 	require.Equal(t, "OpenWrt", header.Get("x-device-os"))
@@ -89,7 +89,7 @@ func TestRequestDenied(t *testing.T) {
 		header := device.Headers("0.8.5", custom)
 		require.Equal(t, device.HWID, header.Get("x-hwid"), name)
 		require.Equal(t, "OpenWrt", header.Get("x-device-os"), name)
-		require.Equal(t, "podkop/0.8.5", header.Get("User-Agent"), name)
+		require.Equal(t, "prohod/0.8.5", header.Get("User-Agent"), name)
 	}
 	// allowed, for example
 	for _, name := range []string{"Authorization", "Cookie", "Accept", "Referer", "X-Api-Key", "X-Age-Public-Key", "Accept-Language"} {
@@ -158,7 +158,7 @@ func TestRequestUserAgent(t *testing.T) {
 		require.Len(t, problems, 1, agent)
 		require.Equal(t, code, problems[0].Code, agent)
 		require.Zero(t, problems[0].Line, agent)
-		require.Equal(t, "podkop/0.8.5", Device{}.Headers("0.8.5", custom).Get("User-Agent"))
+		require.Equal(t, "prohod/0.8.5", Device{}.Headers("0.8.5", custom).Get("User-Agent"))
 	}
 	custom, problems := ParseCustom(strings.Repeat("a", 256), nil)
 	require.Empty(t, problems)

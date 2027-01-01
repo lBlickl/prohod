@@ -188,8 +188,16 @@ func TestProhodServerLinksEngineRoundtrip(t *testing.T) {
 		clInst, err := encryption.NewClient(parsed.Encryption)
 		require.NoError(t, err, srv.Name)
 
-		rawClient, rawServer := net.Pipe()
+		// loopback TCP, not net.Pipe: the server writes its post-handshake padding bytes to
+		// the socket buffer while the client already stops reading the handshake header
+		listener, err := net.Listen("tcp4", "127.0.0.1:0")
+		require.NoError(t, err, srv.Name)
+		defer listener.Close()
+		rawClient, err := net.DialTimeout("tcp4", listener.Addr().String(), 5*time.Second)
+		require.NoError(t, err, srv.Name)
 		defer rawClient.Close()
+		rawServer, err := listener.Accept()
+		require.NoError(t, err, srv.Name)
 		defer rawServer.Close()
 		deadline := time.Now().Add(15 * time.Second)
 		_ = rawClient.SetDeadline(deadline)

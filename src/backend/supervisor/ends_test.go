@@ -22,7 +22,7 @@ import (
 func endsFixture(t *testing.T, directory string, log *[]string) (*Supervisor, *fakeEngine, *recorder) {
 	fake, system := &fakeEngine{refuse: map[string]error{}}, &recorder{endCause: "memory 241 MB, available 12 MB"}
 	s := New(Options{
-		SettingsPath: filepath.Join(directory, "podkop"), RuleSetDir: filepath.Join(directory, "rulesets"),
+		SettingsPath: filepath.Join(directory, "prohod"), RuleSetDir: filepath.Join(directory, "rulesets"),
 		StagingDir: filepath.Join(directory, "candidate"), StatePath: filepath.Join(directory, "state"),
 		EndsPath: filepath.Join(directory, "ends"), StopReasonPath: filepath.Join(directory, "stop-reason"), ConfigDir: filepath.Join(directory, "run"),
 		ReadyTimeout: time.Second, System: system, Engine: fake,
@@ -33,7 +33,7 @@ func endsFixture(t *testing.T, directory string, log *[]string) (*Supervisor, *f
 		"\toption cache_path '" + filepath.Join(directory, "cache.db") + "'\n\toption yacd_secret_key 'k'\n" +
 		"\nconfig section 'main'\n\toption connection_type 'proxy'\n\toption proxy_config_type 'url'\n\toption proxy_string 'socks5://203.0.113.15:1080'\n" +
 		"\toption user_domain_list_type 'dynamic'\n\tlist user_domains 'one.lab.example'\n"
-	require.NoError(t, os.WriteFile(filepath.Join(directory, "podkop"), []byte(text), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(directory, "prohod"), []byte(text), 0o644))
 	return s, fake, system
 }
 

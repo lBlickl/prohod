@@ -240,13 +240,13 @@ func release(content string) string {
 }
 
 // Headers are what a request for a list says of the client and the device: the name of
-// podkop as the client (a provider gives an unknown client the list of links) or the
+// prohod as the client (a provider gives an unknown client the list of links) or the
 // User-Agent of the settings, their extra headers, and the headers of the device Remnawave
 // reads. The device comes last: no header of the settings takes its place, not even one past
 // their checks (ParseCustom), on a router that has no model or release to tell either.
 func (d Device) Headers(version string, custom Custom) http.Header {
 	header := make(http.Header)
-	header.Set("User-Agent", "podkop/"+version)
+	header.Set("User-Agent", "prohod/"+version)
 	header.Set("Accept", "*/*")
 	if custom.UserAgent != "" {
 		header.Set("User-Agent", custom.UserAgent)

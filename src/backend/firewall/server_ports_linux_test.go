@@ -20,7 +20,7 @@ func TestServerPortsFw4IncludeKernel(t *testing.T) {
 	// Simulate fw4's chain input: policy drop, no loopback accept, include placed inside
 	// the chain body (as fw4's ruleset.uc renders chain-prepend includes).
 	const table = "pdk_srvfw_inc_test"
-	_ = nft(t, "delete", "table", "inet", table)
+	_ = exec.Command("nft", "delete", "table", "inet", table).Run()
 	t.Cleanup(func() { _ = exec.Command("nft", "delete", "table", "inet", table).Run() })
 
 	groups := []dataplane.ServerPortGroup{

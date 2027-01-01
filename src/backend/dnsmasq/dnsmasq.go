@@ -471,7 +471,9 @@ func TakeOver(system System) (bool, error) {
 		write("delete " + section + ".podkop_cachesize")
 		write("delete " + section + ".podkop_dnsforwardmax")
 		write("delete " + section + ".podkop_taken")
+		write("set " + section + "." + marker + "='1'")
 		current.legacy = false
+		current.marked = true
 	}
 	// dnsmasq keeps more questions waiting while it asks the backend (forwardMax); a number
 	// of the user's own is kept as the others are

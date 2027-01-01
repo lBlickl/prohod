@@ -58,7 +58,7 @@ type Source struct {
 	// UpdateInterval is how often the list is downloaded again: auto (as the provider
 	// says, otherwise a day) or a duration (20m, 1h, …).
 	UpdateInterval string
-	// UserAgentPreset is the app a subscription is asked as (podkop, happ, incy, sing-box,
+	// UserAgentPreset is the app a subscription is asked as (prohod, happ, incy, sing-box,
 	// custom; "" is podkop, or custom with a UserAgent), UserAgent the User-Agent of custom,
 	// Headers its extra headers as the settings write them (Name: value), checked when they are
 	// sent (subscription.ParseRequest). A value of a header may be a secret.

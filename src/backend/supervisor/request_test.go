@@ -51,7 +51,7 @@ func (l *logged) count(part string) int {
 
 func requestOptions(directory string, source *provider, fake *fakeEngine, lines *logged) Options {
 	return Options{
-		SettingsPath: filepath.Join(directory, "podkop"), RuleSetDir: filepath.Join(directory, "rulesets"),
+		SettingsPath: filepath.Join(directory, "prohod"), RuleSetDir: filepath.Join(directory, "rulesets"),
 		StagingDir: filepath.Join(directory, "candidate"), StatePath: filepath.Join(directory, "state"),
 		ConfigDir: filepath.Join(directory, "run"), ReadyTimeout: time.Second, System: new(recorder), Engine: fake,
 		SubscriptionDir: filepath.Join(directory, "subscriptions"), Version: "0.8.5",

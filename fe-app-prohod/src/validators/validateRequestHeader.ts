@@ -39,18 +39,19 @@ export interface ListRequest {
   headers?: string[];
 }
 
-// The User-Agent a subscription is asked as (option user_agent_preset): podkop's own (none, or
-// podkop), an app whose User-Agent the backend sends (src/backend/subscription, the presets), or
-// another one, typed in the option user_agent (custom). The backend turns a preset into the
-// header at request time.
-export const AGENT_PRESETS = ['podkop', 'happ', 'incy', 'sing-box', 'custom'];
+// The User-Agent a subscription is asked as (option user_agent_preset): prohod's own (none, or
+// prohod; an old value "podkop" reads as prohod), an app whose User-Agent the backend sends
+// (src/backend/subscription, the presets), or another one, typed in the option user_agent
+// (custom). The backend turns a preset into the header at request time.
+export const AGENT_PRESETS = ['prohod', 'happ', 'incy', 'sing-box', 'custom'];
 
 // agentPreset is the preset a subscription is asked as: the one set, else custom when a
-// User-Agent is set (a file written by hand), else podkop
+// User-Agent is set (a file written by hand), else prohod
 export function agentPreset(preset: unknown, agent: unknown): string {
   const chosen = trimmed(preset);
+  if (chosen === 'podkop') return 'prohod';
   if (chosen) return chosen;
-  return trimmed(agent) ? 'custom' : 'podkop';
+  return trimmed(agent) ? 'custom' : 'prohod';
 }
 
 // customAgent is the User-Agent of the option user_agent that is sent: only that of custom
@@ -63,8 +64,9 @@ export function presetName(preset: unknown): string {
   const chosen = trimmed(preset);
   switch (chosen) {
     case '':
+    case 'prohod':
     case 'podkop':
-      return 'podkop';
+      return 'Prohod';
     case 'happ':
       return 'Happ';
     case 'incy':
@@ -299,8 +301,8 @@ export function validateRequestHeader(
 
 // listRequest is what the page sends with an address: the preset, the User-Agent of custom and
 // the header lines as the form or the settings have them (the backend reads them as it reads the
-// settings). podkop's own User-Agent is sent as nothing, a preset by its name, custom with its
-// User-Agent (one left empty is podkop's own); a User-Agent of the form or the settings under
+// settings). prohod's own User-Agent is sent as nothing, a preset by its name, custom with its
+// User-Agent (one left empty is prohod's own); a User-Agent of the form or the settings under
 // another preset is not sent.
 export function listRequest(
   agent: unknown,
@@ -316,7 +318,7 @@ export function listRequest(
       request.user_agent_preset = chosen;
       request.user_agent = userAgent;
     }
-  } else if (chosen !== 'podkop') {
+  } else if (chosen !== 'prohod') {
     request.user_agent_preset = chosen;
   }
   if (headers.some((line) => trimmed(line))) request.headers = headers;

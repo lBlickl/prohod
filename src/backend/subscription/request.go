@@ -21,7 +21,7 @@ type Custom struct {
 	// Preset is the app whose User-Agent is sent (PresetHapp, PresetINCY, PresetSingBox); ""
 	// for podkop's own and for a User-Agent typed in the settings.
 	Preset string
-	// UserAgent is sent in place of podkop/<version>; "" sends that. A preset's is here too.
+	// UserAgent is sent in place of prohod/<version>; "" sends that. A preset's is here too.
 	UserAgent string
 	// Headers are the extra headers, in the order of the settings.
 	Headers []Field
@@ -32,7 +32,8 @@ type Custom struct {
 // can move a preset's version without touching the settings. The strings and where they come
 // from: notes/2026-11-21-0821-json-design.md §1.1 of the workspace.
 const (
-	PresetPodkop  = "podkop"
+	PresetProhod  = "prohod"
+	PresetPodkop  = "podkop" // accepted as an alias of PresetProhod in settings imported from Podkop
 	PresetHapp    = "happ"
 	PresetINCY    = "incy"
 	PresetSingBox = "sing-box"
@@ -81,10 +82,10 @@ func singBoxVersion(constant string) string {
 }
 
 // presetAgent is the User-Agent of a preset, singBox the version of the engine's sing-box
-// (singBoxAgent); "" for podkop's own, false for a preset podkop does not know.
+// (singBoxAgent); "" for prohod's own, false for a preset prohod does not know.
 func presetAgent(preset string, singBox string) (string, bool) {
 	switch preset {
-	case "", PresetPodkop:
+	case "", PresetProhod, PresetPodkop:
 		return "", true
 	case PresetHapp:
 		return happAgent, true

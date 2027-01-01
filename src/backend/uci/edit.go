@@ -6,7 +6,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"strings"
 	"syscall"
 
 	E "github.com/sagernet/sing/common/exceptions"
@@ -111,7 +110,7 @@ func Copy(from string, to string) error {
 		return err
 	}
 	mode := info.Mode().Perm()
-	if base := filepath.Base(to); base == "prohod" || strings.HasPrefix(base, "prohod.") {
+	if filepath.Base(to) == "prohod" {
 		mode = 0o600
 	}
 	temporary, err := writeBeside(to, content, info, mode)

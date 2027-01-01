@@ -22,4 +22,4 @@ jobs:
         run: |
           docker run --rm --entrypoint sh \
             -v "$GITHUB_WORKSPACE/prohod:/repo" -w /repo \
-            koalaman/shellcheck-alpine:v0.11.0 sh .github/ci/shellcheck.sh
+            koalaman/shellcheck-alpine:v0.11.0 .github/ci/shellcheck.sh

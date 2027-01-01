@@ -167,6 +167,7 @@ var unrecorded = map[string]string{
 	"hwid":                 "the files of the host",
 	"show_system_info":     "the files of the host",
 	"yacd_builtin":         "the files of the host",
+	"server_links":         "the settings and certificates on disk",
 }
 
 // finish fails for a file of answersDir no case wrote, and for a command no case records (the name

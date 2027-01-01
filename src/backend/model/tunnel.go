@@ -490,7 +490,6 @@ func tunnelPrefixes(text string, fallback string, required bool) ([]string, erro
 	return result, nil
 }
 
-
 func validTunnelPacket(text string) error {
 	if text == "" || strings.TrimSpace(text) == "" {
 		return errors.New("packet description must not be empty")

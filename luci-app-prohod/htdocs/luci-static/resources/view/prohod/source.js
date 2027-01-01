@@ -1596,7 +1596,7 @@ function createSourceContent(section) {
   // what the subscription is asked with besides its address; the router's own identifier
   // (HWID) and device headers go whatever these say. The preset (user_agent_preset) names an app
   // whose User-Agent the router sends; custom sends the User-Agent typed (user_agent). Written:
-  // podkop unsets both, a preset unsets the User-Agent, custom sets both. A User-Agent without a
+  // prohod unsets both, a preset unsets the User-Agent, custom sets both. A User-Agent without a
   // preset (a file written by hand) shows as custom.
   o = section.option(
     form.ListValue,
@@ -1608,7 +1608,7 @@ function createSourceContent(section) {
   );
   o.modalonly = true;
   o.depends("type", "subscription");
-  o.default = "podkop";
+  o.default = "prohod";
   o.load = function (section_id) {
     return main.agentPreset(
       uci.get("prohod", section_id, "user_agent_preset"),
@@ -1633,7 +1633,7 @@ function createSourceContent(section) {
     );
   };
   o.write = function (section_id, value) {
-    if (value === "podkop") {
+    if (value === "prohod" || value === "podkop") {
       uci.unset("prohod", section_id, "user_agent_preset");
       uci.unset("prohod", section_id, "user_agent");
       return;

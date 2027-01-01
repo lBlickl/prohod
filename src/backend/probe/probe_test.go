@@ -31,7 +31,7 @@ func TestLabels(t *testing.T) {
 	require.NotEqual(t, label, NewLabel())
 	require.Equal(t, label, labelOf(Name(label)))
 	require.Equal(t, label, labelOf(Name(label)+"."), "the name as a DNS question spells it")
-	require.Equal(t, "0a1b2c3d4e5f", labelOf("0A1B2C3D4E5F.FakeIPChecker.Prohod.NET"))
+	require.Equal(t, "0a1b2c3d4e5f", labelOf("0A1B2C3D4E5F.FakeIPChecker.Prohod.INVALID"))
 	for _, name := range []string{"", Suffix, "www.prohod.net", "0a1b2c3d4e5f.example.com", "short." + Suffix, "two.labels0." + Suffix, "dash-inside." + Suffix, "0a1b2c3d4e5f.x" + Suffix} {
 		require.Empty(t, labelOf(name), name)
 	}

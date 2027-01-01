@@ -67,7 +67,7 @@ func web() Group {
 }
 
 // goldenPlans covers the kinds of tables the settings make. Some differ from another only by what
-// the sets hold ("lists, changed", "ipv6-podkop, changed"): the update between them refills the
+// the sets hold ("lists, changed", "ipv6-prohod, changed"): the update between them refills the
 // sets, the rules staying.
 func goldenPlans() []goldenPlan {
 	devices := prefixes("192.168.1.60/32", "192.168.1.64/30", "10.7.0.0/24")

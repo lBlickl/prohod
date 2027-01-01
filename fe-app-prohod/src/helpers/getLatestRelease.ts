@@ -8,7 +8,8 @@ import { normalizeCompiledVersion } from './normalizeCompiledVersion';
 // (luci-app-prohod, the version its package wrote into it): after an upgrade or a
 // downgrade the new page asks again. A page of the sources (its version not written) keeps
 // nothing. Empty when it is not known.
-const RELEASE_URL = 'https://api.github.com/repos/lBlickl/prohod/releases/latest';
+const RELEASE_URL =
+  'https://api.github.com/repos/lBlickl/prohod/releases/latest';
 const CACHE_KEY = 'prohod-latest-release';
 const CACHE_MS = 60 * 60 * 1000;
 const FAILURE_MS = 10 * 60 * 1000;

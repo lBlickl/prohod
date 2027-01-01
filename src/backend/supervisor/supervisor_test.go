@@ -281,7 +281,7 @@ func newFixture(t *testing.T) *fixture {
 	}
 	f := &fixture{t: t, directory: t.TempDir(), system: new(recorder), watch: new(watchRecorder)}
 	f.supervisor = New(Options{
-		SettingsPath: filepath.Join(f.directory, "podkop"),
+		SettingsPath: filepath.Join(f.directory, "prohod"),
 		RuleSetDir:   filepath.Join(f.directory, "rulesets"),
 		StagingDir:   filepath.Join(f.directory, "candidate"),
 		StatePath:    filepath.Join(f.directory, "state"),

@@ -17,8 +17,9 @@ func TestPresetHeaders(t *testing.T) {
 	t.Parallel()
 	device := Device{HWID: "0123456789abcdef0123456789abcdef", Model: "Xiaomi AX3000T", Release: "24.10.4"}
 	for preset, want := range map[string]string{
-		"":         "podkop/0.8.21",
-		"podkop":   "podkop/0.8.21",
+		"":         "prohod/0.8.21",
+		"prohod":   "prohod/0.8.21",
+		"podkop":   "prohod/0.8.21",
 		"happ":     "Happ/4.8.3/Linux",
 		"incy":     "INCY/3.9.1/linux",
 		"sing-box": "SFA (sing-box " + singBoxVersion("unknown") + "; language en_US)",
@@ -30,7 +31,7 @@ func TestPresetHeaders(t *testing.T) {
 		require.Equal(t, device.HWID, header.Get("x-hwid"), preset)
 		require.Equal(t, "OpenWrt", header.Get("x-device-os"), preset)
 		require.Equal(t, "Xiaomi AX3000T", header.Get("x-device-model"), preset)
-		require.Equal(t, preset == "" || preset == "podkop", custom.Empty(), preset)
+		require.Equal(t, preset == "" || preset == "prohod" || preset == "podkop", custom.Empty(), preset)
 	}
 }
 
@@ -115,7 +116,7 @@ func TestPresetUnknown(t *testing.T) {
 	require.Empty(t, custom.UserAgent)
 	require.Empty(t, custom.Preset)
 	require.Equal(t, []string{"X-Key"}, custom.Names())
-	require.Equal(t, "podkop/0.8.21", Device{}.Headers("0.8.21", custom).Get("User-Agent"))
+	require.Equal(t, "prohod/0.8.21", Device{}.Headers("0.8.21", custom).Get("User-Agent"))
 	require.Equal(t, "the User-Agent of the settings is not sent (the preset is not one prohod knows)", problems[0].Describe())
 	require.NotContains(t, problems[0].Describe(), "v2rayN")
 }

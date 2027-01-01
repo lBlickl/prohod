@@ -46,11 +46,11 @@ import (
 //  7. The Clash API has the key of the settings whenever there is one, YACD on or not;
 //     the shell backend gives it only with YACD.
 //  8. The files are in the backend's own directories, none in those of the sing-box
-//     package: the rule-set files in /var/run/podkop/rulesets (the shell backend:
+//     package: the rule-set files in /var/run/prohod/rulesets (the shell backend:
 //     /tmp/sing-box/rulesets), and a cache file the settings name in /tmp/sing-box or
-//     /usr/share/sing-box under the same name in /var/run/podkop or /usr/share/podkop
+//     /usr/share/sing-box under the same name in /var/run/prohod or /usr/share/prohod
 //     (model.CachePath); without cache_path, and with 0.7's default /tmp/sing-box/cache.db,
-//     it is /usr/share/podkop/cache.db (the shell backend: /tmp/sing-box/cache.db).
+//     it is /usr/share/prohod/cache.db (the shell backend: /tmp/sing-box/cache.db).
 //  9. No rules for the names the checks of podkop 0.7's page ask an outside server with:
 //     the shell backend routes ip.podkop.fyi to the first section and sends
 //     fakeip.podkop.fyi to port 8443, and its DNS rule answers both from FakeIP. The page

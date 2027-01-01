@@ -20,7 +20,7 @@ func TestRefusedChangeKeepsTheLists(t *testing.T) {
 	directory := t.TempDir()
 	source := &provider{body: listA}
 	options := Options{
-		SettingsPath: filepath.Join(directory, "podkop"), RuleSetDir: filepath.Join(directory, "rulesets"),
+		SettingsPath: filepath.Join(directory, "prohod"), RuleSetDir: filepath.Join(directory, "rulesets"),
 		StagingDir: filepath.Join(directory, "candidate"), StatePath: filepath.Join(directory, "state"),
 		ConfigDir: filepath.Join(directory, "run"), ReadyTimeout: time.Second, System: new(recorder), Engine: &fakeEngine{refuse: map[string]error{}, failing: []string{"dead.lab.example"}},
 		SubscriptionDir: filepath.Join(directory, "subscriptions"), Download: source.download,
