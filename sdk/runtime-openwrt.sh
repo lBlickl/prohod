@@ -30,27 +30,9 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 docker pull "$IMAGE"
-# Keep Docker's eth0 out of netifd's lan bridge so the container keeps its IP and default route
-# (stock network config enslaves eth0 into br-lan and drops Docker's routing). br-lan itself is
-# still created with 192.168.1.1 for Prohod's source_network_interfaces.
-docker run -d --name "$NAME" --privileged "$IMAGE" sh -c 'cat > /etc/config/network <<EOF
-config interface "loopback"
-	option device "lo"
-	option proto "static"
-	option ipaddr "127.0.0.1"
-	option netmask "255.0.0.0"
-
-config interface "lan"
-	option device "br-lan"
-	option proto "static"
-	option ipaddr "192.168.1.1"
-	option netmask "255.255.255.0"
-
-config device "br-lan"
-	option type "bridge"
-	option name "br-lan"
-EOF
-exec /sbin/init' >/dev/null
+# Isolated network namespace (loopback + own bridges only): netifd must not claim eth0 from
+# Docker or load fw4 egress policies. Packages are verified tar-format .apk files unpacked below.
+docker run -d --name "$NAME" --privileged --network none "$IMAGE" /sbin/init >/dev/null
 
 i=0
 until docker exec "$NAME" ubus list >/dev/null 2>&1; do

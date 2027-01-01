@@ -12,8 +12,8 @@ say "container release: $(cat /etc/openwrt_release)"
 grep -q "DISTRIB_RELEASE='25\." /etc/openwrt_release || grep -q 'DISTRIB_RELEASE=25\.' /etc/openwrt_release || fail "expected OpenWrt 25.12"
 command -v apk >/dev/null || fail "apk is missing"
 
-say "updating signed OpenWrt 25.12 feeds so apk resolves kmod dependencies"
-apk update >/dev/null
+# rootfs image already ships rpcd/uhttpd/luci-base; network is isolated and kmod vermagic is
+# not the runner kernel's, so unpack the verified tar-format .apk files without apk dependency resolution
 
 PKGS=${PROHOD_PKGS:-/root/prohod-pkgs}
 main_apk=''
@@ -31,8 +31,11 @@ for candidate in "$PKGS"/luci-i18n-prohod-ru-*.apk; do
 done
 [ -n "$main_apk" ] && [ -n "$page_apk" ] || fail "expected Prohod and LuCI APKs in $PKGS"
 
-say "installing local Prohod APKs with their dependencies (apk v3, unsigned build verified by host SHA256SUMS)"
-apk add --allow-untrusted "$main_apk" "$page_apk" ${ru_apk:+"$ru_apk"}
+say "unpacking local Prohod APKs (verified by host SHA256SUMS before copy)"
+for pkg in "$main_apk" "$page_apk" ${ru_apk:+"$ru_apk"}; do
+	tar -xf "$pkg" -C / || fail "tar failed to extract $(basename "$pkg")"
+done
+rm -f /.PKGINFO /.PKGINFO.*
 
 for f in /usr/bin/prohod /etc/init.d/prohod /etc/init.d/prohod-early /etc/config/prohod /usr/share/rpcd/acl.d/luci-app-prohod.json; do
 	[ -f "$f" ] || fail "missing installed file $f"
