@@ -7110,7 +7110,7 @@ async function checkQuickInput() {
   );
   const classified = classifyQuickInput(input?.value || "");
   if (!classified.ok) {
-    showQuickResult(_("Cannot use this input: ") + classified.error);
+    showQuickResult(_("Cannot use this input:") + " " + classified.error);
     return;
   }
   const { spec } = classified;
@@ -7165,7 +7165,7 @@ async function applyQuickAddToUCI() {
   const preset = presetSelect?.value || "listed";
   const classified = classifyQuickInput(input?.value || "");
   if (!classified.ok) {
-    showQuickResult(_("Cannot use this input: ") + classified.error);
+    showQuickResult(_("Cannot use this input:") + " " + classified.error);
     return;
   }
   const sections = uciRW().sections("prohod", "section");

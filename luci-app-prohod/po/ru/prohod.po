@@ -4370,8 +4370,6 @@ msgstr "Мешает работе Prohod: Tachyon занимает порты и
 msgid "By community lists and optional own domains. Default lists go through the servers; other traffic keeps the next rules (by default: direct). Keep default community lists or add your domains below."
 msgstr "По community-спискам и дополнительным своим доменам. Выбранные списки идут через серверы, остальной трафик идёт по следующим правилам (по умолчанию — напрямую). Оставьте стандартный список или добавьте свои домены ниже."
 
-msgid "Cannot use this input: "
-msgstr "Не удаётся использовать ввод: "
 
 msgid "Check"
 msgstr "Проверить"
@@ -4693,3 +4691,6 @@ msgstr "через серверы правила"
 
 msgid "via servers (%s)"
 msgstr "через серверы (%s)"
+
+msgid "Cannot use this input:"
+msgstr "Не удаётся использовать ввод:"

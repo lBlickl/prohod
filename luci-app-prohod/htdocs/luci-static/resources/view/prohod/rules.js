@@ -1006,7 +1006,7 @@ function createRuleSimulatorPanel() {
     id: "prohod-sim-port",
     class: "cbi-input-text",
     placeholder: _("Port (optional)"),
-    style: "width: 8rem; margin-right: .5rem;",
+    style: "width: 11rem; margin-right: .5rem;",
   });
   const resultBox = E("div", { style: "margin-top: .6rem;" });
   const overlapsBox = E("div", { style: "margin-top: .4rem;" });
@@ -1018,7 +1018,7 @@ function createRuleSimulatorPanel() {
     const overlaps = main.ruleOverlaps(preview.sections, preview.exits);
     if (!overlaps.length) {
       overlapsBox.appendChild(
-        E("span", { style: "color: #2e7d32;" }, [
+        E("span", { style: "opacity: .8;" }, [
           _("No overlaps of typed domains between enabled rules."),
         ]),
       );
@@ -1085,9 +1085,13 @@ function createRuleSimulatorPanel() {
     const list = E("ul", { style: "margin: .2rem 0 0 1.2rem; padding: 0;" });
     simulation.rules.forEach((item) => {
       const mark = item.winner ? "→ " : item.matched ? "✓ " : "· ";
-      const color = item.winner ? "#2e7d32" : item.matched ? "#333" : "#777";
+      const style = item.winner
+        ? "font-weight: bold;"
+        : item.matched
+          ? "opacity: .9;"
+          : "opacity: .65;";
       list.appendChild(
-        E("li", { style: "color: " + color + ";" }, [
+        E("li", { style: style }, [
           mark +
             item.name +
             " — " +
@@ -1125,13 +1129,13 @@ function createRuleSimulatorPanel() {
       class: "cbi-section",
       id: "prohod-rule-simulator",
       style:
-        "padding: .8rem 1rem; margin-bottom: 1rem; border: 1px solid #d0d7de; border-radius: 6px; background: #fafbfc;",
+        "padding: .8rem 1rem; margin-bottom: 1rem; border: 1px solid rgba(128, 128, 128, .4); border-radius: 6px;",
     },
     [
       E("h3", { style: "margin: 0 0 .3rem 0;" }, [
         _("Where will this site go?"),
       ]),
-      E("p", { style: "margin: 0 0 .6rem 0; color: #555;" }, [
+      E("p", { style: "margin: 0 0 .6rem 0; opacity: .8;" }, [
         _(
           "Rules are checked from top to bottom: the first matching rule wins. Without a match traffic goes directly. External lists by link are not downloaded here.",
         ),

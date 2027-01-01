@@ -324,7 +324,7 @@ async function checkQuickInput() {
   ) as HTMLTextAreaElement | null;
   const classified = classifyQuickInput(input?.value || '');
   if (!classified.ok) {
-    showQuickResult(_('Cannot use this input: ') + classified.error);
+    showQuickResult(_('Cannot use this input:') + ' ' + classified.error);
     return;
   }
   const { spec } = classified;
@@ -388,7 +388,7 @@ async function applyQuickAddToUCI() {
   const preset = (presetSelect?.value || 'listed') as QuickPreset;
   const classified = classifyQuickInput(input?.value || '');
   if (!classified.ok) {
-    showQuickResult(_('Cannot use this input: ') + classified.error);
+    showQuickResult(_('Cannot use this input:') + ' ' + classified.error);
     return;
   }
   const sections = uciRW().sections('prohod', 'section');
