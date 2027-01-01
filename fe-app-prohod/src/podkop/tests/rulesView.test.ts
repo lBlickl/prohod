@@ -956,3 +956,96 @@ describe('destination ports of a rule', () => {
     expect(view.drawn.field.textContent).not.toContain('takes nothing');
   });
 });
+
+describe('route simulator and rule overlap hints', () => {
+  function twoRules() {
+    return {
+      r1: {
+        '.type': 'section',
+        label: 'First',
+        enabled: '1',
+        user_domain_list_type: 'dynamic',
+        user_domains: ['example.com'],
+      },
+      r2: {
+        '.type': 'section',
+        label: 'Second',
+        enabled: '1',
+        user_domain_list_type: 'dynamic',
+        user_domains: ['sub.example.com'],
+      },
+      r3: { '.type': 'section', label: 'Empty', enabled: '1' },
+      m1: {
+        '.type': 'member',
+        section: 'r1',
+        role: 'server',
+        source: 'direct',
+      },
+      m2: {
+        '.type': 'member',
+        section: 'r2',
+        role: 'server',
+        source: 'direct',
+      },
+      m3: {
+        '.type': 'member',
+        section: 'r3',
+        role: 'server',
+        source: 'direct',
+      },
+    };
+  }
+
+  it('marks domains covered by an earlier rule and explains an empty rule', () => {
+    const view = loadView('rules.js', twoRules());
+    (view.section as unknown as { cfgsections: () => string[] }).cfgsections =
+      () => ['r1', 'r2', 'r3'];
+    view.exports.createRulesContent(view.section, [], null, []);
+    const covered = view.section
+      .lookup('_lists')
+      .call('textvalue', 'r2') as FakeNode;
+    expect(covered.textContent).toContain('Fully covered by earlier rule');
+    expect(covered.textContent).toContain('sub.example.com');
+    const empty = view.section
+      .lookup('_lists')
+      .call('textvalue', 'r3') as FakeNode;
+    expect(empty.textContent).toContain(
+      'takes nothing: no domains, lists or ports set',
+    );
+  });
+
+  it('simulates a domain through the panel and reports the winning rule', () => {
+    const view = loadView('rules.js', twoRules());
+    const panel = view.exports.createRuleSimulatorPanel() as FakeNode;
+    const inputs = panel.querySelectorAll('input');
+    (inputs[0] as FakeNode & { value?: string }).value = 'sub.example.com';
+    (panel.querySelectorAll('button')[0] as FakeNode).emit('click');
+    expect(panel.textContent).toContain('First match: rule “First”');
+    expect(panel.textContent).toContain('Domain overlaps (earlier rule wins):');
+
+    (inputs[0] as FakeNode & { value?: string }).value = 'unlisted.org';
+    (panel.querySelectorAll('button')[0] as FakeNode).emit('click');
+    expect(panel.textContent).toContain('No rule matches');
+  });
+
+  it('wraps section.render with the simulator keeping a single data-tab node', async () => {
+    const view = loadView('rules.js', twoRules());
+    view.section.render = () =>
+      Promise.resolve(
+        new FakeNode('div', {
+          'data-tab': 'section',
+          'data-tab-title': 'Rules',
+          id: 'cbi-prohod-section',
+        }),
+      );
+    view.exports.createRulesContent(view.section, [], null, []);
+    const wrapped = (await view.section.render()) as FakeNode;
+    expect(wrapped.getAttribute('data-tab')).toBe('section');
+    expect(wrapped.querySelector('[id=prohod-rule-simulator]')).not.toBeNull();
+    expect(
+      wrapped
+        .querySelectorAll('[data-tab-title]')
+        .map((n) => n.getAttribute('data-tab-title')),
+    ).toEqual([]);
+  });
+});

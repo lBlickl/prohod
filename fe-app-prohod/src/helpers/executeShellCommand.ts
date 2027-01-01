@@ -32,6 +32,7 @@ export const WRITE_COMMANDS: readonly string[] = [
   'outbound_check_start',
   'reload',
   'restore_routing',
+  'service_switch',
   'restart',
   'start',
   'stop',

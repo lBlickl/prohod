@@ -29,6 +29,7 @@ import (
 var pagePrograms = map[string]string{
 	"global_check":      "rare and long: in a program of its own a mistake in it cannot take the backend down (Method.InProcess)",
 	"check_browser_dns": "asked only when a browser does not use prohod's DNS; it traces packets as global_check does, in a program of its own for the same reason",
+	"service_switch":    "stops another tunnel service and arms a detached timer that must survive a restart of prohod",
 }
 
 // runWrites are the commands of class Write the backend answers itself (InProcess): the page

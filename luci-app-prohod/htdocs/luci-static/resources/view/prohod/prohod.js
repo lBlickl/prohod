@@ -363,6 +363,16 @@ function ruleTitle(name) {
   return (rule && String(rule.label || "").trim()) || name;
 }
 
+function settleWithin(promise, ms, fallback) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), ms);
+    Promise.resolve(promise)
+      .then((value) => resolve(value))
+      .catch(() => resolve(fallback))
+      .finally(() => clearTimeout(timer));
+  });
+}
+
 const EntryPoint = {
   onCustomTab,
   onSharedTab,
@@ -378,10 +388,22 @@ const EntryPoint = {
     // latest release of allow-domains the backend keeps; all are asked at once.
     const [singBoxFeatures, hostHints, routerDevices, communityLists] =
       await Promise.all([
-        main.CustomProhodMethods.getSingBoxFeatures(),
-        L.resolveDefault(network.getHostHints(), null),
-        L.resolveDefault(network.getDevices(), []),
-        L.resolveDefault(main.CustomProhodMethods.getCommunityLists(), null),
+        settleWithin(
+          Promise.resolve(main.CustomProhodMethods.getSingBoxFeatures()),
+          8000,
+          [],
+        ),
+        settleWithin(
+          L.resolveDefault(network.getHostHints(), null),
+          8000,
+          null,
+        ),
+        settleWithin(L.resolveDefault(network.getDevices(), []), 8000, []),
+        settleWithin(
+          L.resolveDefault(main.CustomProhodMethods.getCommunityLists(), null),
+          8000,
+          null,
+        ),
       ]);
     const routerMacs = (routerDevices || [])
       .map((device) => (device && device.getMAC ? device.getMAC() : null))

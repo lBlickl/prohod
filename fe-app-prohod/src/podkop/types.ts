@@ -104,6 +104,9 @@ export namespace Prohod {
     COMMUNITY_LISTS = 'community_lists',
     OUTBOUND_CHECK_STATE = 'outbound_check_state',
     RULES = 'rules',
+    PORT_CONFLICTS = 'port_conflicts',
+    SERVICE_SWITCH = 'service_switch',
+    SERVICE_SWITCH_STATUS = 'service_switch_status',
   }
 
   // the community lists a rule can take (community_lists): the names built into the backend and
@@ -115,6 +118,33 @@ export namespace Prohod {
     fetched?: string;
     built_in: string[];
     released: string[];
+  }
+
+  export interface PortConflictItem {
+    protocol: string;
+    endpoint: string;
+    socket: string;
+    program: string;
+    pid: number;
+    holder: string;
+  }
+
+  export interface PortConflictsReport {
+    clear: boolean;
+    tachyon_present: boolean;
+    tachyon_autostart: boolean;
+    ports: PortConflictItem[];
+    tables: string[];
+  }
+
+  export interface ServiceSwitchStatus {
+    active: boolean;
+    confirmed: boolean;
+    left_s: number;
+    started_at: number;
+    expires_at: number;
+    result: string;
+    message?: string;
   }
 
   export enum AvailableClashAPIMethods {
@@ -950,6 +980,7 @@ export namespace Prohod {
     running: number;
     enabled: number;
     status: string;
+    dns_configured?: number;
   }
 
   // the answer of the method stats of the backend's object on ubus

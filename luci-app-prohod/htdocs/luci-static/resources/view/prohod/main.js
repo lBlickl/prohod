@@ -1278,6 +1278,9 @@ var Prohod;
     AvailableMethods2["COMMUNITY_LISTS"] = "community_lists";
     AvailableMethods2["OUTBOUND_CHECK_STATE"] = "outbound_check_state";
     AvailableMethods2["RULES"] = "rules";
+    AvailableMethods2["PORT_CONFLICTS"] = "port_conflicts";
+    AvailableMethods2["SERVICE_SWITCH"] = "service_switch";
+    AvailableMethods2["SERVICE_SWITCH_STATUS"] = "service_switch_status";
   })(AvailableMethods = Prohod2.AvailableMethods || (Prohod2.AvailableMethods = {}));
   let AvailableClashAPIMethods;
   ((AvailableClashAPIMethods2) => {
@@ -1453,6 +1456,18 @@ var ProhodShellMethods = {
     [JSON.stringify(check)],
     "/usr/bin/prohod",
     19e3
+  ),
+  serviceConflicts: async () => callBaseMethod(
+    Prohod.AvailableMethods.PORT_CONFLICTS
+  ),
+  serviceSwitch: async (action, seconds) => callBaseMethod(
+    Prohod.AvailableMethods.SERVICE_SWITCH,
+    seconds !== void 0 ? [action, String(seconds)] : [action],
+    "/usr/bin/prohod",
+    19e3
+  ),
+  serviceSwitchStatus: async () => callBaseMethod(
+    Prohod.AvailableMethods.SERVICE_SWITCH_STATUS
   )
 };
 
@@ -5506,6 +5521,7 @@ function render2() {
       class: "pdk_dashboard-page"
     },
     [
+      E("div", { id: "dashboard-overview" }),
       // whether podkop does its work, and the traffic now
       E("div", { id: "dashboard-status-line" }, [
         renderStatus(void 0, () => {
@@ -5724,11 +5740,11 @@ function notRunning(input, report) {
   };
 }
 function empty({ rules, sources, members }) {
-  const state = (title, button) => ({
+  const state = (title, button2) => ({
     kind: "empty",
     tone: "notice",
     title,
-    buttons: [button]
+    buttons: [button2]
   });
   if (!sources.some(sourceFilled)) {
     return state(
@@ -6081,6 +6097,1278 @@ function setPageActions(own) {
   actions = { ...actions, ...own };
 }
 var pageActions = () => actions;
+
+// src/podkop/tabs/dashboard/helpers/overviewModel.ts
+function buildStatusCells(input) {
+  const serviceCell = input.backend === false ? {
+    key: "service",
+    title: _("Prohod service"),
+    text: _("Stopped"),
+    tone: "error"
+  } : {
+    key: "service",
+    title: _("Prohod service"),
+    text: _("Running"),
+    tone: "success"
+  };
+  let tunnelText = _("Stopped");
+  let tunnelTone = "notice";
+  if (input.running) {
+    tunnelText = _("Working (traffic routed)");
+    tunnelTone = "success";
+  } else if (input.lastCode === "empty") {
+    tunnelText = _("Idle: no servers yet");
+    tunnelTone = "notice";
+  } else if (input.lastCode === "refused") {
+    tunnelText = _("Stopped: settings rejected");
+    tunnelTone = "error";
+  } else if (input.lastCode === "retrying") {
+    tunnelText = _("Waiting for retry");
+    tunnelTone = "warning";
+  } else if (input.backend === false) {
+    tunnelText = _("Not running (service stopped)");
+    tunnelTone = "warning";
+  }
+  const dnsCell = input.singBoxDNSConfigured === 1 ? {
+    key: "dns",
+    title: _("Router DNS"),
+    text: _("Routed via Prohod"),
+    tone: "success"
+  } : {
+    key: "dns",
+    title: _("Router DNS"),
+    text: _("Normal (router dnsmasq)"),
+    tone: "notice"
+  };
+  return [
+    serviceCell,
+    { key: "tunnel", title: _("Tunnel"), text: tunnelText, tone: tunnelTone },
+    dnsCell
+  ];
+}
+function pickOverviewAction(cells, conflictVisible, switchActive, backend) {
+  if (switchActive)
+    return { kind: "confirm-switch", label: _("Keep Prohod (confirm)") };
+  if (conflictVisible)
+    return { kind: "open-conflicts", label: _("Resolve conflict") };
+  if (backend === false)
+    return { kind: "start-service", label: _("Start Prohod service") };
+  const tunnel = cells.find((c) => c.key === "tunnel");
+  if (tunnel && tunnel.text === _("Idle: no servers yet")) {
+    return { kind: "add-server", label: _("Add the first server") };
+  }
+  return { kind: "open-diagnostics", label: _("Check connection") };
+}
+function humanPortEndpoint(endpoint) {
+  const port = endpoint.split(":").pop() || endpoint;
+  return port;
+}
+function buildConflictView(conflicts, switchState, nowSec) {
+  const active = Boolean(switchState?.active);
+  const leftSec = active && switchState ? Math.max(0, Math.ceil(switchState.expires_at - nowSec)) : 0;
+  const lastResultText = (() => {
+    switch (switchState?.result) {
+      case "confirmed":
+        return _(
+          "Previous tunnel confirmed replaced by Prohod; its autostart is off."
+        );
+      case "rolled_back":
+        return _(
+          "Switch was not confirmed in time: the previous tunnel was started again."
+        );
+      case "failed":
+        return _(
+          "Prohod could not apply its settings; the previous tunnel was started again."
+        );
+      default:
+        return void 0;
+    }
+  })();
+  if (active) {
+    return {
+      visible: true,
+      switchActive: true,
+      leftSec,
+      tone: "warning",
+      title: _(
+        "Safe switch in progress: previous tunnel will return in %s s"
+      ).format(String(leftSec)),
+      lines: [
+        _(
+          'Prohod was started; the previous tunnel is stopped for now. If it works for you, press "Keep Prohod". Otherwise the router returns to the previous tunnel automatically when the timer ends, even if this page is closed.'
+        )
+      ],
+      lastResultText,
+      canSwitch: false,
+      canOpenTachyon: false
+    };
+  }
+  if (!conflicts || conflicts.clear) {
+    return {
+      visible: Boolean(lastResultText),
+      switchActive: false,
+      leftSec: 0,
+      tone: lastResultText && switchState?.result === "confirmed" ? "success" : "notice",
+      title: lastResultText || _("No port conflicts"),
+      lines: [],
+      lastResultText,
+      canSwitch: false,
+      canOpenTachyon: false
+    };
+  }
+  const uniquePrograms = Array.from(
+    new Set(conflicts.ports.map((p) => p.holder))
+  );
+  const endpoints = Array.from(
+    new Set(conflicts.ports.map((p) => humanPortEndpoint(p.endpoint)))
+  ).join(", ");
+  const title = conflicts.tachyon_present ? _("Blocks Prohod: Tachyon occupies Prohod ports and DNS") : _("Another program occupies Prohod ports");
+  const lines = [
+    _("Occupied endpoints: %s (ports %s)").format(
+      uniquePrograms.slice(0, 3).join("; ") || _("a socket without a process"),
+      endpoints || "-"
+    )
+  ];
+  if (conflicts.tables.length) {
+    lines.push(
+      _("Also active nftables tables of another router tool: %s").format(
+        conflicts.tables.join(", ")
+      )
+    );
+  }
+  if (conflicts.tachyon_autostart) {
+    lines.push(
+      _(
+        "Tachyon autostart is enabled: after a router reboot the port conflict will come back unless it is disabled."
+      )
+    );
+  }
+  return {
+    visible: true,
+    switchActive: false,
+    leftSec: 0,
+    tone: "warning",
+    title,
+    lines,
+    lastResultText,
+    canSwitch: true,
+    canOpenTachyon: conflicts.tachyon_present
+  };
+}
+
+// src/podkop/tunnelConf.ts
+var MAX_CONF_BYTES = 256 * 1024;
+var MAX_PEERS = 64;
+var MAX_I_VALUE_LEN = 4096;
+var INT_AMNEZIA_KEYS = {
+  jc: "Jc",
+  jmin: "Jmin",
+  jmax: "Jmax",
+  s1: "S1",
+  s2: "S2",
+  s3: "S3",
+  s4: "S4"
+};
+var RANGE_AMNEZIA_KEYS = {
+  h1: "H1",
+  h2: "H2",
+  h3: "H3",
+  h4: "H4",
+  contentpaddingaddition: "ContentPaddingAddition",
+  rekeyaftertime: "RekeyAfterTime",
+  rekeytimeout: "RekeyTimeout",
+  rejectaftertime: "RejectAfterTime",
+  keepalivetimeout: "KeepaliveTimeout",
+  maxhandshakeattempts: "MaxHandshakeAttempts"
+};
+var PACKET_AMNEZIA_KEYS = {
+  i1: "I1",
+  i2: "I2",
+  i3: "I3",
+  i4: "I4",
+  i5: "I5"
+};
+var BOOL_AMNEZIA_KEYS = {
+  randomtrailers: "RandomTrailers",
+  disablecookies: "DisableCookies"
+};
+var PLAIN_INTERFACE_KEYS = {
+  privatekey: "PrivateKey",
+  address: "Address",
+  mtu: "MTU",
+  listenport: "ListenPort",
+  dns: "DNS",
+  table: "Table",
+  fwmark: "FwMark",
+  headerprotectionkey: "HeaderProtectionKey"
+};
+var HOOK_KEYS = /* @__PURE__ */ new Set(["postup", "postdown", "preup", "predown"]);
+var PEER_KEYS = {
+  publickey: "PublicKey",
+  presharedkey: "PresharedKey",
+  endpoint: "Endpoint",
+  allowedips: "AllowedIPs",
+  persistentkeepalive: "PersistentKeepalive",
+  reserved: "Reserved"
+};
+function canonicalInterfaceKey(key) {
+  const lower = key.toLowerCase();
+  if (PLAIN_INTERFACE_KEYS[lower]) return PLAIN_INTERFACE_KEYS[lower];
+  if (INT_AMNEZIA_KEYS[lower]) return "int:" + INT_AMNEZIA_KEYS[lower];
+  if (RANGE_AMNEZIA_KEYS[lower]) return "range:" + RANGE_AMNEZIA_KEYS[lower];
+  if (PACKET_AMNEZIA_KEYS[lower]) return "packet:" + PACKET_AMNEZIA_KEYS[lower];
+  if (BOOL_AMNEZIA_KEYS[lower]) return "bool:" + BOOL_AMNEZIA_KEYS[lower];
+  return void 0;
+}
+function uintText(text, max) {
+  if (!/^\d+$/.test(text)) return void 0;
+  const value = Number(text);
+  if (!Number.isSafeInteger(value) || value < 0 || value > max)
+    return void 0;
+  return value;
+}
+function checkRange(text) {
+  const dash = text.indexOf("-");
+  if (dash < 0) return uintText(text, 4294967295) !== void 0;
+  const from = uintText(text.slice(0, dash), 4294967295);
+  const to = uintText(text.slice(dash + 1), 4294967295);
+  return from !== void 0 && to !== void 0 && from <= to;
+}
+function decodeKey32(text) {
+  if (!text) return void 0;
+  let padded;
+  if (/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(
+    text
+  )) {
+    padded = text;
+  } else if (/^[A-Za-z0-9+/]+$/.test(text) && text.length % 4 !== 1) {
+    padded = text + "=".repeat((4 - text.length % 4) % 4);
+  } else {
+    return void 0;
+  }
+  try {
+    const binary = globalThis.atob(padded);
+    if (binary.length !== 32) return void 0;
+    if (globalThis.btoa(binary) !== padded) return void 0;
+    return padded;
+  } catch (_e) {
+    return void 0;
+  }
+}
+function isIPv4(text) {
+  const parts = text.split(".");
+  if (parts.length !== 4) return false;
+  return parts.every(
+    (part) => /^(?:0|[1-9]\d{0,2})$/.test(part) && Number(part) <= 255
+  );
+}
+function isIPv62(text) {
+  if (!text.includes(":") || text.includes("%")) return false;
+  const halves = text.split("::");
+  if (halves.length > 2) return false;
+  const countSide = (side, lastSide) => {
+    if (!side) return 0;
+    const groups = side.split(":");
+    for (let index = 0; index < groups.length; index++) {
+      const group = groups[index];
+      if (group.includes(".")) {
+        if (!lastSide || index !== groups.length - 1 || !isIPv4(group))
+          return -1;
+      } else if (!/^[0-9a-fA-F]{1,4}$/.test(group)) {
+        return -1;
+      }
+    }
+    return groups.reduce(
+      (sum, group) => sum + (group.includes(".") ? 2 : 1),
+      0
+    );
+  };
+  const left = countSide(halves[0], halves.length === 1);
+  const right = halves.length === 2 ? countSide(halves[1], true) : 0;
+  if (left < 0 || right < 0) return false;
+  return halves.length === 1 ? left === 8 : left + right < 8;
+}
+function isIP(text) {
+  return isIPv4(text) || isIPv62(text);
+}
+function normalizePrefixes(text, fallback, required) {
+  if (!text.trim()) return fallback ? [fallback] : required ? void 0 : [];
+  const result = [];
+  for (const part of text.split(",")) {
+    const item = part.trim();
+    if (!item) return void 0;
+    let normalized = "";
+    if (item.includes("/")) {
+      const pieces = item.split("/");
+      if (pieces.length !== 2) return void 0;
+      const ip = pieces[0];
+      const prefix = uintText(pieces[1], ip.includes(":") ? 128 : 32);
+      if (!isIP(ip) || prefix === void 0 || ip.includes(":") && !isIPv62(ip))
+        return void 0;
+      if (!ip.includes(":") && prefix > 32) return void 0;
+      normalized = `${ip}/${prefix}`;
+    } else {
+      if (!isIP(item)) return void 0;
+      normalized = `${item}/${isIPv4(item) ? 32 : 128}`;
+    }
+    if (!result.includes(normalized)) result.push(normalized);
+  }
+  return result;
+}
+function hasControlChars2(text) {
+  for (let index = 0; index < text.length; index++) {
+    const code = text.charCodeAt(index);
+    if (code < 32 || code === 127) return true;
+  }
+  return false;
+}
+function validHost2(host) {
+  if (!host || host.length > 253 || /\s/.test(host)) return false;
+  if (hasControlChars2(host) || host.split("").some((ch) => " /@?#[]".includes(ch)))
+    return false;
+  if (isIP(host)) return true;
+  return stringsLabelsValid(host);
+}
+function stringsLabelsValid(host) {
+  const labels = host.replace(/\.$/, "").split(".");
+  return labels.every(
+    (label) => label.length > 0 && label.length <= 63 && !label.startsWith("-") && !label.endsWith("-") && /^[A-Za-z0-9-]+$/.test(label)
+  );
+}
+function splitEndpoint(text) {
+  let host = "";
+  let portText = "";
+  if (text.startsWith("[")) {
+    const close = text.indexOf("]");
+    if (close < 0 || text[close + 1] !== ":") return void 0;
+    host = text.slice(1, close);
+    portText = text.slice(close + 2);
+  } else {
+    const pieces = text.split(":");
+    if (pieces.length !== 2) return void 0;
+    host = pieces[0];
+    portText = pieces[1];
+  }
+  const port = uintText(portText, 65535);
+  if (!validHost2(host) || port === void 0 || port === 0) return void 0;
+  return { host, port };
+}
+function fail(error) {
+  return { ok: false, error };
+}
+function parseWireGuardConfText(text) {
+  if (typeof text !== "string" || text.length === 0) {
+    return fail("Paste a WireGuard or AmneziaWG .conf profile");
+  }
+  if (new TextEncoder().encode(text).length > MAX_CONF_BYTES) {
+    return fail("Configuration is larger than 256 KiB");
+  }
+  if (text.includes("\0")) {
+    return fail("Configuration contains a NUL byte");
+  }
+  const normalized = text.replace(/^\ufeff/, "").replace(/\r/g, "");
+  let iface = null;
+  let current = null;
+  let section = "";
+  let peerCount = 0;
+  const peerValues = [];
+  let seen = /* @__PURE__ */ new Set();
+  const lines = normalized.split("\n");
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index].trim();
+    if (!line || line.startsWith("#") || line.startsWith(";")) continue;
+    const lineNo = index + 1;
+    if (line.startsWith("[") || line.endsWith("]")) {
+      if (line.length < 2 || !line.startsWith("[") || !line.endsWith("]")) {
+        return fail(`Line ${lineNo}: malformed section header ${line}`);
+      }
+      const name = line.slice(1, -1);
+      seen = /* @__PURE__ */ new Set();
+      if (name === "Interface") {
+        if (iface) return fail("Section [Interface] appears more than once");
+        iface = {};
+        current = iface;
+        section = "Interface";
+      } else if (name === "Peer") {
+        if (peerCount >= MAX_PEERS)
+          return fail(`More than ${MAX_PEERS} [Peer] sections`);
+        const peer = {};
+        peerValues.push(peer);
+        peerCount++;
+        current = peer;
+        section = "Peer";
+      } else {
+        return fail(`Line ${lineNo}: unknown section [${name}]`);
+      }
+      continue;
+    }
+    if (!current) return fail(`Line ${lineNo}: key outside a section`);
+    const eq = line.indexOf("=");
+    if (eq < 0) return fail(`Line ${lineNo}: expected Key = value`);
+    const rawKey = line.slice(0, eq).trim();
+    const value = line.slice(eq + 1).trim();
+    if (!rawKey) return fail(`Line ${lineNo}: empty key`);
+    const lower = rawKey.toLowerCase();
+    if (section === "Interface" && HOOK_KEYS.has(lower)) {
+      return fail(
+        `Line ${lineNo}: ${rawKey} hook is a script: hooks are not executed by Prohod`
+      );
+    }
+    const canonical = section === "Interface" ? canonicalInterfaceKey(rawKey) : PEER_KEYS[lower];
+    if (!canonical)
+      return fail(`Line ${lineNo}: unknown key ${rawKey} in [${section}]`);
+    if (seen.has(canonical))
+      return fail(`Line ${lineNo}: duplicate key ${canonical} in [${section}]`);
+    seen.add(canonical);
+    current[canonical] = value;
+  }
+  if (!iface) return fail("Missing [Interface] section");
+  if (peerValues.length === 0)
+    return fail("Configuration has no [Peer] section");
+  if (!decodeKey32(iface.PrivateKey || ""))
+    return fail("PrivateKey must be 32 bytes in base64");
+  const addresses = normalizePrefixes(iface.Address || "", "", true);
+  if (!addresses || addresses.length === 0)
+    return fail("[Interface] needs at least one valid Address");
+  if (iface.MTU !== void 0) {
+    const mtu = uintText(iface.MTU, 65535);
+    if (mtu === void 0 || mtu < 1280)
+      return fail("MTU must be a whole number from 1280 to 65535");
+  }
+  if (iface.ListenPort !== void 0) {
+    const port = uintText(iface.ListenPort, 65535);
+    if (port === void 0 || port === 0)
+      return fail("ListenPort must be a port from 1 to 65535");
+  }
+  if (iface.FwMark !== void 0) {
+    const raw = iface.FwMark;
+    let mark = NaN;
+    if (/^\d+$/.test(raw)) mark = Number(raw);
+    else if (/^0[xX][0-9a-fA-F]+$/.test(raw)) mark = parseInt(raw, 16);
+    if (!Number.isSafeInteger(mark) || mark < 0 || mark > 4294967295)
+      return fail(`FwMark must be a non-negative integer, got ${raw}`);
+    if (mark !== 0)
+      return fail(
+        "FwMark is not supported: Prohod marks tunnel sockets with its own bypass mark"
+      );
+  }
+  let hasAmnezia = false;
+  for (const key of Object.keys(iface)) {
+    if (key.startsWith("int:") || key.startsWith("range:")) {
+      hasAmnezia = true;
+      const value = iface[key];
+      const label = key.slice(key.indexOf(":") + 1);
+      if (key.startsWith("int:")) {
+        if (uintText(value, 2147483647) === void 0)
+          return fail(`${label} must be a whole number from 0 to 2147483647`);
+      } else if (!checkRange(value)) {
+        return fail(`${label}: expected uint32 integer or N-M with N <= M`);
+      }
+    } else if (key.startsWith("packet:")) {
+      hasAmnezia = true;
+      const value = iface[key];
+      if (!value.trim() || value.length > MAX_I_VALUE_LEN || hasControlChars2(value))
+        return fail(
+          `${key.slice(7)} packet description must be non-empty, at most ${MAX_I_VALUE_LEN} characters, without control characters`
+        );
+    } else if (key.startsWith("bool:")) {
+      hasAmnezia = true;
+      const value = iface[key].toLowerCase();
+      if (!["1", "true", "0", "false"].includes(value))
+        return fail(`${key.slice(5)} must be 1 or 0 (true or false)`);
+    } else if (key === "HeaderProtectionKey") {
+      hasAmnezia = true;
+      if (!decodeKey32(iface[key]))
+        return fail("HeaderProtectionKey must be 32 bytes in base64");
+    }
+  }
+  for (let i = 0; i < peerValues.length; i++) {
+    const values = peerValues[i];
+    const number = i + 1;
+    if (!decodeKey32(values.PublicKey || ""))
+      return fail(`Peer ${number}: PublicKey must be 32 bytes in base64`);
+    if (values.PresharedKey && !decodeKey32(values.PresharedKey))
+      return fail(`Peer ${number}: PresharedKey must be 32 bytes in base64`);
+    if (!splitEndpoint(values.Endpoint || ""))
+      return fail(
+        `Peer ${number}: Endpoint must be host:port or [IPv6]:port with port 1-65535`
+      );
+    if (!normalizePrefixes(values.AllowedIPs || "", "0.0.0.0/0", false))
+      return fail(`Peer ${number}: AllowedIPs has an invalid IP or prefix`);
+    if (values.PersistentKeepalive !== void 0 && !checkRange(values.PersistentKeepalive))
+      return fail(
+        `Peer ${number}: PersistentKeepalive must be a uint32 or N-M range`
+      );
+    if (values.Reserved !== void 0) {
+      const parts = values.Reserved.split(",").map((part) => part.trim());
+      if (parts.length !== 3 || parts.some((p) => uintText(p, 255) === void 0))
+        return fail(`Peer ${number}: Reserved must be three bytes 0-255`);
+    }
+  }
+  return {
+    ok: true,
+    summary: { peerCount, hasAmnezia, addresses }
+  };
+}
+
+// src/podkop/quickAddSource.ts
+function classifyQuickInput(text) {
+  const trimmed2 = String(text ?? "").trim();
+  if (!trimmed2)
+    return {
+      ok: false,
+      error: _(
+        "Paste a subscription URL, a proxy link or a WireGuard/AWG .conf profile first"
+      )
+    };
+  if (trimmed2.startsWith("[") || /^\s*\[interface\]/i.test(trimmed2)) {
+    const parsed = parseWireGuardConfText(trimmed2);
+    if (!parsed.ok) {
+      return {
+        ok: false,
+        error: _("WireGuard/AWG .conf profile is invalid: %s").format(
+          parsed.error
+        )
+      };
+    }
+    const { peerCount, hasAmnezia } = parsed.summary;
+    return {
+      ok: true,
+      spec: {
+        kind: "tunnel",
+        tunnelConf: trimmed2,
+        title: _("WireGuard/AWG tunnel (%s, %d peer(s))").format(
+          hasAmnezia ? "AmneziaWG" : "WireGuard",
+          peerCount
+        )
+      }
+    };
+  }
+  const detected = detectPasted(trimmed2);
+  if (detected.kind === "subscription" && detected.url) {
+    return {
+      ok: true,
+      spec: {
+        kind: "subscription",
+        url: detected.url,
+        title: _("Subscription: %s").format(detected.title)
+      }
+    };
+  }
+  if (detected.kind === "links" && detected.links?.length) {
+    return {
+      ok: true,
+      spec: {
+        kind: "links",
+        links: detected.links,
+        title: _("Links: %d server(s)").format(detected.links.length)
+      }
+    };
+  }
+  if (detected.kind === "json" && detected.json) {
+    return {
+      ok: true,
+      spec: { kind: "json", json: detected.json, title: _("Outbound JSON") }
+    };
+  }
+  return {
+    ok: false,
+    error: [detected.title, detected.note].filter(Boolean).join(" \u2014 ") || _(
+      "Unrecognized input: expected an https:// subscription address, proxy links or a .conf profile"
+    )
+  };
+}
+function presetExplanation(preset) {
+  switch (preset) {
+    case "listed":
+      return _(
+        "By community lists and optional own domains. Default lists go through the servers; other traffic keeps the next rules (by default: direct). Keep default community lists or add your domains below."
+      );
+    case "custom":
+      return _(
+        "Only the domains listed below go through this rule's servers. Community lists are turned off so nothing unexpected is downloaded; other sites go past this rule."
+      );
+    case "ports":
+      return _(
+        "Only destination ports from your list below are matched (for example 443 or 443, 8443). Other ports go past this rule. A rule with neither domains nor ports takes nothing."
+      );
+  }
+}
+function freeName(prefix, used) {
+  for (let i = 1; i < 1e4; i++) {
+    const name = `${prefix}${i}`;
+    if (!used.has(name)) return name;
+  }
+  return `${prefix}${Date.now()}`;
+}
+function sourceFilledRecord(src) {
+  if (!src) return false;
+  switch (src.type) {
+    case "subscription":
+      return Boolean(String(src.url || "").trim());
+    case "links":
+      return (Array.isArray(src.link) ? src.link : src.link ? [src.link] : []).length > 0;
+    case "json":
+      return Boolean(String(src.outbound_json || "").trim());
+    case "tunnel":
+      return Boolean(String(src.tunnel_conf || "").trim());
+    case "interface":
+      return Boolean(String(src.interface || "").trim());
+    default:
+      return false;
+  }
+}
+function isDomainToken(text) {
+  const d = cleanDomain(text.trim()).replace(/^\./, "").replace(/\.$/, "").toLowerCase();
+  if (!d || d === text.trim() && !d.includes(".")) return false;
+  return d.split(".").every(
+    (label) => label && !label.startsWith("-") && !label.endsWith("-") && /^[a-z0-9-]+$/.test(label)
+  );
+}
+function domainLabelFrom(spec) {
+  if (spec.url) {
+    try {
+      return new URL(spec.url).hostname;
+    } catch {
+      return spec.url;
+    }
+  }
+  if (spec.links?.length) {
+    const link = spec.links[0];
+    const m = link.match(/^[^:]+:\/\/[^@/]*@?([^:/?#]+)/);
+    if (m) return m[1];
+  }
+  return "";
+}
+function planQuickAdd(opts) {
+  const { spec, preset } = opts;
+  const usedNames = /* @__PURE__ */ new Set();
+  for (const r of [...opts.sections, ...opts.sources, ...opts.members]) {
+    if (r[".name"]) usedNames.add(String(r[".name"]));
+  }
+  for (const reserved of ["direct", "block"]) usedNames.add(reserved);
+  const sourceName = freeName("src", usedNames);
+  const sourceFields = spec.kind === "subscription" ? { type: "subscription", url: spec.url } : spec.kind === "links" ? { type: "links", link: spec.links } : spec.kind === "json" ? { type: "json", outbound_json: spec.json } : { type: "tunnel", tunnel_conf: spec.tunnelConf };
+  const targetRule = opts.sections.find((sec) => {
+    if (sec[".type"] !== "section" || sec[".name"] !== "main") return false;
+    const rows = opts.members.filter(
+      (m) => m.section === "main" && m.role !== "fallback"
+    );
+    if (!rows.length) return true;
+    const srcByName = new Map(opts.sources.map((s) => [String(s[".name"]), s]));
+    return rows.every((row) => {
+      if (row.source === "direct" || row.source === "block") return true;
+      return !sourceFilledRecord(srcByName.get(String(row.source)));
+    });
+  });
+  const ruleName = targetRule ? String(targetRule[".name"]) : freeName(
+    "rule",
+    new Set(opts.sections.map((s) => String(s[".name"])).filter(Boolean))
+  );
+  const ruleFields = {};
+  const ruleUnsets = [];
+  if (preset === "custom") {
+    const tokens = String(opts.customDomains || "").split(/[\s,]+/).filter(Boolean);
+    const cleaned = Array.from(
+      new Set(
+        tokens.map(
+          (t) => cleanDomain(t).replace(/^\./, "").replace(/\.$/, "").toLowerCase()
+        ).filter(isDomainToken)
+      )
+    );
+    if (!tokens.length || !cleaned.length) {
+      return {
+        ok: false,
+        error: _(
+          'Preset "Only my domains" needs at least one valid domain (for example example.com)'
+        )
+      };
+    }
+    const invalid2 = tokens.filter((t) => !isDomainToken(t));
+    if (invalid2.length) {
+      return {
+        ok: false,
+        error: _("Invalid domain(s): %s").format(
+          invalid2.slice(0, 5).join(", ")
+        )
+      };
+    }
+    ruleUnsets.push("community_lists");
+    ruleFields.user_domain_list_type = "text";
+    ruleFields.user_domains_text = cleaned.join("\n");
+    if (opts.customPorts && String(opts.customPorts).trim()) {
+      const ports = normalizePorts(opts.customPorts);
+      if (!ports.length) return { ok: false, error: _("Invalid ports list") };
+      ruleFields.ports = ports;
+    } else {
+      ruleUnsets.push("ports");
+    }
+  } else if (preset === "ports") {
+    const ports = normalizePorts(opts.customPorts);
+    if (!ports.length) {
+      return {
+        ok: false,
+        error: _(
+          'Preset "Only ports" needs valid ports or ranges, for example 443 or 443, 8000-9000'
+        )
+      };
+    }
+    ruleUnsets.push("community_lists", "user_domains_text", "user_domains");
+    ruleFields.user_domain_list_type = "disabled";
+    ruleFields.ports = ports;
+  } else {
+    const domains = String(opts.customDomains || "").split(/[\s,]+/).filter(Boolean).map((t) => cleanDomain(t).replace(/^\./, ""));
+    if (!targetRule) {
+      ruleFields.community_lists = ["russia_inside"];
+    }
+    if (domains.length) {
+      ruleFields.user_domain_list_type = "text";
+      ruleFields.user_domains_text = domains.join("\n");
+    } else if (!targetRule) {
+      ruleFields.user_domain_list_type = "disabled";
+    }
+  }
+  if (!targetRule) {
+    ruleFields.enabled = "1";
+    ruleFields.label = domainLabelFrom(spec) || ruleName;
+  }
+  return {
+    ok: true,
+    plan: {
+      sourceName,
+      sourceFields,
+      ruleName,
+      newRule: !targetRule,
+      ruleFields,
+      ruleUnsets,
+      members: [{ section: ruleName, role: "server", source: sourceName }],
+      summary: _("Source %s added for rule %s").format(sourceName, ruleName)
+    }
+  };
+}
+
+// src/podkop/tabs/dashboard/overviewController.ts
+function uciRW() {
+  return uci;
+}
+function settleWithin(promise, ms, fallback) {
+  return new Promise((resolve) => {
+    const timer2 = setTimeout(() => resolve(fallback), ms);
+    promise.then((value) => resolve(value)).catch(() => resolve(fallback)).finally(() => clearTimeout(timer2));
+  });
+}
+var mounted2 = false;
+var polling = false;
+var intervals = [];
+var lastStatus;
+var lastSingBox;
+var lastConflicts = null;
+var lastSwitch = null;
+function setTextIn(id, text) {
+  const node = document.getElementById(id);
+  if (node) node.textContent = text;
+}
+function statusCardSection(id, renderedChildren) {
+  return E(
+    "div",
+    {
+      id,
+      class: "cbi-section",
+      style: "padding: 12px; margin-bottom: 12px; border-radius: 6px;"
+    },
+    renderedChildren
+  );
+}
+function button(label, onClick, primary = false) {
+  return E(
+    "button",
+    {
+      class: "cbi-button " + (primary ? "cbi-button-apply important" : ""),
+      type: "button",
+      style: "margin: 4px 8px 4px 0;",
+      click: onClick
+    },
+    [label]
+  );
+}
+function renderStatusStrip() {
+  const host = document.getElementById("prohod-overview-status");
+  if (!host) return;
+  const s = lastStatus;
+  const cells = buildStatusCells({
+    backend: s?.backend,
+    enabled: s?.enabled,
+    running: s?.running,
+    lastCode: s?.last?.code,
+    lastMessage: s?.last?.message,
+    singBoxDNSConfigured: lastSingBox?.dns_configured
+  });
+  const conflictView = buildConflictView(
+    lastConflicts,
+    lastSwitch,
+    Date.now() / 1e3
+  );
+  const action = pickOverviewAction(
+    cells,
+    Boolean(lastConflicts && !lastConflicts.clear) && !conflictView.switchActive,
+    conflictView.switchActive,
+    s?.backend
+  );
+  const runPrimary = async () => {
+    switch (action.kind) {
+      case "confirm-switch":
+        await ProhodShellMethods.serviceSwitch("confirm");
+        await refreshOverview();
+        return;
+      case "open-conflicts": {
+        const target = document.getElementById("prohod-conflict-card") || document.getElementById("prohod-overview-quick");
+        target?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      case "start-service":
+        await ProhodShellMethods.start();
+        setTimeout(() => void refreshOverview(), 1500);
+        return;
+      case "add-server": {
+        const input = document.getElementById("prohod-quick-input");
+        input?.scrollIntoView({ behavior: "smooth", block: "center" });
+        input?.focus();
+        return;
+      }
+      case "open-diagnostics":
+        pageActions().openTab("diagnostic");
+        return;
+    }
+  };
+  host.replaceChildren(
+    statusCardSection("prohod-state-strip", [
+      E(
+        "div",
+        { style: "display: flex; flex-wrap: wrap; gap: 10px;" },
+        cells.map(
+          (cell) => E(
+            "div",
+            {
+              class: "prohod-state-cell",
+              "data-state": cell.key,
+              style: "flex: 1 1 180px; padding: 8px 10px; border: 1px solid rgba(128,128,128,0.35); border-radius: 6px;"
+            },
+            [
+              E("div", { style: "font-size: 12px; opacity: 0.8;" }, [
+                cell.title
+              ]),
+              E("div", { style: "font-weight: bold; margin-top: 4px;" }, [
+                cell.text
+              ])
+            ]
+          )
+        )
+      ),
+      E("div", { style: "margin-top: 10px;" }, [
+        button(action.label, () => void runPrimary(), true)
+      ])
+    ])
+  );
+}
+function openOtherTunnelSettings() {
+  const href = Array.from(document.querySelectorAll("a")).map((a) => a.getAttribute("href") || "").find((h) => h.includes("/admin/") && h.includes("tachyon"));
+  window.location.href = href || L.url("admin/services/tachyon");
+}
+function askStartSafeSwitch() {
+  ui.showModal(
+    [_("Safe switch from another tunnel to Prohod")],
+    [
+      E("p", {}, [
+        _(
+          "The other tunnel (Tachyon) will be stopped and Prohod will apply its current settings."
+        )
+      ]),
+      E("p", {}, [
+        _(
+          'A timer of 60 seconds starts on the router. Press "Keep Prohod" in this panel to keep it and turn off Tachyon autostart. If you do not confirm, or close the page, the previous tunnel starts again automatically after 60 seconds.'
+        )
+      ]),
+      E("p", {}, [
+        _(
+          "Before switching, make sure Prohod already has working servers; otherwise Prohod stays idle and only the auto-return will bring the other tunnel back."
+        )
+      ]),
+      E("div", { class: "right", style: "margin-top: 12px;" }, [
+        button(_("Cancel"), () => ui.hideModal()),
+        button(
+          _("Stop the other tunnel and start Prohod"),
+          () => {
+            ui.hideModal();
+            void (async () => {
+              await ProhodShellMethods.serviceSwitch("start", 60);
+              await refreshOverview();
+            })();
+          },
+          true
+        )
+      ])
+    ]
+  );
+}
+function renderConflictCard() {
+  const host = document.getElementById("prohod-overview-conflict");
+  if (!host) return;
+  const view = buildConflictView(lastConflicts, lastSwitch, Date.now() / 1e3);
+  if (!view.visible) {
+    host.replaceChildren();
+    return;
+  }
+  const controls = [];
+  if (view.switchActive) {
+    controls.push(
+      E("div", { style: "margin: 8px 0; font-weight: bold;" }, [
+        _("Time until automatic return: "),
+        E("span", { id: "prohod-switch-left" }, [String(view.leftSec) + " s"])
+      ])
+    );
+  }
+  if (view.canOpenTachyon) {
+    controls.push(button(_("Open Tachyon settings"), openOtherTunnelSettings));
+  }
+  if (view.canSwitch) {
+    controls.push(
+      button(
+        _("Stop the other tunnel and start Prohod (60 s auto-return)"),
+        askStartSafeSwitch,
+        true
+      )
+    );
+  }
+  if (view.switchActive) {
+    controls.push(
+      button(
+        _("Keep Prohod (confirm)"),
+        () => {
+          void (async () => {
+            await ProhodShellMethods.serviceSwitch("confirm");
+            await refreshOverview();
+          })();
+        },
+        true
+      ),
+      button(_("Return the previous tunnel now"), () => {
+        void (async () => {
+          await ProhodShellMethods.serviceSwitch("cancel");
+          await refreshOverview();
+        })();
+      })
+    );
+  }
+  host.replaceChildren(
+    E(
+      "div",
+      {
+        id: "prohod-conflict-card",
+        class: "cbi-section",
+        style: view.switchActive || view.tone !== "notice" ? "padding: 12px; margin-bottom: 12px; border-left: 4px solid #e0a800;" : "padding: 10px; margin-bottom: 12px;"
+      },
+      [
+        E("b", {}, [view.title]),
+        ...view.lines.map(
+          (line) => E("p", { style: "margin: 6px 0 0 0;" }, [line])
+        ),
+        view.lastResultText && view.title !== view.lastResultText ? E("p", { style: "margin: 6px 0 0 0; opacity: 0.85;" }, [
+          view.lastResultText
+        ]) : "",
+        controls.length ? E("div", { style: "margin-top: 8px;" }, [...controls]) : ""
+      ].filter(Boolean)
+    )
+  );
+}
+function updatePresetControls(preset) {
+  setTextIn("prohod-quick-hint", presetExplanation(preset));
+  const labels = {
+    listed: _(
+      "Own domains to add to the lists (optional, separated by spaces or commas)"
+    ),
+    custom: _(
+      "Domains for this rule (required, separated by spaces or commas)"
+    ),
+    ports: _(
+      "Destination ports for this rule (required: for example 443, 8000-9000)"
+    )
+  };
+  setTextIn("prohod-quick-extra-label", labels[preset]);
+  const extra = document.getElementById(
+    "prohod-quick-extra"
+  );
+  if (extra) {
+    extra.placeholder = preset === "ports" ? "443, 8000-9000" : "example.com, sub.example.org";
+  }
+}
+function showQuickResult(text) {
+  setTextIn("prohod-quick-result", text);
+}
+async function checkQuickInput() {
+  const input = document.getElementById(
+    "prohod-quick-input"
+  );
+  const classified = classifyQuickInput(input?.value || "");
+  if (!classified.ok) {
+    showQuickResult(_("Cannot use this input: ") + classified.error);
+    return;
+  }
+  const { spec } = classified;
+  if (spec.kind === "tunnel" && spec.tunnelConf) {
+    const parsed = parseWireGuardConfText(spec.tunnelConf);
+    showQuickResult(
+      parsed.ok ? _("Profile is valid: %d peer(s), %s, addresses %s").format(
+        parsed.summary.peerCount,
+        parsed.summary.hasAmnezia ? "AmneziaWG" : "WireGuard",
+        parsed.summary.addresses.join(", ")
+      ) : _("Profile invalid: ") + parsed.error
+    );
+    return;
+  }
+  if (spec.kind === "links" && spec.links) {
+    showQuickResult(_("Checking links in the engine\u2026"));
+    const reply = await ProhodShellMethods.checkLinks(spec.links);
+    if (!reply.success || !Array.isArray(reply.data)) {
+      showQuickResult(
+        _("Engine did not answer the link check") + ": " + String(reply.error || "")
+      );
+      return;
+    }
+    const lines = reply.data.map(
+      (item) => item.ok ? _("OK: ") + (item.name || _("server link")) : _("Refused: ") + (item.error || "")
+    );
+    const okCount = reply.data.filter((item) => item.ok).length;
+    showQuickResult(
+      _("Links accepted by the engine: %d of %d").format(
+        okCount,
+        reply.data.length
+      ) + "\n" + lines.join("\n")
+    );
+    return;
+  }
+  showQuickResult(
+    _(
+      "Input recognized: %s. It can be added; the subscription list will be downloaded on apply."
+    ).format(spec.title)
+  );
+}
+async function applyQuickAddToUCI() {
+  const input = document.getElementById(
+    "prohod-quick-input"
+  );
+  const presetSelect = document.getElementById(
+    "prohod-quick-preset"
+  );
+  const extraInput = document.getElementById(
+    "prohod-quick-extra"
+  );
+  const preset = presetSelect?.value || "listed";
+  const classified = classifyQuickInput(input?.value || "");
+  if (!classified.ok) {
+    showQuickResult(_("Cannot use this input: ") + classified.error);
+    return;
+  }
+  const sections = uciRW().sections("prohod", "section");
+  const sources = uciRW().sections("prohod", "source");
+  const members = uciRW().sections("prohod", "member");
+  const planned = planQuickAdd({
+    spec: classified.spec,
+    preset,
+    customDomains: preset === "ports" ? void 0 : extraInput?.value,
+    customPorts: preset === "ports" ? extraInput?.value : void 0,
+    sections,
+    sources,
+    members
+  });
+  if (!planned.ok) {
+    showQuickResult(planned.error);
+    return;
+  }
+  const { plan } = planned;
+  const u = uciRW();
+  const srcSid = u.add("prohod", "source");
+  for (const [key, value] of Object.entries(plan.sourceFields)) {
+    u.set("prohod", srcSid, key, value);
+  }
+  const ruleSid = plan.newRule ? u.add("prohod", "section") : plan.ruleName;
+  for (const opt of plan.ruleUnsets) {
+    u.unset("prohod", ruleSid, opt);
+  }
+  for (const [key, value] of Object.entries(plan.ruleFields)) {
+    u.set("prohod", ruleSid, key, value);
+  }
+  for (const row of plan.members) {
+    const memberSid = u.add("prohod", "member");
+    u.set("prohod", memberSid, "section", ruleSid);
+    u.set("prohod", memberSid, "role", row.role);
+    u.set("prohod", memberSid, "source", srcSid);
+  }
+  if (input) input.value = "";
+  showQuickResult(
+    _("Added to the settings and sent to Save & Apply.").format(plan.summary) + " " + _(
+      "If validation fails on another field, LuCI will show it and nothing is applied."
+    )
+  );
+  const applyBtn = document.querySelector(
+    ".cbi-page-actions button.cbi-button-apply"
+  );
+  if (applyBtn) {
+    applyBtn.click();
+  } else {
+    showQuickResult(
+      plan.summary + ". " + _("Press Save & Apply at the bottom of the page.")
+    );
+  }
+}
+function buildQuickCard() {
+  const presetOptions = [
+    { value: "listed", text: _("Community lists + optional own domains") },
+    { value: "custom", text: _("Only my domains") },
+    { value: "ports", text: _("Only destination ports") }
+  ];
+  const select = E(
+    "select",
+    {
+      id: "prohod-quick-preset",
+      class: "cbi-input-select",
+      style: "width: auto; max-width: 100%; margin: 6px 0;",
+      change: (ev) => {
+        const value = ev.target?.value || "listed";
+        updatePresetControls(value);
+      }
+    },
+    presetOptions.map((opt) => E("option", { value: opt.value }, [opt.text]))
+  );
+  select.value = "listed";
+  const extraLabel = E(
+    "div",
+    {
+      id: "prohod-quick-extra-label",
+      style: "margin-top: 6px; font-size: 13px;"
+    },
+    [
+      _(
+        "Own domains to add to the lists (optional, separated by spaces or commas)"
+      )
+    ]
+  );
+  const card = E(
+    "div",
+    {
+      id: "prohod-overview-quick",
+      class: "cbi-section",
+      style: "padding: 12px; margin-bottom: 12px; border-radius: 6px;"
+    },
+    [
+      E("h4", { style: "margin: 0 0 6px 0;" }, [
+        _("Add a server or subscription right here")
+      ]),
+      E("p", { style: "margin: 0 0 6px 0; opacity: 0.85;" }, [
+        _(
+          "Paste an https:// subscription address, proxy links (vless, ss, trojan, tt, mieru\u2026), outbound JSON or a WireGuard/AmneziaWG .conf profile. If the main rule has no servers yet, the new source goes into it with the preset below; otherwise a separate new rule is created."
+        )
+      ]),
+      E("textarea", {
+        id: "prohod-quick-input",
+        rows: 4,
+        style: "width: 100%; font-family: monospace; margin: 4px 0;",
+        placeholder: _(
+          "Example: https://provider.example/sub/\u2026  or  vless://\u2026  or  [Interface]\u2026 (.conf)"
+        )
+      }),
+      E("div", { style: "margin-top: 4px;" }, [select]),
+      E(
+        "div",
+        {
+          id: "prohod-quick-hint",
+          style: "font-size: 13px; opacity: 0.85; margin: 4px 0 8px 0;"
+        },
+        [presetExplanation("listed")]
+      ),
+      extraLabel,
+      E("input", {
+        id: "prohod-quick-extra",
+        type: "text",
+        style: "width: 100%; max-width: 560px;",
+        placeholder: "example.com, sub.example.org"
+      }),
+      E("div", { style: "margin-top: 10px;" }, [
+        button(_("Check input"), () => void checkQuickInput()),
+        button(_("Add and apply"), () => void applyQuickAddToUCI(), true)
+      ]),
+      E(
+        "pre",
+        {
+          id: "prohod-quick-result",
+          style: "white-space: pre-wrap; margin: 8px 0 0 0; min-height: 0; border: none; background: transparent; padding: 0;"
+        },
+        [""]
+      )
+    ]
+  );
+  updatePresetControls("listed");
+  return card;
+}
+async function refreshOverview() {
+  if (!mounted2 || polling) return;
+  polling = true;
+  try {
+    const [statusReply, singBoxReply, conflictsReply, switchReply] = await Promise.all([
+      settleWithin(ProhodShellMethods.getStatus(), 7e3, void 0),
+      settleWithin(ProhodShellMethods.getSingBoxStatus(), 7e3, void 0),
+      settleWithin(ProhodShellMethods.serviceConflicts(), 7e3, {
+        success: false
+      }),
+      settleWithin(ProhodShellMethods.serviceSwitchStatus(), 7e3, {
+        success: false
+      })
+    ]);
+    if (!mounted2) return;
+    if (statusReply?.success && statusReply.data) lastStatus = statusReply.data;
+    if (singBoxReply?.success && singBoxReply.data)
+      lastSingBox = singBoxReply.data;
+    if (conflictsReply.success && conflictsReply.data)
+      lastConflicts = conflictsReply.data;
+    if (switchReply.success && switchReply.data) lastSwitch = switchReply.data;
+    renderStatusStrip();
+    renderConflictCard();
+  } finally {
+    polling = false;
+  }
+}
+function mountOverview() {
+  if (mounted2 || typeof E !== "function") return;
+  const container = document.getElementById("dashboard-overview");
+  if (!container) return;
+  mounted2 = true;
+  lastConflicts = null;
+  lastSwitch = null;
+  container.replaceChildren(
+    E("div", {}, [
+      E("div", { id: "prohod-overview-status" }),
+      E("div", { id: "prohod-overview-conflict" }),
+      buildQuickCard()
+    ])
+  );
+  void refreshOverview();
+  intervals.push(setInterval(() => void refreshOverview(), 5e3));
+  intervals.push(
+    setInterval(() => {
+      if (!mounted2 || !lastSwitch?.active) return;
+      const left = Math.max(
+        0,
+        Math.ceil(lastSwitch.expires_at - Date.now() / 1e3)
+      );
+      setTextIn("prohod-switch-left", String(left) + " s");
+    }, 1e3)
+  );
+}
+function unmountOverview() {
+  mounted2 = false;
+  polling = false;
+  for (const timer2 of intervals) clearInterval(timer2);
+  intervals = [];
+}
 
 // src/partials/button/styles.ts
 var styles2 = `
@@ -7298,7 +8586,7 @@ function renderChoice({
   guard,
   actions: actions2
 }) {
-  const button = (name, label, press) => E(
+  const button2 = (name, label, press) => E(
     "button",
     {
       class: `cbi-button pdk-server-window__${name}`,
@@ -7320,7 +8608,7 @@ function renderChoice({
           )
         )
       ] : [],
-      button(
+      button2(
         "automatic",
         _("Back to automatic choice"),
         () => actions2.onAutomatic(view)
@@ -7337,7 +8625,7 @@ function renderChoice({
         )
       )
     ] : [],
-    button(
+    button2(
       "choose",
       view.directly ? _("Only directly") : _("Use only this server"),
       () => actions2.onChoose(view)
@@ -7437,9 +8725,9 @@ function createServerWindow({
       }
     });
   }
-  const places = () => Array.from(body?.querySelectorAll("button") ?? []).map((button) => {
-    const { top, left } = button.getBoundingClientRect();
-    return `${button.className} ${Math.round(top)} ${Math.round(left)}`;
+  const places = () => Array.from(body?.querySelectorAll("button") ?? []).map((button2) => {
+    const { top, left } = button2.getBoundingClientRect();
+    return `${button2.className} ${Math.round(top)} ${Math.round(left)}`;
   }).join();
   function update() {
     if (!body || !isOpen()) return;
@@ -8312,7 +9600,7 @@ function createApplyBar(options) {
   let applying = false;
   let following = false;
   let changesAsked = 0;
-  const button = (label, classes, action) => {
+  const button2 = (label, classes, action) => {
     const element = E("button", {
       class: "btn cbi-button " + classes,
       type: "button"
@@ -8327,12 +9615,12 @@ function createApplyBar(options) {
     return element;
   };
   const actions2 = {
-    apply: () => button(
+    apply: () => button2(
       luciText("Save & Apply"),
       "cbi-button-apply important",
       options.saveApply
     ),
-    show: () => button(
+    show: () => button2(
       _("Show"),
       "cbi-button-neutral",
       () => uci.changes().then((changes) => {
@@ -8341,16 +9629,16 @@ function createApplyBar(options) {
         changesUI2?.displayChanges();
       })
     ),
-    revert: () => button(
+    revert: () => button2(
       luciText("Revert"),
       "cbi-button-reset",
       () => luciChanges()?.revert()
     ),
-    left: () => button(_("Show"), "cbi-button-action", () => {
+    left: () => button2(_("Show"), "cbi-button-action", () => {
       const { left, kind } = barView(state);
       if (left) showLeftOut(left, kind !== "refused", options.place);
     }),
-    dismiss: () => button(luciText("Dismiss"), "cbi-button-neutral", () => {
+    dismiss: () => button2(luciText("Dismiss"), "cbi-button-neutral", () => {
       const { left } = barView(state);
       if (left) dismissLeft(left);
       state.standing = void 0;
@@ -8508,7 +9796,7 @@ async function fetchDashboardSections() {
   if (!success) {
     logger.error("[DASHBOARD]", "fetchDashboardSections: failed to fetch");
   }
-  if (!mounted2) return;
+  if (!mounted3) return;
   sectionsFailed = !success;
   const last = store.get().sectionsWidget;
   store.set({
@@ -8530,7 +9818,7 @@ async function fetchStats() {
     return;
   }
   const current = await CustomProhodMethods.getStats();
-  if (!mounted2) return;
+  if (!mounted3) return;
   store.set({ ratesWidget: { rates: ratesOf(current, lastStats) } });
   lastStats = current;
   const status = store.get().rulesWidget.answer?.report.status;
@@ -8616,7 +9904,7 @@ async function fetchDetect() {
   const run = checksRun;
   const report = await CustomProhodMethods.getVerdicts();
   detectAsking = false;
-  if (!mounted2) return;
+  if (!mounted3) return;
   if (run !== checksRun) {
     scheduleDetect(DETECT_BUSY_MS);
     return;
@@ -8732,7 +10020,7 @@ function checkAfterRead(control, servers, check) {
       store.get().sectionsWidget.data.map(({ code }) => code)
     ),
     (used) => {
-      if (!mounted2) return;
+      if (!mounted3) return;
       const hang = servers.filter((server) => mayHang(server, used));
       if (!hang.length) return check();
       askToCheck(checkWarning(hang), check, { back: true });
@@ -8770,7 +10058,7 @@ async function doApplyCure(outbound, kind, sni, through) {
     outbound.hash ?? "",
     through
   );
-  if (!mounted2) return;
+  if (!mounted3) return;
   if (reply?.state === "ok") {
     showToast(_("Treatment applied."), "success");
     fetchDetect();
@@ -8796,7 +10084,7 @@ function handleApplyCure(outbound, kind, sni, through) {
 async function handleClearCure(outbound) {
   serverWindow.close();
   const reply = await CustomProhodMethods.clearCure(outbound.code);
-  if (!mounted2) return;
+  if (!mounted3) return;
   if (reply?.state === "ok") {
     showToast(_("Treatment removed."), "success");
     fetchDetect();
@@ -8806,20 +10094,20 @@ async function handleClearCure(outbound) {
 }
 var SUGGEST_POLL_MS = 2e3;
 var SUGGEST_GIVE_UP_MS = 6e4;
-async function handleSuggestMask(outbound, button, setSni) {
-  if (button.disabled) return;
-  const label = button.textContent;
-  button.disabled = true;
-  button.textContent = _("Searching\u2026");
+async function handleSuggestMask(outbound, button2, setSni) {
+  if (button2.disabled) return;
+  const label = button2.textContent;
+  button2.disabled = true;
+  button2.textContent = _("Searching\u2026");
   const giveUp = Date.now() + SUGGEST_GIVE_UP_MS;
   let reply = await CustomProhodMethods.suggestMask(outbound.code);
-  while (mounted2 && reply?.state === "running" && Date.now() < giveUp) {
+  while (mounted3 && reply?.state === "running" && Date.now() < giveUp) {
     await new Promise((resolve) => setTimeout(resolve, SUGGEST_POLL_MS));
     reply = await CustomProhodMethods.suggestMask(outbound.code);
   }
-  if (!mounted2) return;
-  button.disabled = false;
-  button.textContent = label;
+  if (!mounted3) return;
+  button2.disabled = false;
+  button2.textContent = label;
   if (reply?.state === "found" && reply.sni) {
     setSni(reply.sni);
     showToast(_("Found a mask: %s").format(reply.sni), "success");
@@ -8833,7 +10121,7 @@ async function handleSuggestMask(outbound, button, setSni) {
 }
 async function handleDropStaleCures() {
   const reply = await CustomProhodMethods.dropStaleCures();
-  if (!mounted2) return;
+  if (!mounted3) return;
   if (reply?.state === "ok") {
     showToast(_("Treatments removed."), "success");
     fetchDetect();
@@ -8875,13 +10163,13 @@ async function handleCancelChecks() {
     await CustomProhodMethods.forceDetect("", true)
   );
   if (problem) showToast(problem, "error");
-  if (mounted2) fetchDetect();
+  if (mounted3) fetchDetect();
 }
 async function chooseServer(selector, tag, done) {
   const problem = choiceProblem(
     await ProhodShellMethods.setClashApiGroupProxy(selector, tag)
   );
-  if (!mounted2) return false;
+  if (!mounted3) return false;
   if (problem) showToast(problem, "error", 5e3);
   else showToast(done, "success");
   rulesWatch.refresh();
@@ -8912,14 +10200,14 @@ async function handleAutomatic(rule, selector, name) {
     _("Rule \u201C%s\u201D chooses the server by itself again.").format(name)
   );
 }
-async function handleAutomaticButton(name, button) {
+async function handleAutomaticButton(name, button2) {
   const rule = store.get().rulesWidget.answer?.report.rules?.find((item) => item.rule === name);
   if (!rule) return;
-  button.disabled = true;
+  button2.disabled = true;
   try {
     await handleAutomatic(rule.rule, rule.selector ?? "", rule.name);
   } finally {
-    button.disabled = false;
+    button2.disabled = false;
   }
 }
 function handleFold(rule) {
@@ -8945,7 +10233,7 @@ async function handleUpdate(sources) {
   }
   await rulesWatch.refresh();
 }
-async function pressStatus(name, button, view) {
+async function pressStatus(name, button2, view) {
   const action = () => {
     switch (name) {
       case "again":
@@ -8977,18 +10265,18 @@ async function pressStatus(name, button, view) {
         );
     }
   };
-  button.disabled = true;
+  button2.disabled = true;
   try {
     await action();
   } finally {
-    button.disabled = false;
+    button2.disabled = false;
   }
 }
 var TEST_READ_MS = 5e3;
 var TEST_WAIT_MS = 25e3;
 async function awaitTests(rule, tags, pressed) {
   const until = Date.now() + TEST_WAIT_MS;
-  while (mounted2 && Date.now() < until) {
+  while (mounted3 && Date.now() < until) {
     await new Promise((resolve) => setTimeout(resolve, TEST_READ_MS));
     fetchDetect();
     await fetchDashboardSections();
@@ -8999,7 +10287,7 @@ async function awaitTests(rule, tags, pressed) {
     ))
       break;
   }
-  if (mounted2) rulesWatch.refresh();
+  if (mounted3) rulesWatch.refresh();
 }
 async function handleTestLatency(section) {
   const fetching = (latencyFetching) => store.set({
@@ -9011,7 +10299,7 @@ async function handleTestLatency(section) {
     group: ProhodShellMethods.getClashApiGroupLatency,
     server: ProhodShellMethods.getClashApiProxyLatency
   });
-  if (!mounted2) return;
+  if (!mounted3) return;
   if (problem) showToast(problem, waits.length ? "success" : "error", 5e3);
   rulesWatch.refresh();
   fetchDetect();
@@ -9162,7 +10450,7 @@ function renderStatusWidget() {
     () => container.replaceChildren(
       renderStatus(
         view,
-        (name, button) => pressStatus(name, button, view),
+        (name, button2) => pressStatus(name, button2, view),
         store.get().ratesWidget.rates
       )
     )
@@ -9194,14 +10482,15 @@ async function onStoreUpdate2(next, prev, diff) {
     renderRatesWidget();
   }
 }
-var mounted2 = false;
+var mounted3 = false;
 async function onPageMount2() {
   onPageUnmount2();
-  mounted2 = true;
+  mounted3 = true;
+  mountOverview();
   store.subscribe(onStoreUpdate2);
   fetchDetect();
   pageModel = await getConfigModel();
-  if (!mounted2) return;
+  if (!mounted3) return;
   drawnStatus = "";
   drawRules = createKeyedDrawing();
   sectionsFailed = false;
@@ -9211,7 +10500,8 @@ async function onPageMount2() {
   await fetchDashboardSections();
 }
 function onPageUnmount2() {
-  mounted2 = false;
+  unmountOverview();
+  mounted3 = false;
   store.unsubscribe(onStoreUpdate2);
   store.reset([
     "rulesWidget",
@@ -9228,7 +10518,7 @@ function onPageUnmount2() {
 var initController2 = createTabController({
   name: "dashboard",
   element: "dashboard-status",
-  mounted: () => mounted2,
+  mounted: () => mounted3,
   mount: onPageMount2,
   unmount: onPageUnmount2
 });
@@ -11137,7 +12427,7 @@ var statsTimer;
 async function fetchStats2() {
   if (document.hidden) return;
   const stats = await CustomProhodMethods.getStats();
-  if (!mounted3) return;
+  if (!mounted4) return;
   store.set({ diagnosticsStats: { stats } });
 }
 function renderDiagnosticsChecks() {
@@ -11550,10 +12840,10 @@ async function runChecks() {
     store.set({ diagnosticsRunAction: { loading: false } });
   }
 }
-var mounted3 = false;
+var mounted4 = false;
 function onPageMount3() {
   onPageUnmount3();
-  mounted3 = true;
+  mounted4 = true;
   store.subscribe(onStoreUpdate3);
   renderDiagnosticsChecks();
   renderDiagnosticRunActionWidget();
@@ -11566,7 +12856,7 @@ function onPageMount3() {
   statsTimer = setInterval(fetchStats2, STATS_MS2);
 }
 function onPageUnmount3() {
-  mounted3 = false;
+  mounted4 = false;
   clearInterval(statsTimer);
   store.unsubscribe(onStoreUpdate3);
   store.reset([
@@ -11580,7 +12870,7 @@ function onPageUnmount3() {
 var initController3 = createTabController({
   name: "diagnostic",
   element: "diagnostic-status",
-  mounted: () => mounted3,
+  mounted: () => mounted4,
   mount: onPageMount3,
   unmount: onPageUnmount3
 });
@@ -11975,359 +13265,453 @@ function guardRemoval(remove) {
   };
 }
 
-// src/podkop/tunnelConf.ts
-var MAX_CONF_BYTES = 256 * 1024;
-var MAX_PEERS = 64;
-var MAX_I_VALUE_LEN = 4096;
-var INT_AMNEZIA_KEYS = {
-  jc: "Jc",
-  jmin: "Jmin",
-  jmax: "Jmax",
-  s1: "S1",
-  s2: "S2",
-  s3: "S3",
-  s4: "S4"
-};
-var RANGE_AMNEZIA_KEYS = {
-  h1: "H1",
-  h2: "H2",
-  h3: "H3",
-  h4: "H4",
-  contentpaddingaddition: "ContentPaddingAddition",
-  rekeyaftertime: "RekeyAfterTime",
-  rekeytimeout: "RekeyTimeout",
-  rejectaftertime: "RejectAfterTime",
-  keepalivetimeout: "KeepaliveTimeout",
-  maxhandshakeattempts: "MaxHandshakeAttempts"
-};
-var PACKET_AMNEZIA_KEYS = {
-  i1: "I1",
-  i2: "I2",
-  i3: "I3",
-  i4: "I4",
-  i5: "I5"
-};
-var BOOL_AMNEZIA_KEYS = {
-  randomtrailers: "RandomTrailers",
-  disablecookies: "DisableCookies"
-};
-var PLAIN_INTERFACE_KEYS = {
-  privatekey: "PrivateKey",
-  address: "Address",
-  mtu: "MTU",
-  listenport: "ListenPort",
-  dns: "DNS",
-  table: "Table",
-  fwmark: "FwMark",
-  headerprotectionkey: "HeaderProtectionKey"
-};
-var HOOK_KEYS = /* @__PURE__ */ new Set(["postup", "postdown", "preup", "predown"]);
-var PEER_KEYS = {
-  publickey: "PublicKey",
-  presharedkey: "PresharedKey",
-  endpoint: "Endpoint",
-  allowedips: "AllowedIPs",
-  persistentkeepalive: "PersistentKeepalive",
-  reserved: "Reserved"
-};
-function canonicalInterfaceKey(key) {
-  const lower = key.toLowerCase();
-  if (PLAIN_INTERFACE_KEYS[lower]) return PLAIN_INTERFACE_KEYS[lower];
-  if (INT_AMNEZIA_KEYS[lower]) return "int:" + INT_AMNEZIA_KEYS[lower];
-  if (RANGE_AMNEZIA_KEYS[lower]) return "range:" + RANGE_AMNEZIA_KEYS[lower];
-  if (PACKET_AMNEZIA_KEYS[lower]) return "packet:" + PACKET_AMNEZIA_KEYS[lower];
-  if (BOOL_AMNEZIA_KEYS[lower]) return "bool:" + BOOL_AMNEZIA_KEYS[lower];
-  return void 0;
+// src/podkop/routePreview.ts
+function asStringList(value) {
+  if (Array.isArray(value))
+    return value.map((item) => String(item ?? "").trim()).filter(Boolean);
+  if (value === void 0 || value === null) return [];
+  const text = String(value).trim();
+  return text ? [text] : [];
 }
-function uintText(text, max) {
-  if (!/^\d+$/.test(text)) return void 0;
-  const value = Number(text);
-  if (!Number.isSafeInteger(value) || value < 0 || value > max)
-    return void 0;
+function parseItemsText(text) {
+  const out = [];
+  for (const rawLine of text.split("\n")) {
+    let line = rawLine;
+    let from = 0;
+    for (; ; ) {
+      const rel = line.indexOf("//", from);
+      if (rel < 0) break;
+      if (rel === 0 || line[rel - 1] !== ":") {
+        line = line.slice(0, rel);
+        break;
+      }
+      from = rel + 2;
+    }
+    for (const item of line.split(/[\s,]+/)) {
+      const trimmed2 = item.trim();
+      if (trimmed2) out.push(trimmed2);
+    }
+  }
+  return out;
+}
+function isDomainSuffix(text) {
+  const clean = text.replace(/^\./, "");
+  if (!clean) return false;
+  return clean.split(".").every(
+    (label) => label.length > 0 && !label.startsWith("-") && !label.endsWith("-") && /^[a-z0-9-]+$/.test(label)
+  );
+}
+function sectionDomainSuffixes(s) {
+  const type = s.user_domain_list_type ?? "disabled";
+  const raw = type === "dynamic" ? Array.isArray(s.user_domains) ? s.user_domains.join("\n") : String(s.user_domains ?? "") : type === "text" ? String(s.user_domains_text ?? "") : "";
+  if (type === "disabled") return [];
+  const seen = /* @__PURE__ */ new Set();
+  const out = [];
+  for (const item of parseItemsText(raw)) {
+    const d = cleanDomain(item).replace(/^\./, "").replace(/\.$/, "");
+    if (isDomainSuffix(d) && !seen.has(d)) {
+      seen.add(d);
+      out.push(d);
+    }
+  }
+  return out;
+}
+function sectionSubnetCIDRs(s) {
+  const type = s.user_subnet_list_type ?? "disabled";
+  const raw = type === "dynamic" ? Array.isArray(s.user_subnets) ? s.user_subnets.join("\n") : String(s.user_subnets ?? "") : type === "text" ? String(s.user_subnets_text ?? "") : "";
+  if (type === "disabled") return [];
+  const out = [];
+  for (const item of parseItemsText(raw)) {
+    if (parseCIDR(item)) out.push(item);
+  }
+  return out;
+}
+function sectionPortRanges(s) {
+  return normalizePorts(s.ports ?? []).map((item) => {
+    const [a, b] = item.split("-");
+    return { from: Number(a), to: Number(b ?? a) };
+  });
+}
+function parseIPv4(text) {
+  const parts = text.split(".");
+  if (parts.length !== 4) return null;
+  let value = 0n;
+  for (const part of parts) {
+    if (!/^\d{1,3}$/.test(part)) return null;
+    const n = Number(part);
+    if (n > 255) return null;
+    value = value << 8n | BigInt(n);
+  }
   return value;
 }
-function checkRange(text) {
-  const dash = text.indexOf("-");
-  if (dash < 0) return uintText(text, 4294967295) !== void 0;
-  const from = uintText(text.slice(0, dash), 4294967295);
-  const to = uintText(text.slice(dash + 1), 4294967295);
-  return from !== void 0 && to !== void 0 && from <= to;
-}
-function decodeKey32(text) {
-  if (!text) return void 0;
-  let padded;
-  if (/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(
-    text
-  )) {
-    padded = text;
-  } else if (/^[A-Za-z0-9+/]+$/.test(text) && text.length % 4 !== 1) {
-    padded = text + "=".repeat((4 - text.length % 4) % 4);
+function parseIPv6(text) {
+  if (!text.includes(":") || text.includes("%")) return null;
+  let work = text;
+  const lastColon = work.lastIndexOf(":");
+  const tail = work.slice(lastColon + 1);
+  if (tail.includes(".")) {
+    const v4 = parseIPv4(tail);
+    if (v4 === null) return null;
+    const hi = Number(v4 >> 16n & 0xffffn).toString(16);
+    const lo = Number(v4 & 0xffffn).toString(16);
+    work = work.slice(0, lastColon + 1) + hi + ":" + lo;
+  }
+  const doubleSplit = work.split("::");
+  if (doubleSplit.length > 2) return null;
+  const left = doubleSplit[0] ? doubleSplit[0].split(":").filter(Boolean) : [];
+  const right = doubleSplit.length === 2 && doubleSplit[1] ? doubleSplit[1].split(":").filter(Boolean) : [];
+  for (const g of [...left, ...right])
+    if (!/^[0-9a-fA-F]{1,4}$/.test(g)) return null;
+  let groups;
+  if (doubleSplit.length === 1) {
+    if (left.length !== 8) return null;
+    groups = left;
   } else {
-    return void 0;
+    const missing = 8 - left.length - right.length;
+    if (missing < 1) return null;
+    groups = [...left, ...Array(missing).fill("0"), ...right];
   }
-  try {
-    const binary = globalThis.atob(padded);
-    if (binary.length !== 32) return void 0;
-    if (globalThis.btoa(binary) !== padded) return void 0;
-    return padded;
-  } catch (_e) {
-    return void 0;
-  }
+  let value = 0n;
+  for (const g of groups) value = value << 16n | BigInt(parseInt(g, 16));
+  return value;
 }
-function isIPv4(text) {
-  const parts = text.split(".");
-  if (parts.length !== 4) return false;
-  return parts.every(
-    (part) => /^(?:0|[1-9]\d{0,2})$/.test(part) && Number(part) <= 255
-  );
+function parseIP(text) {
+  const trimmed2 = String(text || "").trim();
+  const v4 = parseIPv4(trimmed2);
+  if (v4 !== null) return { version: 4, value: v4, bits: 32 };
+  const v6 = parseIPv6(trimmed2);
+  if (v6 !== null) return { version: 6, value: v6, bits: 128 };
+  return null;
 }
-function isIPv62(text) {
-  if (!text.includes(":") || text.includes("%")) return false;
-  const halves = text.split("::");
-  if (halves.length > 2) return false;
-  const countSide = (side, lastSide) => {
-    if (!side) return 0;
-    const groups = side.split(":");
-    for (let index = 0; index < groups.length; index++) {
-      const group = groups[index];
-      if (group.includes(".")) {
-        if (!lastSide || index !== groups.length - 1 || !isIPv4(group))
-          return -1;
-      } else if (!/^[0-9a-fA-F]{1,4}$/.test(group)) {
-        return -1;
-      }
-    }
-    return groups.reduce(
-      (sum, group) => sum + (group.includes(".") ? 2 : 1),
-      0
-    );
+function isIPText(text) {
+  return parseIP(text) !== null;
+}
+function parseCIDR(text) {
+  const [ipPart, prefixPart, extra] = String(text || "").trim().split("/");
+  if (extra !== void 0) return null;
+  const ip = parseIP(ipPart ?? "");
+  if (!ip) return null;
+  const prefix = prefixPart === void 0 ? ip.bits : Number(prefixPart);
+  if (!Number.isInteger(prefix) || prefix < 0 || prefix > ip.bits) return null;
+  const size = BigInt(ip.bits);
+  const p = BigInt(prefix);
+  const hostMask = p === size ? 0n : (1n << size - p) - 1n;
+  const mask = ~hostMask & (1n << size) - 1n;
+  const network = ip.value & mask;
+  return {
+    version: ip.version,
+    network,
+    last: network | hostMask,
+    prefix,
+    bits: ip.bits
   };
-  const left = countSide(halves[0], halves.length === 1);
-  const right = halves.length === 2 ? countSide(halves[1], true) : 0;
-  if (left < 0 || right < 0) return false;
-  return halves.length === 1 ? left === 8 : left + right < 8;
 }
-function isIP(text) {
-  return isIPv4(text) || isIPv62(text);
+function cidrContains(cidr, ipText) {
+  const cidrData = parseCIDR(cidr);
+  const ip = parseIP(ipText);
+  if (!cidrData || !ip || cidrData.version !== ip.version) return false;
+  return ip.value >= cidrData.network && ip.value <= cidrData.last;
 }
-function normalizePrefixes(text, fallback, required) {
-  if (!text.trim()) return fallback ? [fallback] : required ? void 0 : [];
-  const result = [];
-  for (const part of text.split(",")) {
-    const item = part.trim();
-    if (!item) return void 0;
-    let normalized = "";
-    if (item.includes("/")) {
-      const pieces = item.split("/");
-      if (pieces.length !== 2) return void 0;
-      const ip = pieces[0];
-      const prefix = uintText(pieces[1], ip.includes(":") ? 128 : 32);
-      if (!isIP(ip) || prefix === void 0 || ip.includes(":") && !isIPv62(ip))
-        return void 0;
-      if (!ip.includes(":") && prefix > 32) return void 0;
-      normalized = `${ip}/${prefix}`;
-    } else {
-      if (!isIP(item)) return void 0;
-      normalized = `${item}/${isIPv4(item) ? 32 : 128}`;
+function cidrPairOverlap(a, b) {
+  const ca = parseCIDR(a);
+  const cb = parseCIDR(b);
+  if (!ca || !cb || ca.version !== cb.version) return false;
+  return !(ca.last < cb.network || cb.last < ca.network);
+}
+function domainMatchesSuffix(domain, suffixes) {
+  const d = domain.toLowerCase().replace(/\.$/, "");
+  for (const suffix of suffixes) {
+    if (d === suffix || d.endsWith("." + suffix)) return suffix;
+  }
+  return null;
+}
+function selectionInfo(s) {
+  const listCount = (v) => asStringList(v).length;
+  return {
+    suffixes: sectionDomainSuffixes(s),
+    subnets: sectionSubnetCIDRs(s),
+    ranges: sectionPortRanges(s),
+    externalDomainLists: listCount(s.community_lists) + listCount(s.local_domain_lists) + listCount(s.remote_domain_lists),
+    externalSubnetLists: listCount(s.local_subnet_lists) + listCount(s.remote_subnet_lists)
+  };
+}
+function hasAnySelection(info, s) {
+  const community = asStringList(s.community_lists).length > 0;
+  return info.suffixes.length > 0 || info.subnets.length > 0 || info.ranges.length > 0 || community || info.externalDomainLists > 0 || info.externalSubnetLists > 0;
+}
+function domainSelectorEnabled(s, info) {
+  return s.user_domain_list_type && s.user_domain_list_type !== "disabled" || info.externalDomainLists > 0;
+}
+function subnetSelectorEnabled(s, info) {
+  return s.user_subnet_list_type && s.user_subnet_list_type !== "disabled" || info.externalSubnetLists > 0;
+}
+function portInRanges(port, ranges) {
+  return ranges.some((r) => port >= r.from && port <= r.to);
+}
+function evaluateSelection(s, target, info) {
+  const notes = [];
+  let matched = false;
+  let partial = false;
+  const onlyDevices = asStringList(s.only_devices);
+  if (onlyDevices.length) {
+    if (!target.clientIP || !isIPText(target.clientIP)) {
+      return {
+        matched: false,
+        partial: false,
+        reason: _(
+          "Rule is only for listed devices; enter a device IP for an exact check"
+        )
+      };
     }
-    if (!result.includes(normalized)) result.push(normalized);
+    if (!onlyDevices.some((cidr) => cidrContains(cidr, target.clientIP))) {
+      return {
+        matched: false,
+        partial: false,
+        reason: _("Client IP %s is not in the rule devices").format(
+          target.clientIP
+        )
+      };
+    }
+    notes.push(_("client IP allowed"));
   }
-  return result;
-}
-function hasControlChars2(text) {
-  for (let index = 0; index < text.length; index++) {
-    const code = text.charCodeAt(index);
-    if (code < 32 || code === 127) return true;
+  if (!hasAnySelection(info, s)) {
+    return {
+      matched: false,
+      partial: false,
+      reason: _("Rule selects nothing: no domains, lists or ports set")
+    };
   }
-  return false;
-}
-function validHost2(host) {
-  if (!host || host.length > 253 || /\s/.test(host)) return false;
-  if (hasControlChars2(host) || host.split("").some((ch) => " /@?#[]".includes(ch)))
-    return false;
-  if (isIP(host)) return true;
-  return stringsLabelsValid(host);
-}
-function stringsLabelsValid(host) {
-  const labels = host.replace(/\.$/, "").split(".");
-  return labels.every(
-    (label) => label.length > 0 && label.length <= 63 && !label.startsWith("-") && !label.endsWith("-") && /^[A-Za-z0-9-]+$/.test(label)
-  );
-}
-function splitEndpoint(text) {
-  let host = "";
-  let portText = "";
-  if (text.startsWith("[")) {
-    const close = text.indexOf("]");
-    if (close < 0 || text[close + 1] !== ":") return void 0;
-    host = text.slice(1, close);
-    portText = text.slice(close + 2);
-  } else {
-    const pieces = text.split(":");
-    if (pieces.length !== 2) return void 0;
-    host = pieces[0];
-    portText = pieces[1];
-  }
-  const port = uintText(portText, 65535);
-  if (!validHost2(host) || port === void 0 || port === 0) return void 0;
-  return { host, port };
-}
-function fail(error) {
-  return { ok: false, error };
-}
-function parseWireGuardConfText(text) {
-  if (typeof text !== "string" || text.length === 0) {
-    return fail("Paste a WireGuard or AmneziaWG .conf profile");
-  }
-  if (new TextEncoder().encode(text).length > MAX_CONF_BYTES) {
-    return fail("Configuration is larger than 256 KiB");
-  }
-  if (text.includes("\0")) {
-    return fail("Configuration contains a NUL byte");
-  }
-  const normalized = text.replace(/^\ufeff/, "").replace(/\r/g, "");
-  let iface = null;
-  let current = null;
-  let section = "";
-  let peerCount = 0;
-  const peerValues = [];
-  let seen = /* @__PURE__ */ new Set();
-  const lines = normalized.split("\n");
-  for (let index = 0; index < lines.length; index++) {
-    const line = lines[index].trim();
-    if (!line || line.startsWith("#") || line.startsWith(";")) continue;
-    const lineNo = index + 1;
-    if (line.startsWith("[") || line.endsWith("]")) {
-      if (line.length < 2 || !line.startsWith("[") || !line.endsWith("]")) {
-        return fail(`Line ${lineNo}: malformed section header ${line}`);
-      }
-      const name = line.slice(1, -1);
-      seen = /* @__PURE__ */ new Set();
-      if (name === "Interface") {
-        if (iface) return fail("Section [Interface] appears more than once");
-        iface = {};
-        current = iface;
-        section = "Interface";
-      } else if (name === "Peer") {
-        if (peerCount >= MAX_PEERS)
-          return fail(`More than ${MAX_PEERS} [Peer] sections`);
-        const peer = {};
-        peerValues.push(peer);
-        peerCount++;
-        current = peer;
-        section = "Peer";
+  const portsOnly = !domainSelectorEnabled(s, info) && !subnetSelectorEnabled(s, info) && info.suffixes.length === 0 && info.subnets.length === 0;
+  if (target.domain) {
+    if (portsOnly) {
+      matched = true;
+      notes.push(_("ports-only rule matches any domain on the port"));
+    } else {
+      const hit = domainMatchesSuffix(target.domain, info.suffixes);
+      if (hit) {
+        matched = true;
+        notes.push(_("domain matches suffix %s").format(hit));
+      } else if (info.externalDomainLists > 0) {
+        partial = true;
+        notes.push(
+          _(
+            "not in typed domains; %d external list(s) not expanded offline"
+          ).format(info.externalDomainLists)
+        );
       } else {
-        return fail(`Line ${lineNo}: unknown section [${name}]`);
+        notes.push(_("domain does not match the rule domain suffixes"));
       }
+    }
+  } else if (target.ip) {
+    if (portsOnly) {
+      matched = true;
+      notes.push(_("ports-only rule matches this IP"));
+    } else {
+      const hit = info.subnets.some((cidr) => cidrContains(cidr, target.ip));
+      if (hit) {
+        matched = true;
+        notes.push(_("IP is in the rule subnet list"));
+      } else if (info.externalSubnetLists > 0) {
+        partial = true;
+        notes.push(
+          _(
+            "not in typed subnets; %d external subnet list(s) not expanded offline"
+          ).format(info.externalSubnetLists)
+        );
+      } else {
+        notes.push(_("IP is not in the rule subnet lists"));
+      }
+    }
+  }
+  if (info.ranges.length) {
+    const portsText = info.ranges.map((r) => r.from === r.to ? String(r.from) : `${r.from}-${r.to}`).join(", ");
+    if (target.port === void 0) {
+      notes.push(
+        _("destination port not given (rule ports: %s)").format(portsText)
+      );
+    } else if (!portInRanges(target.port, info.ranges)) {
+      matched = false;
+      notes.push(
+        _("port %d is outside the rule ports (%s)").format(
+          target.port,
+          portsText
+        )
+      );
+    } else {
+      notes.push(_("port matches"));
+    }
+  }
+  if (partial) matched = false;
+  return { matched, partial, reason: notes.join("; ") };
+}
+function simulateRoute(sections, exits, targetInput) {
+  const rawTarget = String(targetInput.target || "").trim();
+  const ip = parseIP(rawTarget);
+  const domain = ip ? void 0 : cleanDomain(rawTarget).replace(/\.$/, "").toLowerCase();
+  const target = ip ? { ip: rawTarget } : { domain };
+  const rules = [];
+  let winner = null;
+  for (const s of sections) {
+    const enabled = s.enabled !== false && s.enabled !== "0";
+    const exit = exits[s.name] ?? "";
+    const name = s.label || s.name;
+    if (!enabled) {
+      rules.push({
+        rule: s.name,
+        name,
+        exit,
+        enabled,
+        matched: false,
+        winner: false,
+        partial: false,
+        reason: _("Rule is disabled")
+      });
       continue;
     }
-    if (!current) return fail(`Line ${lineNo}: key outside a section`);
-    const eq = line.indexOf("=");
-    if (eq < 0) return fail(`Line ${lineNo}: expected Key = value`);
-    const rawKey = line.slice(0, eq).trim();
-    const value = line.slice(eq + 1).trim();
-    if (!rawKey) return fail(`Line ${lineNo}: empty key`);
-    const lower = rawKey.toLowerCase();
-    if (section === "Interface" && HOOK_KEYS.has(lower)) {
-      return fail(
-        `Line ${lineNo}: ${rawKey} hook is a script: hooks are not executed by Prohod`
-      );
+    if (!exit) {
+      rules.push({
+        rule: s.name,
+        name,
+        exit,
+        enabled,
+        matched: false,
+        winner: false,
+        partial: false,
+        reason: _("No exit: no filled server source in rule rows")
+      });
+      continue;
     }
-    const canonical = section === "Interface" ? canonicalInterfaceKey(rawKey) : PEER_KEYS[lower];
-    if (!canonical)
-      return fail(`Line ${lineNo}: unknown key ${rawKey} in [${section}]`);
-    if (seen.has(canonical))
-      return fail(`Line ${lineNo}: duplicate key ${canonical} in [${section}]`);
-    seen.add(canonical);
-    current[canonical] = value;
+    const result = evaluateSelection(
+      s,
+      { ...target, clientIP: targetInput.clientIP, port: targetInput.port },
+      selectionInfo(s)
+    );
+    const isWinner = !winner && result.matched;
+    if (isWinner) winner = s.name;
+    rules.push({
+      rule: s.name,
+      name,
+      exit,
+      enabled,
+      matched: result.matched,
+      winner: isWinner,
+      partial: result.partial,
+      reason: result.reason
+    });
   }
-  if (!iface) return fail("Missing [Interface] section");
-  if (peerValues.length === 0)
-    return fail("Configuration has no [Peer] section");
-  if (!decodeKey32(iface.PrivateKey || ""))
-    return fail("PrivateKey must be 32 bytes in base64");
-  const addresses = normalizePrefixes(iface.Address || "", "", true);
-  if (!addresses || addresses.length === 0)
-    return fail("[Interface] needs at least one valid Address");
-  if (iface.MTU !== void 0) {
-    const mtu = uintText(iface.MTU, 65535);
-    if (mtu === void 0 || mtu < 1280)
-      return fail("MTU must be a whole number from 1280 to 65535");
-  }
-  if (iface.ListenPort !== void 0) {
-    const port = uintText(iface.ListenPort, 65535);
-    if (port === void 0 || port === 0)
-      return fail("ListenPort must be a port from 1 to 65535");
-  }
-  if (iface.FwMark !== void 0) {
-    const raw = iface.FwMark;
-    let mark = NaN;
-    if (/^\d+$/.test(raw)) mark = Number(raw);
-    else if (/^0[xX][0-9a-fA-F]+$/.test(raw)) mark = parseInt(raw, 16);
-    if (!Number.isSafeInteger(mark) || mark < 0 || mark > 4294967295)
-      return fail(`FwMark must be a non-negative integer, got ${raw}`);
-    if (mark !== 0)
-      return fail(
-        "FwMark is not supported: Prohod marks tunnel sockets with its own bypass mark"
-      );
-  }
-  let hasAmnezia = false;
-  for (const key of Object.keys(iface)) {
-    if (key.startsWith("int:") || key.startsWith("range:")) {
-      hasAmnezia = true;
-      const value = iface[key];
-      const label = key.slice(key.indexOf(":") + 1);
-      if (key.startsWith("int:")) {
-        if (uintText(value, 2147483647) === void 0)
-          return fail(`${label} must be a whole number from 0 to 2147483647`);
-      } else if (!checkRange(value)) {
-        return fail(`${label}: expected uint32 integer or N-M with N <= M`);
-      }
-    } else if (key.startsWith("packet:")) {
-      hasAmnezia = true;
-      const value = iface[key];
-      if (!value.trim() || value.length > MAX_I_VALUE_LEN || hasControlChars2(value))
-        return fail(
-          `${key.slice(7)} packet description must be non-empty, at most ${MAX_I_VALUE_LEN} characters, without control characters`
-        );
-    } else if (key.startsWith("bool:")) {
-      hasAmnezia = true;
-      const value = iface[key].toLowerCase();
-      if (!["1", "true", "0", "false"].includes(value))
-        return fail(`${key.slice(5)} must be 1 or 0 (true or false)`);
-    } else if (key === "HeaderProtectionKey") {
-      hasAmnezia = true;
-      if (!decodeKey32(iface[key]))
-        return fail("HeaderProtectionKey must be 32 bytes in base64");
-    }
-  }
-  for (let i = 0; i < peerValues.length; i++) {
-    const values = peerValues[i];
-    const number = i + 1;
-    if (!decodeKey32(values.PublicKey || ""))
-      return fail(`Peer ${number}: PublicKey must be 32 bytes in base64`);
-    if (values.PresharedKey && !decodeKey32(values.PresharedKey))
-      return fail(`Peer ${number}: PresharedKey must be 32 bytes in base64`);
-    if (!splitEndpoint(values.Endpoint || ""))
-      return fail(
-        `Peer ${number}: Endpoint must be host:port or [IPv6]:port with port 1-65535`
-      );
-    if (!normalizePrefixes(values.AllowedIPs || "", "0.0.0.0/0", false))
-      return fail(`Peer ${number}: AllowedIPs has an invalid IP or prefix`);
-    if (values.PersistentKeepalive !== void 0 && !checkRange(values.PersistentKeepalive))
-      return fail(
-        `Peer ${number}: PersistentKeepalive must be a uint32 or N-M range`
-      );
-    if (values.Reserved !== void 0) {
-      const parts = values.Reserved.split(",").map((part) => part.trim());
-      if (parts.length !== 3 || parts.some((p) => uintText(p, 255) === void 0))
-        return fail(`Peer ${number}: Reserved must be three bytes 0-255`);
-    }
+  const exitLabels = {
+    direct: _("directly"),
+    block: _("blocked"),
+    servers: _("via rule servers")
+  };
+  let summary;
+  const won = rules.find((r) => r.winner);
+  if (won) {
+    summary = _("First match: rule \u201C%s\u201D -> %s").format(
+      won.name,
+      exitLabels[won.exit] || won.exit
+    );
+  } else {
+    const partials = rules.filter((r) => r.partial);
+    summary = partials.length ? _(
+      "No confirmed inline match; %d rule(s) have external lists not checked offline. Otherwise the query uses the default direct route."
+    ).format(partials.length) : _(
+      "No rule matches; the query uses the default direct route (past rules)."
+    );
   }
   return {
-    ok: true,
-    summary: { peerCount, hasAmnezia, addresses }
+    target: rawTarget,
+    clientIP: targetInput.clientIP,
+    port: targetInput.port,
+    rules,
+    winner,
+    summary
   };
+}
+function portsOverlap(a, b) {
+  if (!a.length || !b.length) return true;
+  return a.some((ra) => b.some((rb) => ra.from <= rb.to && rb.from <= ra.to));
+}
+function devicesOverlap(a, b) {
+  if (!a.length || !b.length) return true;
+  return a.some(
+    (ca) => b.some((cb) => ca.trim() === cb.trim() || cidrPairOverlap(ca, cb))
+  );
+}
+function ruleOverlaps(sections, exits) {
+  const active = sections.filter(
+    (s) => s.enabled !== false && s.enabled !== "0" && (exits[s.name] ?? "") !== ""
+  );
+  const overlaps = [];
+  for (let i = 0; i < active.length; i++) {
+    const a = active[i];
+    const ia = selectionInfo(a);
+    if (!ia.suffixes.length) continue;
+    for (let j = i + 1; j < active.length; j++) {
+      const b = active[j];
+      const ib = selectionInfo(b);
+      if (!ib.suffixes.length) continue;
+      if (!portsOverlap(ia.ranges, ib.ranges)) continue;
+      if (!devicesOverlap(
+        asStringList(a.only_devices),
+        asStringList(b.only_devices)
+      ))
+        continue;
+      const covered = ib.suffixes.filter(
+        (d) => Boolean(domainMatchesSuffix(d, ia.suffixes))
+      );
+      if (covered.length) {
+        overlaps.push({
+          earlier: a.name,
+          earlierLabel: a.label || a.name,
+          later: b.name,
+          laterLabel: b.label || b.name,
+          covered,
+          totalLater: ib.suffixes.length,
+          full: covered.length === ib.suffixes.length
+        });
+      }
+    }
+  }
+  return overlaps;
+}
+function ruleMeaningPhrase(s, exit, firstSourceLabel) {
+  if (s.enabled === false || s.enabled === "0") {
+    return _("Rule is off");
+  }
+  const info = selectionInfo(s);
+  const parts = [];
+  const community = asStringList(s.community_lists);
+  if (community.length) {
+    parts.push(
+      _("lists: %s").format(
+        community.slice(0, 3).join(", ") + (community.length > 3 ? ` +${community.length - 3}` : "")
+      )
+    );
+  }
+  if (info.suffixes.length)
+    parts.push(_("domains: %d").format(info.suffixes.length));
+  if (info.subnets.length)
+    parts.push(_("subnets: %d").format(info.subnets.length));
+  if (info.externalDomainLists > community.length || info.externalSubnetLists) {
+    parts.push(
+      _("external lists: %d").format(
+        info.externalDomainLists - community.length + info.externalSubnetLists
+      )
+    );
+  }
+  if (info.ranges.length) {
+    parts.push(
+      _("ports %s").format(
+        info.ranges.map((r) => r.from === r.to ? String(r.from) : `${r.from}-${r.to}`).join(", ")
+      )
+    );
+  }
+  const exitText = exit === "direct" ? _("directly") : exit === "block" ? _("blocked") : exit === "servers" ? firstSourceLabel ? _("via servers (%s)").format(firstSourceLabel) : _("via rule servers") : _("no exit (no filled server source)");
+  const selectionText = parts.length ? parts.join(" + ") : hasAnySelection(info, s) ? _("empty list selection (takes nothing until domains are added)") : _("takes nothing: no domains, lists or ports set");
+  const devices = asStringList(s.only_devices);
+  const deviceSuffix = devices.length ? " \xB7 " + _("only for %d device(s)").format(devices.length) : "";
+  return `${selectionText} -> ${exitText}${deviceSuffix}`;
 }
 
 // src/styles.ts
@@ -12599,6 +13983,7 @@ var WRITE_COMMANDS = [
   "outbound_check_start",
   "reload",
   "restore_routing",
+  "service_switch",
   "restart",
   "start",
   "stop",
@@ -12856,9 +14241,13 @@ return baseclass.extend({
   askRouter,
   barClass,
   barView,
+  buildConflictView,
+  buildStatusCells,
   bulkValidate,
   checkLinks,
   choosesProtocols,
+  cidrContains,
+  classifyQuickInput,
   cleanDomain,
   cleanDomainText,
   clockOf,
@@ -12874,6 +14263,7 @@ return baseclass.extend({
   detectPasted,
   deviceItems,
   devicesShadowed,
+  domainMatchesSuffix,
   drawNotices,
   dropUnsaved,
   executeShellCommand,
@@ -12890,6 +14280,7 @@ return baseclass.extend({
   injectGlobalStyles,
   insertIf,
   insertIfObj,
+  isIPText,
   isIPv6,
   isMultiServer,
   isUniqueLocal,
@@ -12923,7 +14314,10 @@ return baseclass.extend({
   parseRequest,
   parseValueList,
   parseWireGuardConfText,
+  pickOverviewAction,
+  planQuickAdd,
   preserveScrollForPage,
+  presetExplanation,
   presetName,
   protocolLabel,
   protocolName,
@@ -12939,16 +14333,22 @@ return baseclass.extend({
   rowTakes,
   ruleDevices,
   ruleExit,
+  ruleMeaningPhrase,
+  ruleOverlaps,
   ruleRowProblems,
   russiaInsideOverlap,
   sameRequest,
   saveWindow,
+  sectionDomainSuffixes,
+  sectionPortRanges,
+  sectionSubnetCIDRs,
   serverDisplayName,
   showField,
   showLeftOut,
   showPane,
   showSaveProblems,
   shownFields,
+  simulateRoute,
   sourceAutoLabel,
   sourceFilled,
   sourceKind,

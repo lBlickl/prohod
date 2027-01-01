@@ -48,5 +48,8 @@ Commands:
     check_dataplane         Ask the running backend for its regular check now: the firewall table, the routing rules and routes and the DNS of the LAN put back when they are gone (it runs every 30 s; fw4 asks after each start and reload of the firewall). It does not wait for the check
     community_lists         The community lists a rule can take, as JSON: {lists, release, fetched, built_in, released}: the names built in and those of the latest release of allow-domains the backend asked for
     list_status             Each list of what runs, as JSON: who fills it, its URL or file, when it was last downloaded, the last error of each plain list's URL
+    port_conflicts          Foreign listeners holding ports Prohod needs (tproxy, DNS 127.0.0.42, check dead end) and competing nftables tables, with process names, as JSON: {clear, tachyon_present, tachyon_autostart, ports: [{protocol, endpoint, socket, program, pid, holder}], tables}
+    service_switch_status   State of the timed safe switch from another tunnel service (start/confirm/cancel of service_switch), as JSON: {active, confirmed, left_s, started_at, expires_at, result, message}
+    service_switch          Safely switch from another tunnel service: service_switch start [seconds=60] stops Tachyon, applies Prohod and starts a detached timer that restores Tachyon and stops Prohod routing unless service_switch confirm is run in time; service_switch cancel reverts at once. Answers state JSON
     reload                  Apply the settings again and tell what that came to
     start | stop | restart  The same action of the service /etc/init.d/prohod

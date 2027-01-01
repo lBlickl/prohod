@@ -966,6 +966,190 @@ function linksField(section, option, title, remote, local, placeholder) {
   return o;
 }
 
+function previewInputs() {
+  const sources = uci.sections("prohod", "source");
+  const members = uci.sections("prohod", "member");
+  const sections = uci.sections("prohod", "section").map((item) =>
+    Object.assign({}, item, {
+      name: item[".name"],
+      label: item.label || item[".name"],
+    }),
+  );
+  const exits = {};
+  uci.sections("prohod", "section").forEach((item) => {
+    exits[item[".name"]] =
+      typeof main.ruleExit === "function"
+        ? main.ruleExit(item, sources, members)
+        : "";
+  });
+  return { sections, exits };
+}
+
+function createRuleSimulatorPanel() {
+  const inputStyle = "max-width: 15rem; margin-right: .5rem;";
+  const targetInput = E("input", {
+    type: "text",
+    id: "prohod-sim-target",
+    class: "cbi-input-text",
+    placeholder: "youtube.com / 1.2.3.4",
+    style: inputStyle,
+  });
+  const clientInput = E("input", {
+    type: "text",
+    id: "prohod-sim-client",
+    class: "cbi-input-text",
+    placeholder: _("Client IP (optional)"),
+    style: inputStyle,
+  });
+  const portInput = E("input", {
+    type: "text",
+    id: "prohod-sim-port",
+    class: "cbi-input-text",
+    placeholder: _("Port (optional)"),
+    style: "width: 8rem; margin-right: .5rem;",
+  });
+  const resultBox = E("div", { style: "margin-top: .6rem;" });
+  const overlapsBox = E("div", { style: "margin-top: .4rem;" });
+
+  const renderOverlaps = function () {
+    overlapsBox.replaceChildren();
+    if (typeof main.ruleOverlaps !== "function") return;
+    const preview = previewInputs();
+    const overlaps = main.ruleOverlaps(preview.sections, preview.exits);
+    if (!overlaps.length) {
+      overlapsBox.appendChild(
+        E("span", { style: "color: #2e7d32;" }, [
+          _("No overlaps of typed domains between enabled rules."),
+        ]),
+      );
+      return;
+    }
+    overlapsBox.appendChild(
+      E("div", {}, [
+        E("strong", {}, [_("Domain overlaps (earlier rule wins):")]),
+      ]),
+    );
+    overlaps.slice(0, 6).forEach((overlap) => {
+      const sample =
+        overlap.covered.slice(0, 4).join(", ") +
+        (overlap.covered.length > 4 ? "…" : "");
+      overlapsBox.appendChild(
+        E("div", { style: "color: #c62828; font-size: .92em;" }, [
+          (overlap.full
+            ? "• Rule “%s” is fully covered by earlier “%s”: %s"
+            : "• Rule “%s” partly overlaps earlier “%s”: %s"
+          ).format(overlap.laterLabel, overlap.earlierLabel, sample),
+        ]),
+      );
+    });
+  };
+
+  const runCheck = function () {
+    resultBox.replaceChildren();
+    renderOverlaps();
+    if (typeof main.simulateRoute !== "function") return;
+    const rawTarget = String(targetInput.value || "").trim();
+    if (!rawTarget) {
+      resultBox.appendChild(
+        E("em", { style: "color: #b26a00;" }, [
+          _("Enter a domain or IP address to check."),
+        ]),
+      );
+      return;
+    }
+    const rawPort = String(portInput.value || "").trim();
+    const parsedPort = rawPort ? parseInt(rawPort, 10) : NaN;
+    const preview = previewInputs();
+    const simulation = main.simulateRoute(preview.sections, preview.exits, {
+      target: rawTarget,
+      clientIP: String(clientInput.value || "").trim() || undefined,
+      port:
+        Number.isInteger(parsedPort) && parsedPort > 0 ? parsedPort : undefined,
+    });
+    const exitLabels = {
+      direct: _("directly"),
+      block: _("blocked"),
+      servers: _("via rule servers"),
+    };
+    resultBox.appendChild(
+      E("div", { style: "font-weight: bold; margin-bottom: .3rem;" }, [
+        simulation.summary,
+      ]),
+    );
+    if (!simulation.rules.length) {
+      resultBox.appendChild(
+        E("em", {}, [_("No rules configured yet: add a rule below.")]),
+      );
+      return;
+    }
+    const list = E("ul", { style: "margin: .2rem 0 0 1.2rem; padding: 0;" });
+    simulation.rules.forEach((item) => {
+      const mark = item.winner ? "→ " : item.matched ? "✓ " : "· ";
+      const color = item.winner ? "#2e7d32" : item.matched ? "#333" : "#777";
+      list.appendChild(
+        E("li", { style: "color: " + color + ";" }, [
+          mark +
+            item.name +
+            " — " +
+            item.reason +
+            (item.winner && exitLabels[item.exit]
+              ? " (" + exitLabels[item.exit] + ")"
+              : ""),
+        ]),
+      );
+    });
+    resultBox.appendChild(list);
+  };
+
+  const checkButton = E(
+    "button",
+    { type: "button", class: "cbi-button cbi-button-action" },
+    [_("Check")],
+  );
+  checkButton.addEventListener("click", runCheck);
+  const refreshButton = E(
+    "button",
+    {
+      type: "button",
+      class: "cbi-button",
+      style: "margin-left: .4rem;",
+    },
+    [_("Refresh overlaps")],
+  );
+  refreshButton.addEventListener("click", renderOverlaps);
+
+  renderOverlaps();
+  return E(
+    "div",
+    {
+      class: "cbi-section",
+      id: "prohod-rule-simulator",
+      style:
+        "padding: .8rem 1rem; margin-bottom: 1rem; border: 1px solid #d0d7de; border-radius: 6px; background: #fafbfc;",
+    },
+    [
+      E("h3", { style: "margin: 0 0 .3rem 0;" }, [
+        _("Where will this site go?"),
+      ]),
+      E("p", { style: "margin: 0 0 .6rem 0; color: #555;" }, [
+        _(
+          "Rules are checked from top to bottom: the first matching rule wins. Without a match traffic goes directly. External lists by link are not downloaded here.",
+        ),
+      ]),
+      E(
+        "div",
+        {
+          style:
+            "display: flex; flex-wrap: wrap; align-items: center; gap: .2rem;",
+        },
+        [targetInput, clientInput, portInput, checkButton, refreshButton],
+      ),
+      overlapsBox,
+      resultBox,
+    ],
+  );
+}
+
 function createRulesContent(
   section,
   singBoxFeatures = [],
@@ -1009,9 +1193,51 @@ function createRulesContent(
   o.modalonly = false;
   o.textvalue = function (section_id) {
     const [first, ...notes] = listsLines(this.section, section_id);
+    const preview = previewInputs();
+    const current = preview.sections.find((item) => item.name === section_id);
+    const extra = [];
+    if (current) {
+      const hasSelection =
+        L.toArray(current.community_lists).length ||
+        L.toArray(current.user_domains).length ||
+        String(current.user_domains_text || "").trim() ||
+        L.toArray(current.user_subnets).length ||
+        L.toArray(current.ports).length ||
+        L.toArray(current.local_domain_lists).length ||
+        L.toArray(current.remote_domain_lists).length;
+      if (!hasSelection || !first || first === _("no lists")) {
+        extra.push(
+          E("div", { style: "color: #b26a00;" }, [
+            E("em", {}, [
+              main.ruleMeaningPhrase(current, preview.exits[section_id]),
+            ]),
+          ]),
+        );
+      }
+    }
+    main
+      .ruleOverlaps(preview.sections, preview.exits)
+      .filter((overlap) => overlap.later === section_id)
+      .slice(0, 3)
+      .forEach((overlap) => {
+        const sample =
+          overlap.covered.slice(0, 4).join(", ") +
+          (overlap.covered.length > 4 ? "…" : "");
+        extra.push(
+          E("div", { style: "color: #c62828;" }, [
+            E("em", {}, [
+              (overlap.full
+                ? _("Fully covered by earlier rule “%s”: %s")
+                : _("Partly covered by earlier rule “%s”: %s")
+              ).format(overlap.earlierLabel, sample),
+            ]),
+          ]),
+        );
+      });
     return E("div", {}, [
       E("div", {}, [first]),
       ...notes.map((note) => E("div", {}, [E("em", {}, [note])])),
+      ...extra,
     ]);
   };
 
@@ -1784,10 +2010,31 @@ function createRulesContent(
   o.modalonly = true;
   o.default = "0";
   o.rmempty = false;
+
+  let simulatorPanel = null;
+  const baseRender = section.render;
+  section.render = function (...args) {
+    return Promise.resolve(baseRender.apply(this, args)).then((node) => {
+      if (!node || typeof node.getAttribute !== "function") return node;
+      if (!simulatorPanel) simulatorPanel = createRuleSimulatorPanel();
+      const wrapper = E(
+        "div",
+        {
+          "data-tab": node.getAttribute("data-tab") || "section",
+          "data-tab-title": node.getAttribute("data-tab-title") || "",
+        },
+        [simulatorPanel, node],
+      );
+      node.removeAttribute("data-tab");
+      node.removeAttribute("data-tab-title");
+      return wrapper;
+    });
+  };
 }
 
 const EntryPoint = {
   createRulesContent,
+  createRuleSimulatorPanel,
   ruleAdded,
   ruleRemoved,
 };

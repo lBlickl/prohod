@@ -91,13 +91,15 @@ var commandDaemon = &cobra.Command{
 			os.Stdout.WriteString("[" + level + "] " + message + "\n")
 			logs.Write("backend", level, message)
 		}
-		go probe.ServeDeadEnd(ctx, say)
 		// the clock; the supervisor has it looked at before sing-box downloads lists and speaks TLS
 		keeper := clockKeeper(say)
 		go keeper.Loop(ctx)
 		// dnsmasq running with the configuration written for it (see dnsmasq.Watch)
 		dnsmasqWatch := dnsmasq.NewWatch(say)
 		backend := supervisor.New(daemonOptions(say, logs, watcher, keeper, dnsmasqWatch))
+		// While Prohod is idle (no routing of its own) it does not claim the dead-end port,
+		// which another tunnel service may use; check connections need it only when running.
+		go probe.ServeDeadEndWhen(ctx, say, func() bool { return backend.Status().Running })
 		// a dnsmasq that does not run while the backend has the DNS of the LAN is started again
 		dnsmasqWatch.Wanted = backend.DNSTaken
 		go dnsmasqWatch.Loop(ctx)

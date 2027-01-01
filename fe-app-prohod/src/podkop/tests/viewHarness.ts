@@ -7,6 +7,7 @@ import * as sources from '../sources';
 import * as tunnelConf from '../tunnelConf';
 import * as communityLists from '../communityLists';
 import * as removeGuard from '../removeGuard';
+import * as routePreview from '../routePreview';
 import { cleanDomain, cleanDomainText } from '../../helpers/cleanDomain';
 import { parseValueList } from '../../helpers/parseValueList';
 
@@ -512,6 +513,7 @@ export function loadView(
       ...tunnelConf,
       ...communityLists,
       ...removeGuard,
+      ...routePreview,
       cleanDomain,
       cleanDomainText,
       parseValueList,

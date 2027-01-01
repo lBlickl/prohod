@@ -82,8 +82,8 @@ run() {
 usage() {
     cat <<EOF
 install.sh [options]: install or upgrade Prohod (OpenWrt 25.12+ apk only) from $REPO
-  -y, --yes            non-interactive: answer yes to removal of conflicting Podkop/sing-box
-                       packages and to installing an older release
+  -y, --yes            non-interactive: answer yes to removal of conflicting Podkop/Tachyon/DNS
+                       packages listed below and to installing an older release
   --ru                 install the Russian translation luci-i18n-prohod-ru
   --no-ru              do not install luci-i18n-prohod-ru
   --release X.Y.Z      install release X.Y.Z (vX.Y.Z also accepted) instead of the latest
@@ -458,6 +458,25 @@ if [ -n "$OLD_PKGS" ] || [ -n "$DNS_PKGS" ]; then
     if [ "$HAD_OLD_CONFIG" = 1 ] && [ ! -f /etc/config/podkop ]; then
         cp -p "$D/podkop.config" /etc/config/podkop && chmod 0600 /etc/config/podkop
         note "Restored /etc/config/podkop backup (original file preserved)."
+    fi
+fi
+
+# Tachyon takes the same tproxy/DNS ports (1602, 1603, 127.0.0.42:53). It is NOT in the
+# package's hard CONFLICTS; ask separately here so a user who needs Tachyon right now can
+# keep it installed and switch manually later.
+TACHYON_PKGS=$(installed | grep -E '^(tachyon|luci-app-tachyon)$' | tr '\n' ' ' | sed 's/[[:space:]]*$//')
+if [ -n "$TACHYON_PKGS" ]; then
+    note "Tachyon takes the same ports and DNS address as Prohod (only one of them can route): $TACHYON_PKGS"
+    if ask "Remove Tachyon packages now (their UCI configs are backed up; answer No to keep them)?"; then
+        for cfg in /etc/config/tachyon /etc/config/tachyon-core; do
+            [ ! -f "$cfg" ] || cp -p "$cfg" "$D/$(basename "$cfg").bak" 2>/dev/null || true
+        done
+        set --
+        for p in $TACHYON_PKGS; do set -- "$@" "$p"; done
+        run apk del "$@" || die "apk del failed for: $TACHYON_PKGS"
+        note "Tachyon packages removed (UCI configs backed up under $D; Prohod's service is unaffected until you add servers)."
+    else
+        note "Tachyon kept installed. Stop it (/etc/init.d/tachyon stop) before enabling Prohod rules, or use Prohod's Dashboard conflict banner."
     fi
 fi
 

@@ -8,6 +8,7 @@ export function render() {
       class: 'pdk_dashboard-page',
     },
     [
+      E('div', { id: 'dashboard-overview' }),
       // whether podkop does its work, and the traffic now
       E('div', { id: 'dashboard-status-line' }, [
         renderStatus(undefined, () => {}),

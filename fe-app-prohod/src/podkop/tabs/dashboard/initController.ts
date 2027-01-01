@@ -16,6 +16,7 @@ import {
   type StatusView,
 } from './helpers/statusLine';
 import { pageActions } from './pageActions';
+import { mountOverview, unmountOverview } from './overviewController';
 import { showLog } from '../diagnostic/showLog';
 import { createTabController } from '../tabController';
 import { getConfigModel } from '../../methods/custom/getConfigModel';
@@ -976,6 +977,7 @@ async function onPageMount() {
   // Cleanup before mount
   onPageUnmount();
   mounted = true;
+  mountOverview();
 
   // Add new listener
   store.subscribe(onStoreUpdate);
@@ -996,6 +998,7 @@ async function onPageMount() {
 }
 
 function onPageUnmount() {
+  unmountOverview();
   mounted = false;
   // Remove old listener
   store.unsubscribe(onStoreUpdate);

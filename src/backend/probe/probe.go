@@ -18,12 +18,15 @@ import (
 	"encoding/hex"
 	"net"
 	"net/netip"
+	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/prohod/prohod/src/backend/engine"
+	"github.com/prohod/prohod/src/backend/sockets"
 )
 
 const (
@@ -177,22 +180,85 @@ var deadEndListen = net.JoinHostPort(DeadEndAddress, strconv.Itoa(DeadEndPort))
 // it is listened on again every deadEndRetry until that works, and say is told the first
 // failure and the end of it.
 func ServeDeadEnd(ctx context.Context, say func(level string, message string)) {
+	ServeDeadEndWhen(ctx, say, nil)
+}
+
+// deadEndHolderHint names foreign processes holding the dead-end address, or nothing when
+// they cannot be found. The daemon runs one binary, so any holder named prohod is itself.
+func deadEndHolderHint(address string) string {
+	addrPort, err := netip.ParseAddrPort(address)
+	if err != nil {
+		return ""
+	}
+	listeners, err := sockets.List("/")
+	if err != nil {
+		return ""
+	}
+	holders := slices.DeleteFunc(slices.Clone(sockets.Holding(listeners, "tcp", addrPort)), func(l sockets.Listener) bool {
+		return l.Program == "prohod" || l.PID == os.Getpid()
+	})
+	if len(holders) == 0 {
+		return ""
+	}
+	return " (taken by " + sockets.Describe(holders) + ")"
+}
+
+// ServeDeadEndWhen is ServeDeadEnd for a backend that knows when check connections can
+// arrive: while needed says false (Prohod idle, sing-box not routing), it holds no port and
+// says nothing in the log, and a listener already open is closed. nil needed means always.
+func ServeDeadEndWhen(ctx context.Context, say func(level string, message string), needed func() bool) {
 	failed := false
 	for ctx.Err() == nil {
+		if needed != nil && !needed() {
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(deadEndRetry):
+			}
+			continue
+		}
 		listener, err := (&net.ListenConfig{}).Listen(ctx, "tcp", deadEndListen)
 		if err == nil {
+			var watchDone chan struct{}
+			if needed != nil {
+				watchDone = make(chan struct{})
+				go func(l net.Listener, done <-chan struct{}) {
+					ticker := time.NewTicker(deadEndRetry)
+					defer ticker.Stop()
+					for {
+						select {
+						case <-done:
+							return
+						case <-ctx.Done():
+							_ = l.Close()
+							return
+						case <-ticker.C:
+							if !needed() {
+								_ = l.Close()
+								return
+							}
+						}
+					}
+				}(listener, watchDone)
+			}
 			if failed {
 				failed = false
 				say("info", "the connections of the FakeIP checks end at "+deadEndListen+" again")
 			}
 			err = serveDeadEnd(ctx, listener)
+			if watchDone != nil {
+				close(watchDone)
+			}
 			if ctx.Err() != nil {
 				return
+			}
+			if needed != nil && !needed() {
+				continue
 			}
 		}
 		if !failed {
 			failed = true
-			say("warn", "the connections of the FakeIP checks have no place to end, tried again every "+deadEndRetry.String()+": "+err.Error())
+			say("warn", "the connections of the FakeIP checks have no place to end"+deadEndHolderHint(deadEndListen)+", tried again every "+deadEndRetry.String()+": "+err.Error())
 		}
 		select {
 		case <-ctx.Done():

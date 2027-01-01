@@ -54,10 +54,10 @@ define Package/prohod
 	TITLE:=Prohod domain routing (sing-box inside)
 	URL:=https://github.com/lBlickl/prohod
 	DEPENDS:=$(GO_ARCH_DEPENDS) +ca-bundle +kmod-nft-tproxy +kmod-nft-fib +kmod-nf-conntrack-netlink
-	# Conflict with and replace the old services and pages so an old backend cannot fight
-	# Prohod over dnsmasq, nftables or routing rules. OpenWrt's conffile handling and prerm
-	# do not delete the user's old /etc/config/podkop, which uci-defaults imports once.
-	CONFLICTS:=podkop podkop-exp podkop-exp-full podkop-engine podkop-engine-full luci-app-podkop luci-app-podkop-exp https-dns-proxy nextdns luci-app-xray
+	# Hard conflicts only with Podkop forks replaced by Prohod (their settings are imported).
+	# Soft conflicts (https-dns-proxy, nextdns, Tachyon) are asked in install.sh and shown in LuCI,
+	# not silently deleted by apk. Old /etc/config/podkop is imported once and never deleted.
+	CONFLICTS:=podkop podkop-exp podkop-exp-full podkop-engine podkop-engine-full luci-app-podkop luci-app-podkop-exp
 endef
 
 define Package/prohod/description
@@ -133,6 +133,7 @@ define Package/prohod/install
 	$(INSTALL_DIR) $(1)/usr/share/prohod
 	$(CP) ./files/usr/share/prohod/yacd $(1)/usr/share/prohod/
 	$(INSTALL_DATA) ./files/usr/share/prohod/fw4-include.sh $(1)/usr/share/prohod/fw4-include.sh
+	$(INSTALL_BIN) ./files/usr/share/prohod/safe-switch.sh $(1)/usr/share/prohod/safe-switch.sh
 	$(INSTALL_DIR) $(1)/usr/share/nftables.d/chain-pre/input
 	$(INSTALL_DATA) ./files/usr/share/nftables.d/chain-pre/input/30-prohod.nft $(1)/usr/share/nftables.d/chain-pre/input/30-prohod.nft
 	$(INSTALL_DIR) $(1)/etc/config

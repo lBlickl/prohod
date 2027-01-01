@@ -197,4 +197,22 @@ export const ProhodShellMethods = {
       '/usr/bin/prohod',
       19000,
     ),
+  serviceConflicts: async () =>
+    callBaseMethod<Prohod.PortConflictsReport>(
+      Prohod.AvailableMethods.PORT_CONFLICTS,
+    ),
+  serviceSwitch: async (
+    action: 'start' | 'confirm' | 'cancel',
+    seconds?: number,
+  ) =>
+    callBaseMethod<Prohod.ServiceSwitchStatus>(
+      Prohod.AvailableMethods.SERVICE_SWITCH,
+      seconds !== undefined ? [action, String(seconds)] : [action],
+      '/usr/bin/prohod',
+      19000,
+    ),
+  serviceSwitchStatus: async () =>
+    callBaseMethod<Prohod.ServiceSwitchStatus>(
+      Prohod.AvailableMethods.SERVICE_SWITCH_STATUS,
+    ),
 };

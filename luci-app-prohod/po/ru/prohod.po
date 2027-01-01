@@ -4339,3 +4339,357 @@ msgstr "Вашей учётной записи можно смотреть эт�
 
 msgid "Your account may view this page but may not start a search."
 msgstr "Вашей учётной записи можно смотреть эту страницу, но нельзя запускать поиск."
+
+msgid "A timer of 60 seconds starts on the router. Press \"Keep Prohod\" in this panel to keep it and turn off Tachyon autostart. If you do not confirm, or close the page, the previous tunnel starts again automatically after 60 seconds."
+msgstr "На роутере запущен таймер на 60 секунд. Нажмите «Оставить Prohod» в этой панели, чтобы сохранить Prohod и отключить автозапуск Tachyon. Если не подтвердить или закрыть страницу, предыдущий туннель автоматически запустится снова через 60 секунд."
+
+msgid "Add a server or subscription right here"
+msgstr "Добавьте сервер или подписку прямо здесь"
+
+msgid "Add and apply"
+msgstr "Добавить и применить"
+
+msgid "Add the first server"
+msgstr "Добавить первый сервер"
+
+msgid "Added to the settings and sent to Save & Apply."
+msgstr "Добавлено в настройки и отправлено в «Сохранить и применить»."
+
+msgid "Also active nftables tables of another router tool: %s"
+msgstr "Также активны таблицы nftables другой программы роутера: %s"
+
+msgid "Another program occupies Prohod ports"
+msgstr "Другая программа занимает порты Prohod"
+
+msgid "Before switching, make sure Prohod already has working servers; otherwise Prohod stays idle and only the auto-return will bring the other tunnel back."
+msgstr "Перед переключением убедитесь, что в Prohod уже добавлены рабочие серверы; иначе Prohod останется в простое и вернуть другой туннель сможет только авто-возврат."
+
+msgid "Blocks Prohod: Tachyon occupies Prohod ports and DNS"
+msgstr "Мешает работе Prohod: Tachyon занимает порты и DNS Prohod"
+
+msgid "By community lists and optional own domains. Default lists go through the servers; other traffic keeps the next rules (by default: direct). Keep default community lists or add your domains below."
+msgstr "По community-спискам и дополнительным своим доменам. Выбранные списки идут через серверы, остальной трафик идёт по следующим правилам (по умолчанию — напрямую). Оставьте стандартный список или добавьте свои домены ниже."
+
+msgid "Cannot use this input: "
+msgstr "Не удаётся использовать ввод: "
+
+msgid "Check"
+msgstr "Проверить"
+
+msgid "Check connection"
+msgstr "Проверить соединение"
+
+msgid "Check input"
+msgstr "Проверить ввод"
+
+msgid "Checking links in the engine…"
+msgstr "Проверяем ссылки через ядро…"
+
+msgid "Client IP %s is not in the rule devices"
+msgstr "IP клиента %s не входит в устройства правила"
+
+msgid "Client IP (optional)"
+msgstr "IP клиента (необязательно)"
+
+msgid "Community lists + optional own domains"
+msgstr "Community-списки + свои домены (необязательно)"
+
+msgid "Destination ports for this rule (required: for example 443, 8000-9000)"
+msgstr "Порты назначения для этого правила (обязательно: например 443, 8000-9000)"
+
+msgid "Domain overlaps (earlier rule wins):"
+msgstr "Пересечения доменов (срабатывает верхнее правило):"
+
+msgid "Domains for this rule (required, separated by spaces or commas)"
+msgstr "Домены для этого правила (обязательно, через пробел или запятую)"
+
+msgid "Engine did not answer the link check"
+msgstr "Ядро не ответило на проверку ссылок"
+
+msgid "Enter a domain or IP address to check."
+msgstr "Введите домен или IP-адрес для проверки."
+
+msgid "Example: https://provider.example/sub/…  or  vless://…  or  [Interface]… (.conf)"
+msgstr "Пример: https://provider.example/sub/… или vless://… или [Interface]… (.conf)"
+
+msgid "First match: rule “%s” -> %s"
+msgstr "Первое совпадение: правило «%s» → %s"
+
+msgid "Fully covered by earlier rule “%s”: %s"
+msgstr "Полностью перекрыто ранним правилом «%s»: %s"
+
+msgid "IP is in the rule subnet list"
+msgstr "IP входит в список подсетей правила"
+
+msgid "IP is not in the rule subnet lists"
+msgstr "IP не входит в списки подсетей правила"
+
+msgid "Idle: no servers yet"
+msgstr "В простое — нет серверов"
+
+msgid "If validation fails on another field, LuCI will show it and nothing is applied."
+msgstr "Если проверка не пройдёт в другом поле, LuCI покажет это поле и ничего не применит."
+
+msgid "Input recognized: %s. It can be added; the subscription list will be downloaded on apply."
+msgstr "Ввод распознан: %s. Можно добавлять; список подписки скачается при применении."
+
+msgid "Invalid domain(s): %s"
+msgstr "Некорректные домены: %s"
+
+msgid "Invalid ports list"
+msgstr "Некорректный список портов"
+
+msgid "Keep Prohod (confirm)"
+msgstr "Оставить Prohod (подтвердить)"
+
+msgid "Links accepted by the engine: %d of %d"
+msgstr "Ядро приняло ссылок: %d из %d"
+
+msgid "Links: %d server(s)"
+msgstr "Ссылки: серверов — %d"
+
+msgid "No confirmed inline match; %d rule(s) have external lists not checked offline. Otherwise the query uses the default direct route."
+msgstr "Явного совпадения не найдено; в %d правиле(ах) есть внешние списки, которые офлайн не проверяются. Иначе запрос идёт напрямую по маршруту по умолчанию."
+
+msgid "No exit: no filled server source in rule rows"
+msgstr "Нет выхода: в строках серверов правила нет заполненного источника"
+
+msgid "No overlaps of typed domains between enabled rules."
+msgstr "Пересечений явно указанных доменов между включёнными правилами не найдено."
+
+msgid "No port conflicts"
+msgstr "Конфликтов портов нет"
+
+msgid "No rule matches; the query uses the default direct route (past rules)."
+msgstr "Ни одно правило не срабатывает; трафик пойдёт напрямую (мимо правил)."
+
+msgid "No rules configured yet: add a rule below."
+msgstr "Правил пока нет: добавьте правило ниже."
+
+msgid "Normal (router dnsmasq)"
+msgstr "Обычный (dnsmasq роутера)"
+
+msgid "Not running (service stopped)"
+msgstr "Не запущена (служба остановлена)"
+
+msgid "OK: "
+msgstr "ОК: "
+
+msgid "Occupied endpoints: %s (ports %s)"
+msgstr "Заняты адреса: %s (порты %s)"
+
+msgid "Only destination ports"
+msgstr "Только порты назначения"
+
+msgid "Only destination ports from your list below are matched (for example 443 or 443, 8443). Other ports go past this rule. A rule with neither domains nor ports takes nothing."
+msgstr "Совпадают только порты назначения из списка ниже (например 443 или 443, 8443). Остальные порты идут мимо этого правила. Правило без доменов и портов не берёт ничего."
+
+msgid "Only my domains"
+msgstr "Только мои домены"
+
+msgid "Only the domains listed below go through this rule's servers. Community lists are turned off so nothing unexpected is downloaded; other sites go past this rule."
+msgstr "Через серверы этого правила идут только домены ниже. Community-списки отключены, чтобы не скачивать лишнего; остальные сайты идут мимо этого правила."
+
+msgid "Open Tachyon settings"
+msgstr "Открыть настройки Tachyon"
+
+msgid "Own domains to add to the lists (optional, separated by spaces or commas)"
+msgstr "Свои домены к спискам (необязательно, через пробел или запятую)"
+
+msgid "Partly covered by earlier rule “%s”: %s"
+msgstr "Частично перекрыто ранним правилом «%s»: %s"
+
+msgid "Paste a subscription URL, a proxy link or a WireGuard/AWG .conf profile first"
+msgstr "Сначала вставьте ссылку подписки, ссылку сервера или .conf профиль WireGuard/AWG"
+
+msgid "Paste an https:// subscription address, proxy links (vless, ss, trojan, tt, mieru…), outbound JSON or a WireGuard/AmneziaWG .conf profile. If the main rule has no servers yet, the new source goes into it with the preset below; otherwise a separate new rule is created."
+msgstr "Вставьте https:// адрес подписки, ссылки серверов (vless, ss, trojan, tt, mieru…), JSON исходящего или .conf профиль WireGuard/AmneziaWG. Если в основном правиле ещё нет серверов, новый источник попадёт туда с выбранным пресетом ниже; иначе создастся отдельное новое правило."
+
+msgid "Port (optional)"
+msgstr "Порт (необязательно)"
+
+msgid "Preset \"Only my domains\" needs at least one valid domain (for example example.com)"
+msgstr "Пресету «Только мои домены» нужен хотя бы один корректный домен (например example.com)"
+
+msgid "Preset \"Only ports\" needs valid ports or ranges, for example 443 or 443, 8000-9000"
+msgstr "Пресету «Только порты» нужны корректные порты или диапазоны, например 443 или 443, 8000-9000"
+
+msgid "Press Save & Apply at the bottom of the page."
+msgstr "Нажмите «Сохранить и применить» внизу страницы."
+
+msgid "Previous tunnel confirmed replaced by Prohod; its autostart is off."
+msgstr "Переход на Prohod подтверждён: предыдущий туннель остановлен, его автозапуск отключён."
+
+msgid "Profile invalid: "
+msgstr "Профиль некорректен: "
+
+msgid "Profile is valid: %d peer(s), %s, addresses %s"
+msgstr "Профиль корректен: пиров — %d, %s, адреса %s"
+
+msgid "Prohod could not apply its settings; the previous tunnel was started again."
+msgstr "Prohod не смог применить настройки; предыдущий туннель запущен снова."
+
+msgid "Prohod service"
+msgstr "Служба Prohod"
+
+msgid "Prohod was started; the previous tunnel is stopped for now. If it works for you, press \"Keep Prohod\". Otherwise the router returns to the previous tunnel automatically when the timer ends, even if this page is closed."
+msgstr "Prohod запущен, предыдущий туннель временно остановлен. Если интернет работает, нажмите «Оставить Prohod». Иначе роутер сам вернёт предыдущий туннель по окончании таймера, даже если эта страница закрыта."
+
+msgid "Refresh overlaps"
+msgstr "Обновить пересечения"
+
+msgid "Refused: "
+msgstr "Отказано: "
+
+msgid "Resolve conflict"
+msgstr "Устранить конфликт"
+
+msgid "Return the previous tunnel now"
+msgstr "Вернуть предыдущий туннель сейчас"
+
+msgid "Routed via Prohod"
+msgstr "DNS направлен в Prohod"
+
+msgid "Router DNS"
+msgstr "DNS роутера"
+
+msgid "Rule is disabled"
+msgstr "Правило выключено"
+
+msgid "Rule is off"
+msgstr "Правило выключено"
+
+msgid "Rule is only for listed devices; enter a device IP for an exact check"
+msgstr "Правило действует только для указанных устройств; введите IP устройства для точной проверки"
+
+msgid "Rule selects nothing: no domains, lists or ports set"
+msgstr "Правило ничего не выбирает: не заданы домены, списки или порты"
+
+msgid "Rules are checked from top to bottom: the first matching rule wins. Without a match traffic goes directly. External lists by link are not downloaded here."
+msgstr "Правила проверяются сверху вниз: побеждает первое подходящее. Если ни одно не подошло, трафик идёт напрямую. Внешние списки по ссылке здесь не скачиваются."
+
+msgid "Running"
+msgstr "Работает"
+
+msgid "Safe switch from another tunnel to Prohod"
+msgstr "Безопасный переход с другого туннеля на Prohod"
+
+msgid "Safe switch in progress: previous tunnel will return in %s s"
+msgstr "Идёт проверка переключения: предыдущий туннель вернётся через %s с"
+
+msgid "Source %s added for rule %s"
+msgstr "Источник %s добавлен для правила %s"
+
+msgid "Start Prohod service"
+msgstr "Запустить службу Prohod"
+
+msgid "Stop the other tunnel and start Prohod"
+msgstr "Остановить другой туннель и запустить Prohod"
+
+msgid "Stop the other tunnel and start Prohod (60 s auto-return)"
+msgstr "Остановить другой туннель и включить Prohod (авто-возврат через 60 с)"
+
+msgid "Stopped"
+msgstr "Остановлена"
+
+msgid "Stopped: settings rejected"
+msgstr "Остановлен: настройки отклонены"
+
+msgid "Switch was not confirmed in time: the previous tunnel was started again."
+msgstr "Переключение не подтверждено вовремя: предыдущий туннель запущен снова."
+
+msgid "Tachyon autostart is enabled: after a router reboot the port conflict will come back unless it is disabled."
+msgstr "Включён автозапуск Tachyon: после перезагрузки роутера конфликт портов вернётся, если его не отключить."
+
+msgid "The other tunnel (Tachyon) will be stopped and Prohod will apply its current settings."
+msgstr "Другой туннель (Tachyon) будет остановлен, а Prohod применит текущие настройки."
+
+msgid "Time until automatic return: "
+msgstr "Время до авто-возврата: "
+
+msgid "Unrecognized input: expected an https:// subscription address, proxy links or a .conf profile"
+msgstr "Неизвестный формат ввода: ожидается https:// ссылка подписки, ссылки серверов или .conf профиль"
+
+msgid "Waiting for retry"
+msgstr "Ожидание повторной попытки"
+
+msgid "Where will this site go?"
+msgstr "Куда пойдёт этот сайт?"
+
+msgid "WireGuard/AWG .conf profile is invalid: %s"
+msgstr ".conf профиль WireGuard/AWG некорректен: %s"
+
+msgid "WireGuard/AWG tunnel (%s, %d peer(s))"
+msgstr "Туннель WireGuard/AWG (%s, пиров: %d)"
+
+msgid "Working (traffic routed)"
+msgstr "Работает (трафик идёт)"
+
+msgid "a socket without a process"
+msgstr "сокет без процесса"
+
+msgid "client IP allowed"
+msgstr "IP клиента подходит"
+
+msgid "destination port not given (rule ports: %s)"
+msgstr "порт назначения не указан (порты правила: %s)"
+
+msgid "domain does not match the rule domain suffixes"
+msgstr "домен не подходит под суффиксы доменов правила"
+
+msgid "domain matches suffix %s"
+msgstr "домен совпадает с суффиксом %s"
+
+msgid "domains: %d"
+msgstr "домены: %d"
+
+msgid "empty list selection (takes nothing until domains are added)"
+msgstr "пустой выбор списка (не берёт ничего, пока не добавлены домены)"
+
+msgid "external lists: %d"
+msgstr "внешние списки: %d"
+
+msgid "lists: %s"
+msgstr "списки: %s"
+
+msgid "no exit (no filled server source)"
+msgstr "нет выхода (не заполнен источник серверов)"
+
+msgid "not in typed domains; %d external list(s) not expanded offline"
+msgstr "нет среди указанных доменов; %d внешних списков не разворачиваются офлайн"
+
+msgid "not in typed subnets; %d external subnet list(s) not expanded offline"
+msgstr "нет среди указанных подсетей; %d внешних списков подсетей не разворачиваются офлайн"
+
+msgid "only for %d device(s)"
+msgstr "только для устройств: %d"
+
+msgid "port %d is outside the rule ports (%s)"
+msgstr "порт %d не входит в порты правила (%s)"
+
+msgid "port matches"
+msgstr "порт совпадает"
+
+msgid "ports %s"
+msgstr "порты %s"
+
+msgid "ports-only rule matches any domain on the port"
+msgstr "правило только по портам берёт любой домен на этом порту"
+
+msgid "ports-only rule matches this IP"
+msgstr "правило только по портам берёт этот IP"
+
+msgid "server link"
+msgstr "ссылка сервера"
+
+msgid "subnets: %d"
+msgstr "подсети: %d"
+
+msgid "takes nothing: no domains, lists or ports set"
+msgstr "ничего не берёт: не заданы домены, списки или порты"
+
+msgid "via rule servers"
+msgstr "через серверы правила"
+
+msgid "via servers (%s)"
+msgstr "через серверы (%s)"

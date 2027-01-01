@@ -13,3 +13,11 @@ export * from './removeGuard';
 export * from './windowSave';
 export * from './unsaved';
 export * from './tunnelConf';
+
+export * from './routePreview';
+export * from './quickAddSource';
+export {
+  buildStatusCells,
+  pickOverviewAction,
+  buildConflictView,
+} from './tabs/dashboard/helpers/overviewModel';
