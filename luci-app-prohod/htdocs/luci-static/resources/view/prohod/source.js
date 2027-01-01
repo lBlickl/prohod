@@ -2288,7 +2288,7 @@ function createSourceContent(section) {
           ),
         );
       });
-      root.replaceChildren(children);
+      root.replaceChildren(...children);
     };
 
     const loadServers = () => {
