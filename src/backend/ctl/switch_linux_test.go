@@ -23,6 +23,11 @@ func fakeInitScript(t *testing.T, dir string, name string) string {
 	return path
 }
 
+func readFileOrEmpty(path string) []byte {
+	b, _ := os.ReadFile(path)
+	return b
+}
+
 func runSwitchScript(t *testing.T, script string, env []string, args ...string) (string, error) {
 	t.Helper()
 	cmd := exec.Command("sh", append([]string{script}, args...)...)
@@ -102,14 +107,35 @@ func TestSafeSwitchScriptTimerConfirmAndRollback(t *testing.T) {
 		require.NoError(t, runErr)
 		require.NoFileExists(t, tachyonFlag)
 
-		require.Eventually(t, func() bool {
-			b, readErr := os.ReadFile(filepath.Join(stateDir, "service-switch.json"))
-			if readErr != nil {
-				return false
+		deadline := time.Now().Add(6 * time.Second)
+		var st map[string]any
+		var lastJSON []byte
+		for time.Now().Before(deadline) {
+			lastJSON, _ = os.ReadFile(filepath.Join(stateDir, "service-switch.json"))
+			st = nil
+			if json.Unmarshal(lastJSON, &st) == nil && st["result"] == "rolled_back" && st["active"] == false {
+				break
 			}
-			var st map[string]any
-			return json.Unmarshal(b, &st) == nil && st["result"] == "rolled_back" && st["active"] == false
-		}, 6*time.Second, 100*time.Millisecond)
+			time.Sleep(100 * time.Millisecond)
+		}
+		if st == nil || st["result"] != "rolled_back" || st["active"] != false {
+			files, _ := os.ReadDir(stateDir)
+			dump := ""
+			for _, f := range files {
+				b, _ := os.ReadFile(filepath.Join(stateDir, f.Name()))
+				dump += f.Name() + ": " + string(b) + "\n"
+			}
+			procs := ""
+			pids, _ := filepath.Glob("/proc/[0-9]*/cmdline")
+			for _, p := range pids {
+				b, _ := os.ReadFile(p)
+				if strings.Contains(string(b), "safe-switch") || strings.Contains(string(b), "sleep") {
+					procs += p + " " + strings.ReplaceAll(string(b), "\x00", " ") + "\n"
+				}
+			}
+			_, statErr := os.Stat(tachyonFlag)
+			t.Fatalf("timer did not roll back; last state %s; dir:\n%s; prohod-init log:\n%s; processes:\n%s; tachyon flag exists: %v", lastJSON, dump, string(readFileOrEmpty(prohodInitLog)), procs, statErr == nil)
+		}
 		require.FileExists(t, tachyonFlag, "rollback must start Tachyon again")
 		prohodLog, err := os.ReadFile(prohodInitLog)
 		require.NoError(t, err)
