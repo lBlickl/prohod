@@ -87,8 +87,12 @@ func acceptPackets(t *testing.T, listing string, match string) int {
 	t.Helper()
 	for _, line := range strings.Split(listing, "\n") {
 		if strings.Contains(line, match) && strings.Contains(line, "accept") {
+			idx := strings.Index(line, "counter packets ")
+			if idx < 0 {
+				continue
+			}
 			var packets, bytes int
-			_, err := fmt.Sscanf(strings.TrimSpace(line), "counter packets %d bytes %d", &packets, &bytes)
+			_, err := fmt.Sscanf(line[idx:], "counter packets %d bytes %d", &packets, &bytes)
 			if err == nil {
 				return packets
 			}

@@ -91,7 +91,7 @@ func TestServerPortsIncludeContent(t *testing.T) {
 		`meta l4proto tcp tcp dport { 443, 8443 } iifname { "br-lan", "pppoe-wan" } fib daddr type local counter accept`,
 		`meta l4proto udp udp dport 443 iifname { "br-lan", "pppoe-wan" } fib daddr type local counter accept`,
 		`meta l4proto udp udp dport 51820 fib daddr type local counter accept`,
-	}, lines[2:])
+	}, lines)
 
 	require.NotContains(t, content, "bad iface")
 	require.NotContains(t, content, "1234")
