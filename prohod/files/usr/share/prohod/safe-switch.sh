@@ -125,7 +125,7 @@ start)
         trap '' HUP
         sleep "$seconds"
         if [ ! -f "$CONFIRMED_FILE" ] && [ ! -f "$DONE_FILE" ]; then
-            "$0" __rollback "$switch_gen" >>"$DIR/switch-timer.log" 2>&1
+            sh "$0" __rollback "$switch_gen" >>"$DIR/switch-timer.log" 2>&1
         fi
     ) </dev/null >/dev/null 2>&1 &
     timer_pid=$!
